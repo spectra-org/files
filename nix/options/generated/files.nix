@@ -37,8 +37,7 @@ let
   }; };
   d.LayerKeys = t.submodule { options = {
     append_keymap = o.opt { type = (t.listOf d.KeyEntry); description = "After the defaults."; rust = [ ]; };
-    icons = o.opt { type = (t.attrsOf t.str); description = "Folder icons of your own: a folder name (`vendor`) or path\n(`~/Notes`) → a Material Symbols name (`inventory_2`, `edit_note`)."; rust = { }; };
-  keymap = o.opt { type = (t.listOf d.KeyEntry); description = "Replaces the layer's defaults."; rust = null; };
+    keymap = o.opt { type = (t.listOf d.KeyEntry); description = "Replaces the layer's defaults."; rust = null; };
     prepend_keymap = o.opt { type = (t.listOf d.KeyEntry); description = "Before the defaults: these win."; rust = [ ]; };
   }; };
   d.Linemode = t.enum [ "none" "size" "btime" "mtime" "permissions" "owner" ];
@@ -87,26 +86,26 @@ let
     bookmarks = o.opt { type = (t.listOf d.Bookmark); rust = [ ]; };
     recent_max = o.opt { type = (t.ints.between 0 50); description = "How many recent servers Network lists (`g n` suggests them all)."; rust = 5; };
     servers = o.opt { type = (t.listOf d.Server); description = "Your servers: pinned first under Network."; rust = [ ]; };
-    ssh_hosts = o.opt { type = d.SshHosts; description = "`Host` entries of `~/.ssh/config` (read only, `Include` followed)."; rust = "suggest"; };
+    ssh_hosts = o.opt { type = d.SshHosts; description = "`Host` entries of `~/.ssh/config` (read only, `Include` followed).\n\n- `suggest`: In Connect to server's suggestions (`g n`) only.\n- `places`: Also listed under Network in Places.\n- `off`: Not read."; rust = "suggest"; };
   }; };
+  d.Remember = t.enum [ "state" "session" ];
   d.Remote = t.submodule { options = {
     poll_secs = o.opt { type = (t.ints.between 1 600); description = "How often a remote folder on screen is read again (no change\nevents come from a server)."; rust = 5; };
     preview_max = o.opt { type = t.ints.unsigned; description = "The largest remote file previewed (bytes); bigger ones only open."; rust = 67108864; };
     reconnect_tries = o.opt { type = (t.ints.between 0 50); description = "How often a lost server is connected again before giving up (`R`\ntries once more)."; rust = 5; };
   }; };
-  d.Remember = t.enum [ "state" "session" ];
   d.Server = t.submodule { options = {
     name = o.opt { type = t.str; rust = ""; };
     sftp_server = o.opt { type = t.str; description = "As root only: the server's sftp-server program (`sudo` runs it),\nwhen it is not found by itself (`command -v`, the usual places,\nsshd_config's `Subsystem sftp`), e.g. a NAS's own path."; rust = ""; };
     uri = o.req { type = t.str; description = "A GVfs location: `sftp://host/path`, `smb://nas/share`,\n`davs://host/dav`, `ftp://host`; no password in it. As root:\n`sftp+sudo://admin@nas/` (your ssh keys, then sudo on the server)."; };
   }; };
   d.Sharing = t.enum [ "hide" "shown" ];
-  d.SshHosts = t.enum [ "suggest" "places" "off" ];
   d.Sort = t.submodule { options = {
     folder = o.opt { type = (t.listOf d.FolderSort); description = "Sorts per folder, the first that matches wins; setting the list\nreplaces the default (Downloads newest first by when its files\narrived, grouped by date)."; rust = [ { by = "btime"; dir_first = false; groups = "date"; linemode = "btime"; path = "download"; reverse = true; subfolders = false; } ]; };
     remember = o.opt { type = d.Remember; description = "Where a sort you change with `,` (or the View menu) is kept for its\nfolder: Files' state (`sort.json`, kept across restarts) or this\nrun only. \"Back to this folder's default\" drops it."; rust = "state"; };
   }; };
   d.SortBy = t.enum [ "none" "mtime" "btime" "extension" "alphabetical" "natural" "size" "random" ];
+  d.SshHosts = t.enum [ "suggest" "places" "off" ];
   d.Tasks = t.submodule { options = {
     file_workers = o.opt { type = (t.ints.between 1 16); rust = 3; };
   }; };
@@ -122,6 +121,7 @@ let
 in
 {
   enable = o.opt { type = t.bool; description = "Use the files app (on where it is installed unless set)."; rust = true; };
+  icons = o.opt { type = (t.attrsOf t.str); description = "Folder icons of your own: a folder name (`vendor`) or path\n(`~/Notes`) → a Material Symbols name (`inventory_2`, `edit_note`)."; rust = { }; };
   keymap = o.opt { type = d.KeymapConfig; description = "Every layer of yazi's keymap."; rust = { cmp = { append_keymap = [ ]; keymap = null; prepend_keymap = [ ]; }; confirm = { append_keymap = [ ]; keymap = null; prepend_keymap = [ ]; }; help = { append_keymap = [ ]; keymap = null; prepend_keymap = [ ]; }; input = { append_keymap = [ ]; keymap = null; prepend_keymap = [ ]; }; list = { append_keymap = [ ]; keymap = null; prepend_keymap = [ ]; }; mgr = { append_keymap = [ ]; keymap = null; prepend_keymap = [ ]; }; pick = { append_keymap = [ ]; keymap = null; prepend_keymap = [ ]; }; spot = { append_keymap = [ ]; keymap = null; prepend_keymap = [ ]; }; tasks = { append_keymap = [ ]; keymap = null; prepend_keymap = [ ]; }; }; };
   mgr = o.opt { type = d.Mgr; description = "`[mgr]`: the list, as yazi's section of the same name."; rust = { groups = "off"; linemode = "none"; ratio = [ 1 4 3 ]; scrolloff = 5; show_hidden = false; show_symlink = true; sort_by = "alphabetical"; sort_dir_first = true; sort_reverse = false; sort_sensitive = false; }; };
   modes = o.opt { type = d.Modes; description = "`[modes]`: what a screen share shows."; rust = { sharing = "hide"; }; };

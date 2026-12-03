@@ -1,7 +1,7 @@
 # The docs site's pictures of Files (147): gallery `Page` or `Page--cell`.
 # The gallery pages live in this repo for now (tools/gallery); the docs site
 # takes them once the shell's gallery renders them.
-showcase = "FilesWindow"
+# showcase = "FilesWindow" (once the shell gallery renders the Files pages)
 
 # The other settings by purpose (a key, or a prefix of keys).
 [[group]]
