@@ -1,0 +1,11 @@
+FilesOverlay FilesOverlay.qml
+FilesKey FilesKey.qml
+FilesInputBox FilesInputBox.qml
+FilesConfirmBox FilesConfirmBox.qml
+FilesTasksBox FilesTasksBox.qml
+FilesHelpBox FilesHelpBox.qml
+FilesWhich FilesWhich.qml
+FilesMenu FilesMenu.qml
+FilesSettingsBox FilesSettingsBox.qml
+FilesSpotBox FilesSpotBox.qml
+FilesFuzzyBox FilesFuzzyBox.qml

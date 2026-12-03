@@ -1,0 +1,6 @@
+FilesHeader FilesHeader.qml
+FilesStatus FilesStatus.qml
+FilesPickBar FilesPickBar.qml
+FilesView FilesView.qml
+FilesWindow FilesWindow.qml
+FilesCrumb FilesCrumb.qml

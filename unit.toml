@@ -1,0 +1,12 @@
+# The unit's facts (126): what it is, its tier, its decisions and its live test.
+kind = "app"
+tier = "experimental"
+what = "A file manager that works like yazi (keys, modes, three columns, tasks) in Spectra's look; also the file chooser for other apps (a FileChooser portal)."
+decisions = [153, 155, 156, 157]
+options = ["programs.spectra.files"]
+config = "files.toml or config.toml [files]"
+live = [
+  "nix develop -c tools/gallery/render.sh <out> filled FilesWindow,FilesStates and look at the PNGs",
+  "nix develop -c tools/files-live/run.sh: the service and the window in tools/sandbox on a temp folder tree, driven by keys",
+  "nix develop -c tools/files-keys-test/run.sh: the key engine and the input editor",
+]

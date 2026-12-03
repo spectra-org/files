@@ -1,0 +1,6 @@
+FilesToolButton FilesToolButton.qml
+FilesTip FilesTip.qml
+FilesSearchField FilesSearchField.qml
+FilesTabChip FilesTabChip.qml
+FilesActionChips FilesActionChips.qml
+FilesCarryBar FilesCarryBar.qml

@@ -1,0 +1,37 @@
+# Spectra Files
+
+A file manager for Linux that works like [yazi](https://github.com/sxyazi/yazi): its keys, its modes and its three columns, in a window drawn like the rest of Spectra. It is also the file chooser for other apps: with its FileChooser portal the Open and Save dialogs of Firefox, GTK, Qt and Flatpak apps open as a Files window. It works on its own or with the [Spectra shell](https://github.com/spectra-org/shell).
+
+| What | Supported |
+| --- | --- |
+| Keys | yazi's default keymap, or your own in yazi's `keymap.toml` shape |
+| Files | copy, move, links, trash and delete, rename (several at once in `$EDITOR`), undo; a sort per folder |
+| Search | names (fd), contents (ripgrep), jumps (zoxide) |
+| Devices | drives and phones: mount, unmount, eject, LUKS |
+| Servers | sftp, smb, WebDAV and ftp through GVfs; root over ssh and sudo |
+| File dialogs | Open and Save for any app that uses the FileChooser portal |
+
+## Install
+
+```nix
+# flake.nix
+inputs.spectra-files.url = "github:spectra-org/files";
+
+# home-manager
+imports = [ inputs.spectra-files.homeManagerModules.default ];
+programs.spectra.files.enable = true;
+
+# NixOS, for the file dialogs
+imports = [ inputs.spectra-files.nixosModules.default ];
+programs.spectra.files.portal.enable = true;
+# devices and servers (Places, g n): GVfs, as for Nautilus
+services.gvfs.enable = true;
+```
+
+Then `spectra-files app`, or bind it in Hyprland: `hl.bind("SUPER + E", hl.dsp.exec_cmd("spectra-files app toggle"))`.
+
+Settings go under `programs.spectra.files.settings` or in `~/.config/spectra/files.toml`. Every setting: https://spectra-org.github.io/apps/files. Everything it does, the CLI and how it works inside: `docs/details.md`.
+
+## Licence
+
+GPL-3.0-only (`LICENSE`). Shared code comes from the [kit](https://github.com/spectra-org/kit); yazi's default keymap is vendored under its MIT licence (`CREDITS.md`).

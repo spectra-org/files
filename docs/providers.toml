@@ -1,0 +1,17 @@
+# The docs site's providers of Files (147): what it reads from a server and
+# what it sends. Facts from crates/files-service/src/places (GVfs through
+# GIO, root connections over ssh and sshfs).
+
+[[provider]]
+type = "File servers"
+name = "sftp, smb, WebDAV and ftp servers (through GVfs)"
+reads = "The folders you open and the files you preview, copy or open; on sftp the owners' names (one `getent passwd; getent group` over ssh per connection)"
+sends = "Files you copy, move, rename, create or delete there"
+sign_in = "Your ssh keys and agent, or a user and password asked for in the window (kept until logout or in the keyring)"
+
+[[provider]]
+type = "File servers"
+name = "Root over ssh (`sftp+sudo://`)"
+reads = "The server's files as root, through sudo's sftp-server; its user and group names"
+sends = "Files you change there, as root"
+sign_in = "Your ssh keys and agent, then sudo's password if the server asks for one"

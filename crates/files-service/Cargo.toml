@@ -1,0 +1,51 @@
+[package]
+name = "spectra-files"
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "spectra-files"
+path = "src/main.rs"
+
+# The files service: `spectra-files serve`, its CLI, the FileChooser portal
+# and the file system adapters. Builds on spectra-files-core and the kit only.
+[dependencies]
+anyhow = "1.0.104"
+chrono = { version = "0.4.45", default-features = false, features = ["clock"] }
+gio = { version = "0.22.11", optional = true }
+imagesize = "0.15.0"
+kamadak-exif = "0.6.2"
+# Stopping a shell command's whole process group (a cancelled task).
+libc = "0.2.191"
+mime_guess = "2.0.5"
+notify = { version = "8.2.0", default-features = false }
+serde = { version = "1.0.229", features = ["derive"] }
+serde_json = "1.0.154"
+spectra-files-core = { path = "../files-core" }
+spectra-qsapp = { git = "https://github.com/spectra-org/kit", tag = "v0.3.0" }
+spectra-secret = { git = "https://github.com/spectra-org/kit", tag = "v0.3.0" }
+spectra-rt = { git = "https://github.com/spectra-org/kit", tag = "v0.3.0" }
+spectra-servicekit = { git = "https://github.com/spectra-org/kit", tag = "v0.3.0" }
+syntect = { version = "5.3.0", default-features = false, features = [
+  "default-syntaxes",
+  "parsing",
+  "regex-fancy",
+] }
+toml = "1.1.8"
+# As the theming portal's: one zbus build for all.
+zbus = { version = "6.1.0", default-features = false, features = [
+  "default-rt",
+  "service",
+  "p2p",
+  "proxy",
+] }
+
+[dev-dependencies]
+tempfile = "3.27.0"
+
+[features]
+default = ["gio"]
+# Devices and servers through GIO and GVfs (155): its adapter in
+# src/places/gio, on its own thread. Without it Places lists files only.
+gio = ["dep:gio"]

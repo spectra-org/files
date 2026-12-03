@@ -1,0 +1,151 @@
+.pragma library
+.import "mouse.js" as M
+
+// The right-click menus of the files window: a normal file manager's
+// items, each the manager command its key runs (so the key shows beside
+// it). Pure: tools/files-keys-test runs them.
+//   item: {key, text, icon, run: [commands], danger, gap (a line above)}
+
+function item(key, text, icon, run, more) {
+    return Object.assign({
+        key: key,
+        text: text,
+        icon: icon,
+        run: run,
+        danger: false,
+        gap: false
+    }, more ?? {});
+}
+
+// A file or folder (the selection when it is one of it).
+//   c: {row, path, many (several files), yanked (count), trash (the trash view)}
+function files(c) {
+    if (c.trash)
+        return trashed(c);
+    const dir = c.row?.d ?? false;
+    const out = [item("open", "Open", "open_in_new", ["open"])];
+    if (!dir && !c.many)
+        out.push(item("openwith", "Open with…", "apps", ["open --interactive"]));
+    if (dir && !c.many)
+        out.push(item("tab", "Open in new tab", "tab", M.newTab(c.path)));
+    out.push(item("cut", "Cut", "content_cut", ["yank --cut"], {
+        gap: true
+    }), item("copy", "Copy", "content_copy", ["yank"]));
+    if (c.yanked > 0)
+        out.push(item("paste", "Paste here", "content_paste", ["paste"]));
+    out.push(item("path", c.many ? "Copy paths" : "Copy path", "link", ["copy path"]));
+    out.push(item("moveto", "Move to…", "drive_file_move", ["move_to"]), item("copyto", "Copy to…", "file_copy", ["copy_to"]));
+    // Several: yazi's bulk rename in $EDITOR.
+    out.push(item("rename", c.many ? "Rename all…" : "Rename…", "edit", ["rename --cursor=before_ext"], {
+        gap: true
+    }));
+    out.push(item("spot", "Details", "info", ["spot"]));
+    out.push(item("trash", "Move to trash", "delete", ["remove"], {
+        gap: true
+    }), item("delete", "Delete permanently", "delete_forever", ["remove --permanently"], {
+        danger: true
+    }));
+    return out.concat(news().slice(0, 2));
+}
+
+// A row of the trash view: open it where the trash keeps it, put it back,
+// copy it out, delete it for good.
+function trashed(c) {
+    return [item("open", "Open", "open_in_new", ["open"]), item("restore", "Restore", "restore_from_trash", ["trash_restore"]), item("copy", "Copy", "content_copy", ["yank"], {
+            gap: true
+        }), item("path", c.many ? "Copy paths" : "Copy path", "link", ["copy path"]), item("spot", "Details", "info", ["spot"]), item("delete", "Delete permanently", "delete_forever", ["remove --permanently"], {
+            gap: true,
+            danger: true
+        })];
+}
+
+function news() {
+    return [item("folder", "New folder…", "create_new_folder", ["create --dir"], {
+            gap: true
+        }), item("file", "New file…", "note_add", ["create"]), item("several", "Several files…", "post_add", ["bulk_create"])];
+}
+
+// Undo and redo (vim's u, Ctrl+r): each only when there is one, its
+// tooltip naming the operation. `off`: shown dimmed with why instead.
+//   c: {undo, redo (the view's: what they would undo, "" nothing)}
+function history(c, off) {
+    const out = [];
+    for (const [key, text, icon, what, none] of [["undo", "Undo", "undo", c.undo ?? "", "nothing to undo"], ["redo", "Redo", "redo", c.redo ?? "", "nothing to redo"]]) {
+        if (what !== "")
+            out.push(item(key, text, icon, [key], {
+                tip: text + " " + what
+            }));
+        else if (off)
+            out.push(item(key, text, icon, [key], {
+                off: none
+            }));
+    }
+    return out;
+}
+
+// The column's empty space: this folder (the trash view: emptying it).
+//   c: {yanked, hidden (hidden files shown), trash, undo, redo}
+function empty(c) {
+    if (c.trash)
+        return [item("empty", "Empty trash…", "delete_forever", ["trash_empty"], {
+                danger: true
+            }), item("all", "Select all", "select_all", ["toggle_all --state=on"], {
+                gap: true
+            }), item("invert", "Invert selection", "flip", ["toggle_all"])];
+    const out = news();
+    out[0].gap = false;
+    if (c.yanked > 0)
+        out.push(item("paste", "Paste", "content_paste", ["paste"]));
+    const h = history(c, false);
+    if (h.length > 0) {
+        h[0].gap = true;
+        out.push(...h);
+    }
+    out.push(item("all", "Select all", "select_all", ["toggle_all --state=on"], {
+        gap: true
+    }), item("invert", "Invert selection", "flip", ["toggle_all"]), item("hidden", c.hidden ? "Hide hidden files" : "Show hidden files", c.hidden ? "visibility_off" : "visibility", ["hidden toggle"]), item("tab", "Open in new tab", "tab", ["tab_create --current"], {
+        gap: true
+    }));
+    return out;
+}
+
+// A row of Places; `place` is the service's preview of it when it came
+// (what it can do), else the row alone.
+//   c: {row, place}
+function places(c) {
+    const r = c.row ?? {};
+    const p = c.place ?? {};
+    const net = r.sec === "network";
+    if (r.k === "connect")
+        return [item("open", "Connect to server…", "add_link", ["enter"])];
+    const open = [item("open", "Open", "open_in_new", ["enter"])];
+    if (p.path && (p.mounted || r.sec === "places"))
+        open.push(item("tab", "Open in new tab", "tab", M.newTab(p.path)));
+    const drive = [];
+    if (p.can_mount && !p.mounted)
+        drive.push(item("mount", net ? "Connect" : "Mount", net ? "link" : "hard_drive", ["mount"]));
+    if (p.can_unmount || r.out === "unmount")
+        drive.push(item("unmount", net ? "Disconnect" : "Unmount", "link_off", ["unmount"]));
+    if (p.can_eject || r.out === "eject")
+        drive.push(item("eject", "Eject", "eject", ["eject"]));
+    const mark = [];
+    if ((p.uri || net) && !r.lock)
+        mark.push(item("pin", r.pin ? "Unpin" : "Pin", "push_pin", ["pin"]));
+    if (r.k === "recent")
+        mark.push(item("forget", "Forget", "history", ["yank --cut"]));
+    if (!r.lock && r.k !== "home")
+        mark.push(item("hide", r.hid ? "Show again" : "Hide", r.hid ? "visibility" : "visibility_off", ["remove"]));
+    return groups([open, drive, mark]);
+}
+
+// Groups one after the other, a line between them.
+function groups(gs) {
+    const out = [];
+    for (const g of gs.filter(g => g.length > 0)) {
+        if (out.length > 0)
+            g[0].gap = true;
+        for (const x of g)
+            out.push(x);
+    }
+    return out;
+}

@@ -1,0 +1,9 @@
+singleton Look Look.qml
+SpatialAnim motion/SpatialAnim.qml
+LargeAnim motion/LargeAnim.qml
+EffectsAnim motion/EffectsAnim.qml
+SmallAnim motion/SmallAnim.qml
+SmallColorAnim motion/SmallColorAnim.qml
+AppWindow AppWindow.qml
+FilesAppMain FilesAppMain.qml
+FilesPickMain FilesPickMain.qml

@@ -1,0 +1,10 @@
+FilesRow FilesRow.qml
+FilesColumn FilesColumn.qml
+FilesPreview FilesPreview.qml
+FilesFacts FilesFacts.qml
+FilesPlacesColumn FilesPlacesColumn.qml
+FilesPlacePreview FilesPlacePreview.qml
+FilesSlot FilesSlot.qml
+FilesBand FilesBand.qml
+FilesDragChip FilesDragChip.qml
+FilesGroupLabel FilesGroupLabel.qml

@@ -1,0 +1,112 @@
+pragma Singleton
+
+import Quickshell
+import QtQuick
+import "../../../core"
+import ".."
+
+// The files window's sizes and the per-kind icons and colours (FM1 cards,
+// 153), on Look's scale and Theme's roles only.
+Singleton {
+    readonly property size floatSize: Qt.size(1200, 720)
+    readonly property real floatShare: 0.8
+    readonly property size windowMin: Qt.size(640, 400)
+    // The header and the status line.
+    readonly property int bar: Look.control.lg
+    readonly property int row: Look.control.sm
+    readonly property int pad: Look.space.lg
+    readonly property int gap: Look.space.md
+    readonly property int cardPad: Look.space.sm
+    readonly property int cardRadius: Look.radiusNormal
+    readonly property int mark: Look.space.xs
+    readonly property int pill: Look.space.xl
+    readonly property int bar2: Look.space.xs
+    // The text preview and permissions: a fixed width font (the system's).
+    readonly property string mono: "monospace"
+    readonly property int monoSize: Look.type.bodySmall.size
+    readonly property int monoLine: Look.space.lg + Look.space.xs
+    readonly property int overlayWidth: 560
+    readonly property int whichColumns: 3
+    // The header's toolbar (156, MS1): its buttons' size (a touch density
+    // later switches it to "lg"), the search field, the toolbar's menus,
+    // and below `narrow` the parent column hides and the crumbs, search
+    // and tabs shorten.
+    readonly property string tool: "sm"
+    readonly property int searchWidth: 220
+    readonly property int menuWidth: 280
+    readonly property int narrow: 880
+    readonly property int tipDelay: 500
+
+    readonly property var icons: ({
+            folder: "folder",
+            image: "image",
+            video: "movie",
+            audio: "audio_file",
+            archive: "folder_zip",
+            pdf: "picture_as_pdf",
+            text: "article",
+            code: "code",
+            doc: "description",
+            font: "font_download",
+            exec: "terminal",
+            file: "draft",
+            // Folders of their own (the service's `fs/icons.rs`) and the
+            // rows of Places (155).
+            home: "home",
+            desktop: "desktop_windows",
+            documents: "description",
+            downloads: "download",
+            music: "library_music",
+            pictures: "photo_library",
+            videos: "video_library",
+            templates: "dashboard_customize",
+            public: "folder_shared",
+            config: "settings",
+            local: "inventory_2",
+            cache: "cached",
+            keys: "key",
+            projects: "code_blocks",
+            git: "account_tree",
+            packages: "deployed_code",
+            build: "construction",
+            trash: "delete",
+            bookmark: "bookmark",
+            root: "storage",
+            drive: "hard_drive",
+            usb: "usb",
+            optical: "album",
+            phone: "smartphone",
+            camera: "photo_camera",
+            server: "dns",
+            ssh: "terminal",
+            recent: "history",
+            connect: "add_link"
+        })
+    // A kind's icon; an unknown kind is a Material Symbols name already
+    // (`[icons]` in the config).
+    function icon(kind: string): string {
+        return icons[kind] ?? (kind !== "" ? kind : "draft");
+    }
+    function tint(kind: string): color {
+        switch (kind) {
+        case "folder":
+            return Theme.primary;
+        case "image":
+            return Theme.yellow;
+        case "video":
+            return Theme.mauve;
+        case "audio":
+            return Theme.sky;
+        case "archive":
+            return Theme.peach;
+        case "pdf":
+            return Theme.red;
+        case "code":
+            return Theme.teal;
+        case "exec":
+            return Theme.green;
+        default:
+            return Theme.onSurfaceVariant;
+        }
+    }
+}

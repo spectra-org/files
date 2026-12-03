@@ -1,0 +1,85 @@
+[
+    {
+        "id": 35,
+        "type": "PipeWire:Interface:Client",
+        "info": { "props": { "application.name": "wireplumber" } }
+    },
+    {
+        "id": 73,
+        "type": "PipeWire:Interface:Node",
+        "info": {
+            "props": {
+                "media.class": "Video/Source",
+                "node.name": "v4l2_input.pci-0000_49_00.4-usb-0_2.4.1_1.0",
+                "client.id": 35
+            }
+        }
+    },
+    {
+        "id": 88,
+        "type": "PipeWire:Interface:Client",
+        "info": {
+            "props": {
+                "application.name": ".xdg-desktop-portal-hyprland-wrapped",
+                "application.process.binary": ".xdg-desktop-portal-hyprland-wrapped",
+                "pipewire.access": "unrestricted"
+            }
+        }
+    },
+    {
+        "id": 120,
+        "type": "PipeWire:Interface:Node",
+        "info": {
+            "props": {
+                "media.class": "Video/Source",
+                "node.name": "xdph-streaming-1804289383",
+                "client.id": 88
+            }
+        }
+    },
+    {
+        "id": 121,
+        "type": "PipeWire:Interface:Node",
+        "info": {
+            "props": {
+                "media.class": "Video/Source",
+                "node.name": ".xdg-desktop-portal-hyprland-wrapped",
+                "media.name": "xdph-streaming-846930886",
+                "client.id": 88
+            }
+        }
+    },
+    {
+        "id": 122,
+        "type": "PipeWire:Interface:Node",
+        "info": {
+            "props": {
+                "media.class": "Video/Source",
+                "node.name": "stream.0",
+                "client.id": 88
+            }
+        }
+    },
+    {
+        "id": 130,
+        "type": "PipeWire:Interface:Node",
+        "info": {
+            "props": {
+                "media.class": "Stream/Input/Video",
+                "node.name": "vesktop",
+                "client.id": 90
+            }
+        }
+    },
+    {
+        "id": 140,
+        "type": "PipeWire:Interface:Node",
+        "info": {
+            "props": {
+                "media.class": "Audio/Sink",
+                "node.name": "alsa_output.usb",
+                "client.id": 35
+            }
+        }
+    }
+]

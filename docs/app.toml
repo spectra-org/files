@@ -1,0 +1,17 @@
+# The docs site's Apps page of Files (147): how it runs and what it supports.
+# Facts from the code; keep it short.
+module = "spectra-files"
+alone = "The window, the file chooser portal and the CLI"
+shell_adds = "Nothing yet"
+
+standalone = [
+  "The window (`spectra-files app`): yazi's three columns, tabs, selection and visual mode, yank, cut, paste, links, trash and delete, create and rename, undo and redo, the task list (`w`) and help (`~`).",
+  "Search by name (fd) or content (ripgrep), jumps with zoxide; each folder keeps its own sort, Downloads newest first in date groups.",
+  "Drives, phones and servers (sftp, smb, WebDAV, ftp) through GVfs (`services.gvfs.enable` on NixOS); root over ssh and sudo.",
+  "Every app's Open and Save dialog as a Files window, with the NixOS module's `programs.spectra.files.portal.enable`.",
+  "Your yazi keys work: yazi's default keymap is the default table, and `[keymap]` takes yazi's own `prepend_keymap` / `append_keymap` entries.",
+]
+with_shell = ["Nothing yet: the shell does not start or show Files."]
+accounts = [
+  "Connect to a server with `g n` (or pin it in `[places] servers`); a password is asked for in the window and kept in the keyring if you choose so.",
+]

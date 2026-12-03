@@ -1,0 +1,9 @@
+singleton FilesLink FilesLink.qml
+singleton Files Files.qml
+singleton FilesApp FilesApp.qml
+singleton FilesKeys FilesKeys.qml
+singleton FilesPicker FilesPicker.qml
+singleton FilesLists FilesLists.qml
+singleton FilesMouse FilesMouse.qml
+singleton FilesBar FilesBar.qml
+FuzzyModel FuzzyModel.qml

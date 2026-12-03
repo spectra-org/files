@@ -1,0 +1,25 @@
+# The docs site's pictures of Files (147): gallery `Page` or `Page--cell`.
+# The gallery pages live in this repo for now (tools/gallery); the docs site
+# takes them once the shell's gallery renders them.
+showcase = "FilesWindow"
+
+# The other settings by purpose (a key, or a prefix of keys).
+[[group]]
+title = "The list"
+settings = ["mgr", "sort", "icons"]
+
+[[group]]
+title = "Opening files"
+settings = ["opener", "open", "terminal"]
+
+[[group]]
+title = "Keys"
+settings = ["keymap", "yazi_config"]
+
+[[group]]
+title = "Places, devices and servers"
+settings = ["places", "remote", "notify", "zoxide"]
+
+[[group]]
+title = "The window"
+settings = ["window", "modes", "tasks", "enable"]
