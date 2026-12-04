@@ -9,6 +9,8 @@ import ".."
 // 153), on Look's scale and Theme's roles only.
 Singleton {
     readonly property size floatSize: Qt.size(1200, 720)
+    // A picker opens smaller than the app (158), then as you left it.
+    readonly property size pickSize: Qt.size(1000, 640)
     readonly property real floatShare: 0.8
     readonly property size windowMin: Qt.size(640, 400)
     // The header and the status line.

@@ -24,7 +24,7 @@ FilesOverlay {
     icon: ask?.icon ? ask.icon : pick ? "open_in_new" : ask?.danger ? "delete_forever" : "delete"
     iconColor: ask?.danger ? Theme.error : Theme.primary
     title: ask?.title ?? ""
-    keys: pick ? [["j k", "move"], ["Enter", "open", "<Enter>"], ["Esc", "cancel", "<Esc>"]] : [["n", "cancel", "n"], ["y", ask?.danger ? "delete" : "yes", "y"]]
+    keys: pick ? [["j k", "move"], ["Enter", "open", "<Enter>"], ["Esc", "cancel", "<Esc>"]] : [["n", "cancel", "n"], ["y", ask?.icon === "save_as" ? "save over" : ask?.danger ? "delete" : "yes", "y"]]
     height: FilesLook.bar + (ask?.body ? Look.control.sm : 0) + Math.min(lines.length, maxLines) * Look.control.sm + Look.space.sm + Look.control.md
 
     Label {

@@ -16,6 +16,8 @@ import "../files.js" as F
 // In Places (155): a pin (filled: in the config), a red "root" chip, and
 // hidden rows dimmed with a crossed eye (listed only while `.` shows them);
 // a device's eject or unmount button with `outButton`.
+// A save pick's file to save (158): a "to save" chip and, off the cursor,
+// a primary hairline ring (no file behind it yet).
 // A search's row (`s`, `S`): its path from the searched folder, and a
 // content search's matching line before the linemode.
 //   row: the wire row ({n, d, k, s, ...}); cursor, current, selected,
@@ -39,7 +41,7 @@ Item {
     signal outClicked
 
     implicitHeight: FilesLook.row
-    readonly property real extras: (pin.visible ? pin.width + Look.space.sm : 0) + (rootChip.visible ? rootChip.width + Look.space.sm : 0) + (hid.visible ? hid.width + Look.space.sm : 0) + (out.visible ? out.width + Look.space.sm : 0)
+    readonly property real extras: (pin.visible ? pin.width + Look.space.sm : 0) + (saveChip.visible ? saveChip.width + Look.space.sm : 0) + (rootChip.visible ? rootChip.width + Look.space.sm : 0) + (hid.visible ? hid.width + Look.space.sm : 0) + (out.visible ? out.width + Look.space.sm : 0)
 
     Rectangle {
         anchors.fill: parent
@@ -61,9 +63,9 @@ Item {
     Rectangle {
         anchors.fill: parent
         radius: Look.radiusFull
-        visible: root.dropping
+        visible: root.dropping || ((root.row?.sv ?? false) && !root.cursor)
         color: Qt.alpha(Theme.primary, 0)
-        border.width: Look.stroke.ring
+        border.width: root.dropping ? Look.stroke.ring : Look.stroke.hairline
         border.color: Theme.primary
     }
     Rectangle {
@@ -127,6 +129,22 @@ Item {
             size: Look.icon.sm
             filled: root.row?.lock ?? false
             color: root.cursor ? Theme.onPrimaryContainer : Theme.primary
+        }
+        Rectangle {
+            id: saveChip
+            anchors.verticalCenter: parent.verticalCenter
+            visible: root.row?.sv ?? false
+            height: Look.icon.sm
+            width: saveLabel.implicitWidth + 2 * Look.space.sm
+            radius: Look.radiusFull
+            color: root.cursor ? Theme.primary : Theme.primaryContainer
+            Label {
+                id: saveLabel
+                anchors.centerIn: parent
+                role: "caption"
+                text: root.yanked && root.cut ? "to save · cut" : "to save"
+                color: root.cursor ? Theme.onPrimary : Theme.onPrimaryContainer
+            }
         }
         Rectangle {
             id: rootChip

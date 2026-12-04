@@ -9,6 +9,7 @@ import "toolbar.js" as Toolbar
 import "phase2.js" as Phase2
 import "search.js" as Search
 import "groups.js" as Groups
+import "pick.js" as Pick
 
 // The files window off-screen with fake data (render.sh): one page per
 // state of mockup FilesApp (153, FM1), each written as a PNG.
@@ -19,12 +20,12 @@ ShellRoot {
     readonly property string style: Quickshell.env("GALLERY_STYLE") || "filled"
     readonly property string tmp: Quickshell.env("GALLERY_TMP") || "/tmp"
     readonly property string cwd: tmp + "/Pictures/Holiday 2026"
-    readonly property var all: ["FilesWindow", "FilesVisual", "FilesTasks", "FilesRename", "FilesHelp", "FilesImage", "FilesWhich", "FilesConfirm", "FilesPlaces", "FilesConnect", "FilesPassword", "FilesHostKey", "FilesRemote", "FilesPins", "FilesRoot", "FilesSudo", "FilesShare", "FilesIcons", "FilesHover", "FilesMenu", "FilesDrag"].concat(Toolbar.pages, Phase2.pages, Search.pages, Groups.pages, ["FilesPicker"])
+    readonly property var all: ["FilesWindow", "FilesVisual", "FilesTasks", "FilesRename", "FilesHelp", "FilesImage", "FilesWhich", "FilesConfirm", "FilesPlaces", "FilesConnect", "FilesPassword", "FilesHostKey", "FilesRemote", "FilesPins", "FilesRoot", "FilesSudo", "FilesShare", "FilesIcons", "FilesHover", "FilesMenu", "FilesDrag"].concat(Toolbar.pages, Phase2.pages, Search.pages, Groups.pages, ["FilesPicker"], Pick.pages)
     readonly property var pages: {
         const want = (Quickshell.env("GALLERY_PAGES") || "").split(",").filter(p => p !== "");
         // FilesStates: every state page.
         // No flatMap: Qt's JS engine lacks it.
-        return want.length === 0 ? all : want.reduce((acc, p) => acc.concat(p === "FilesStates" ? all.slice(1, -1) : [p]), []);
+        return want.length === 0 ? all : want.reduce((acc, p) => acc.concat(p === "FilesStates" ? all.slice(1) : [p]), []);
     }
     property int index: -1
     property var keymap: ({})
@@ -95,7 +96,7 @@ ShellRoot {
             mouse: FilesMouse,
             fake: Fake
         };
-        const paged = Toolbar.setUp(name, g) ?? Phase2.setUp(name, g) ?? Search.setUp(name, g) ?? Groups.setUp(name, g);
+        const paged = Toolbar.setUp(name, g) ?? Phase2.setUp(name, g) ?? Search.setUp(name, g) ?? Groups.setUp(name, g) ?? Pick.setUp(name, g);
         if (paged !== null)
             return paged;
         const small = Qt.size(680, 440);

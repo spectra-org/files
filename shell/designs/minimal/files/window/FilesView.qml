@@ -195,6 +195,8 @@ FocusScope {
         height: root.pick ? implicitHeight : 0
         visible: root.pick !== null
         pick: root.pick
+        selected: Files.selectedCount
+        home: root.home
         onRun: cmds => Files.run(cmds)
     }
 

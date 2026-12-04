@@ -33,10 +33,11 @@ Rectangle {
     readonly property string ext: path.includes(".") ? path.slice(path.lastIndexOf(".") + 1).toLowerCase() : ""
     // What Qt reads itself: shown before the service answers.
     readonly property bool shut: hidden && hovered !== null && !(hovered?.d ?? false)
-    readonly property bool qtReads: !shut && hovered?.k === "image" && ["png", "jpg", "jpeg", "gif", "webp", "bmp", "ico"].includes(ext) && (remoteMax < 0 || (hovered?.s ?? 0) <= remoteMax)
+    readonly property bool qtReads: !shut && !(hovered?.sv ?? false) && hovered?.k === "image" && ["png", "jpg", "jpeg", "gif", "webp", "bmp", "ico"].includes(ext) && (remoteMax < 0 || (hovered?.s ?? 0) <= remoteMax)
     property real aspect: 2 / 3
     readonly property var mine: preview && preview.path === path ? preview : null
-    readonly property string kind: hovered === null ? "none" : shut ? "hidden" : qtReads ? "image" : mine?.kind ?? "wait"
+    // A save pick's file to save (158): nothing on disk yet.
+    readonly property string kind: hovered === null ? "none" : hovered?.sv ? "save" : shut ? "hidden" : qtReads ? "image" : mine?.kind ?? "wait"
     readonly property string picture: shut ? "" : qtReads ? path : (mine?.image ?? "")
     readonly property var meta: mine?.meta ?? []
 
@@ -256,13 +257,13 @@ Rectangle {
             anchors.centerIn: parent
             width: Math.min(parent.width, Look.space.xxl * 9)
             spacing: Look.space.md
-            visible: ["file", "empty", "binary", "error", "none", "wait"].includes(root.kind)
+            visible: ["file", "empty", "binary", "error", "none", "wait", "save"].includes(root.kind)
             Icon {
                 anchors.horizontalCenter: parent.horizontalCenter
-                name: root.kind === "error" ? "error" : root.kind === "empty" ? "draft" : root.kind === "none" ? "folder_open" : FilesLook.icon(root.hovered?.k ?? "file")
+                name: root.kind === "save" ? "save" : root.kind === "error" ? "error" : root.kind === "empty" ? "draft" : root.kind === "none" ? "folder_open" : FilesLook.icon(root.hovered?.k ?? "file")
                 size: Look.icon.xl
                 filled: true
-                color: root.kind === "error" ? Theme.error : root.kind === "file" || root.kind === "wait" ? FilesLook.tint(root.hovered?.k ?? "file") : Theme.outline
+                color: root.kind === "save" ? Theme.primary : root.kind === "error" ? Theme.error : root.kind === "file" || root.kind === "wait" ? FilesLook.tint(root.hovered?.k ?? "file") : Theme.outline
             }
             Label {
                 anchors.horizontalCenter: parent.horizontalCenter
@@ -276,6 +277,12 @@ Rectangle {
                 width: parent.width
                 visible: root.kind === "file"
                 facts: visible ? root.meta.concat([["Modified", F.time(root.hovered?.m)]]) : []
+            }
+            FilesFacts {
+                readonly property var pick: FilesLink.view?.pick ?? null
+                width: parent.width
+                visible: root.kind === "save"
+                facts: visible ? [["On disk", "once saved"], ["Type", (pick?.filters ?? [])[pick?.filter ?? -1] ?? "its name's"], ["Rename", "r"], ["Move", "x, then p"], ["Save", "Enter"]] : []
             }
         }
     }

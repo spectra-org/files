@@ -17,9 +17,11 @@ AppWindow {
 
     title: picker ? (FilesLink.view?.pick?.title || "Choose files") : "Files"
     mode: picker ? "float" : FilesApp.windowMode
-    memory: picker ? "" : Paths.stateDir + "/files/window.json"
+    // A picker keeps its own size per kind (open, save; 158).
+    memory: Paths.stateDir + (picker ? "/files/pick-" + FilesPicker.kind + ".json" : "/files/window.json")
+    readonly property size wanted: picker ? FilesLook.pickSize : FilesLook.floatSize
     escCloses: false
-    preferred: Qt.size(Math.round(Math.min(FilesLook.floatSize.width, (screen?.width ?? FilesLook.floatSize.width) * FilesLook.floatShare)), Math.round(Math.min(FilesLook.floatSize.height, (screen?.height ?? FilesLook.floatSize.height) * FilesLook.floatShare)))
+    preferred: Qt.size(Math.round(Math.min(wanted.width, (screen?.width ?? wanted.width) * FilesLook.floatShare)), Math.round(Math.min(wanted.height, (screen?.height ?? wanted.height) * FilesLook.floatShare)))
     minimum: FilesLook.windowMin
     // The service tells finished tasks as notifications only when the
     // window is hidden or not focused.
