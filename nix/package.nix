@@ -6,6 +6,7 @@
     makeDesktopItem,
     copyDesktopItems,
     quickshell,
+    qt6,
     xdg-utils,
     xdg-terminal-exec,
     _7zz,
@@ -79,6 +80,7 @@ stdenvNoCC.mkDerivation {
         SERVICE
         wrapProgram $out/bin/spectra-files \
           --set-default SPECTRA_QS ${quickshell}/bin/qs \
+          --prefix QT_PLUGIN_PATH : ${qt6.qtimageformats}/${qt6.qtbase.qtPluginPrefix} \
           --set-default SPECTRA_FILES $out/bin/spectra-files \
           --set-default SPECTRA_FILES_SHELL_DIR $out/share/spectra-files/shell \
           --set-default SPECTRA_FILES_SFTP_SERVER ${openssh}/libexec/sftp-server \
