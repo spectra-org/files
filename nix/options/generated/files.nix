@@ -82,6 +82,10 @@ let
     orphan = o.opt { type = t.bool; description = "Started on its own, not watched as a task."; rust = false; };
     run = o.req { type = t.str; description = "The command, split like a shell line (`$VAR` and `\${VAR:-x}` filled\nfrom the environment); `%s`, `%s1`, `%d`, `%d1` as above."; };
   }; };
+  d.PickRemember = t.enum [ "app" "shared" "off" ];
+  d.Picker = t.submodule { options = {
+    remember = o.opt { type = d.PickRemember; description = "Where a picker opens when the app names no folder: the folder you\nlast picked in from the same app (`app`: its portal id, else its\nwindow class; an app seen first opens where any app last picked),\nfrom any app (`shared`), or home (`off`). Kept in Files' state\n(`picks.json`)."; rust = "app"; };
+  }; };
   d.Places = t.submodule { options = {
     bookmarks = o.opt { type = (t.listOf d.Bookmark); rust = [ ]; };
     recent_max = o.opt { type = (t.ints.between 0 50); description = "How many recent servers Network lists (`g n` suggests them all)."; rust = 5; };
@@ -128,6 +132,7 @@ in
   notify = o.opt { type = d.Notify; rust = { failed = true; mounted = true; safe_to_remove = true; servers = true; task_secs = 5; tasks = true; tasks_focused = false; }; };
   open = o.opt { type = d.OpenConfig; description = "`[open]`: `rules` replaces the defaults; `prepend_rules` and\n`append_rules` go around them."; rust = { append_rules = [ ]; prepend_rules = [ ]; rules = null; }; };
   opener = o.opt { type = (t.attrsOf (t.listOf d.Opener)); description = "Named openers, yazi's `[opener]` (`edit`, `open`, `reveal`, `play`,\n`extract`); a name set here replaces the default's list."; rust = { }; };
+  picker = o.opt { type = d.Picker; description = "`[picker]`: the file chooser for other apps (Open and Save dialogs)."; rust = { remember = "app"; }; };
   places = o.opt { type = d.Places; rust = { bookmarks = [ ]; recent_max = 5; servers = [ ]; ssh_hosts = "suggest"; }; };
   remote = o.opt { type = d.Remote; description = "`[remote]`: a folder on a server (a GVfs mount, read through its FUSE path)."; rust = { poll_secs = 5; preview_max = 67108864; reconnect_tries = 5; }; };
   sort = o.opt { type = d.Sort; description = "`[sort]`: sorts per folder; a folder without one sorts as `[mgr]` says."; rust = { folder = [ { by = "btime"; dir_first = false; groups = "date"; linemode = "btime"; path = "download"; reverse = true; subfolders = false; } ]; remember = "state"; }; };

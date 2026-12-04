@@ -46,9 +46,11 @@ pub enum Then {
         /// Commands after the openers (the trash view's restore, empty).
         extra: Vec<String>,
     },
-    /// A save pick's name field.
-    SaveName,
-    /// A save pick's "replace it?".
+    /// A save pick's row renamed (`r`, 158).
+    SaveRename {
+        from: String,
+    },
+    /// A save pick's "save over it?"
     SaveOver {
         paths: Vec<PathBuf>,
     },
@@ -262,8 +264,8 @@ impl Manager {
             Then::TrashEmpty => self.trash_emptied(),
             Then::Search { via, args } => self.search_start(&sid, via, value, args),
             Then::Jump { base } => self.jump_to(&sid, base, value),
-            Then::SaveName => self.save_named(&sid, value),
-            Then::SaveOver { paths } => self.end_pick(&sid, paths),
+            Then::SaveRename { from } => self.save_renamed(&sid, &from, value),
+            Then::SaveOver { paths } => self.save_over(&sid, paths),
             Then::Connect => self.connect_value(&sid, value),
             Then::AuthUser { op, mut ask, keep } => {
                 let anonymous = ask.anonymous && value.trim().is_empty();

@@ -49,6 +49,8 @@ pub struct Out {
     pub zoxide: Vec<std::path::PathBuf>,
     /// The kept sorts changed (saved with `[sort] remember = "state"`).
     pub sorts: bool,
+    /// The pickers' remembered folders changed (`picks.json`, 158).
+    pub picks: bool,
 }
 
 impl Out {

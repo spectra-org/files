@@ -61,6 +61,11 @@ impl Picker for ServicePicker {
                 session: None,
             })
             .await?;
+            // The window keeps its size per kind (158) and needs it at start.
+            let kind = match spec.kind {
+                spectra_files_core::model::PickKind::Open => "open",
+                _ => "save",
+            };
             link.send(&ClientMsg::PickStart { spec }).await?;
             let sid = link
                 .until(|m: ServerMsg| match m {
@@ -72,7 +77,10 @@ impl Picker for ServicePicker {
                 .spawn(&Spawn {
                     argv: window,
                     cwd: home,
-                    env: vec![("SPECTRA_FILES_SESSION".into(), sid.clone())],
+                    env: vec![
+                        ("SPECTRA_FILES_SESSION".into(), sid.clone()),
+                        ("SPECTRA_FILES_PICK_KIND".into(), kind.into()),
+                    ],
                 })
                 .context("the picker window")?;
             wait(&mut link, &sid, &mut close).await

@@ -83,8 +83,17 @@ str_enum!(
     Remember { State => "state", Session => "session" } default State
 );
 
+str_enum!(
+    /// Where a picker opens next time (158): the folder you last picked in
+    /// from the same app, from any app, or never remembered (the app's
+    /// folder, else home).
+    PickRemember { App => "app", Shared => "shared", Off => "off" } default App
+);
+
 pub mod sort;
 pub use sort::{FolderSort, Sort};
+pub mod picker;
+pub use picker::Picker;
 
 /// `[mgr]`: the list, as yazi's section of the same name.
 #[derive(Deserialize, Serialize, Debug, Clone, PartialEq, schemars::JsonSchema)]
@@ -184,6 +193,7 @@ pub struct Config {
     pub notify: Notify,
     pub zoxide: Zoxide,
     pub sort: Sort,
+    pub picker: Picker,
     /// Folder icons of your own: a folder name (`vendor`) or path
     /// (`~/Notes`) → a Material Symbols name (`inventory_2`, `edit_note`).
     pub icons: std::collections::BTreeMap<String, String>,
@@ -208,6 +218,7 @@ impl Default for Config {
             notify: Notify::default(),
             zoxide: Zoxide::default(),
             sort: Sort::default(),
+            picker: Picker::default(),
             icons: Default::default(),
         }
     }

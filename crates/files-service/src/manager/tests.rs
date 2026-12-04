@@ -13,6 +13,7 @@ mod owners;
 mod picks;
 mod places;
 mod recent;
+mod saving;
 mod search;
 mod sorting;
 mod toolbar;

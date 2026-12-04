@@ -33,12 +33,17 @@ impl Manager {
                     .filter(|&i| !t.selected.contains(&t.path_of(&t.items[i])))
                     .count()
             });
-        let yanked: Vec<usize> = match &self.yank {
-            Some(y) => (t.offset..end)
-                .filter(|i| y.paths.contains(&t.path_of(&t.items[*i])))
-                .collect(),
-            None => Vec::new(),
-        };
+        let save_cut = s.saving.as_ref().is_some_and(|v| v.cut);
+        let yanked: Vec<usize> = (t.offset..end)
+            .filter(|i| {
+                let e = &t.items[*i];
+                (save_cut && e.save)
+                    || self
+                        .yank
+                        .as_ref()
+                        .is_some_and(|y| y.paths.contains(&t.path_of(e)))
+            })
+            .collect();
         let mode = match t.visual {
             Some(v) if v.unset => Mode::Unset,
             Some(_) => Mode::Select,
@@ -67,8 +72,12 @@ impl Manager {
             selected,
             selected_count,
             yanked,
-            yanked_count: self.yank.as_ref().map_or(0, |y| y.paths.len()),
-            cut: self.yank.as_ref().is_some_and(|y| y.cut),
+            yanked_count: self.yank.as_ref().map_or(0, |y| y.paths.len())
+                + s.saving
+                    .as_ref()
+                    .filter(|v| v.cut)
+                    .map_or(0, |v| v.names.len()),
+            cut: save_cut || self.yank.as_ref().is_some_and(|y| y.cut),
             filter: t.filter.clone(),
             find: t.find.clone(),
             sort: t.sort.by.as_str().into(),
@@ -93,7 +102,21 @@ impl Manager {
                 close: cfg.window.close.as_str().into(),
                 sharing: cfg.modes.sharing.as_str().into(),
             },
-            pick: s.pick.as_ref().map(|p| p.info(s.filter, &s.choices)),
+            pick: s.pick.as_ref().map(|p| {
+                let mut i = p.info(s.filter, &s.choices);
+                if let Some(v) = &s.saving {
+                    i.saving = v.names.clone();
+                    i.save_dir = v.dir.to_string_lossy().into_owned();
+                    i.save_cut = v.cut;
+                    // The type its name matches (158).
+                    i.filter = v
+                        .names
+                        .first()
+                        .and_then(|n| super::pick::filter_for(p, n))
+                        .or(p.filter);
+                }
+                i
+            }),
             carry: s.carry.as_ref().map(|c| c.info()),
             search: t.search.as_ref().map(|x| x.info()),
             undo: self.journal.labels().0,
@@ -172,6 +195,14 @@ impl Manager {
             return Some(Want::Ready(Box::new(self.place_preview(p, &t))));
         }
         let path = t.path_of(&e);
+        if e.save {
+            // Nothing on disk yet: the window says what will be saved.
+            return Some(Want::Ready(Box::new(Preview {
+                path: path.to_string_lossy().into_owned(),
+                kind: "save".into(),
+                ..Default::default()
+            })));
+        }
         if e.dir {
             let entries = self.folders.get(&path).clone();
             let mut pt = super::tab::Tab::new(path.clone(), &self.cfg.mgr);

@@ -351,3 +351,25 @@ fn paste_force_trashes_what_it_replaces_and_undo_brings_it_back() {
         r.run(&["cd docs", "arrow top", "yank", "cd ~/pics", "paste --force"])
     });
 }
+
+#[test]
+fn a_pick_saving_over_a_file_trashes_it_and_undo_brings_it_back() {
+    use spectra_files_core::model::{PickKind, PickSpec};
+    let (_t, h) = tree();
+    let mut r = rig(&h);
+    let sid = r.m.start_pick(PickSpec {
+        kind: PickKind::Save,
+        name: "a.txt".into(),
+        folder: Some(h.join("docs").to_string_lossy().into()),
+        ..Default::default()
+    });
+    run(&mut r.m, &sid, &["open"]);
+    r.settle();
+    r.answer("");
+    assert!(
+        !h.join("docs/a.txt").exists(),
+        "trashed before the app writes"
+    );
+    r.u();
+    assert_eq!(std::fs::read_to_string(h.join("docs/a.txt")).unwrap(), "a");
+}

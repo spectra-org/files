@@ -17,7 +17,7 @@ mod folders;
 pub mod mounts;
 mod nav;
 mod out;
-mod pick;
+pub mod pick;
 pub mod places;
 pub mod search;
 mod session;
@@ -62,8 +62,8 @@ pub struct Manager {
     pub share_known: bool,
     next_ask: u64,
     next_pick: u64,
-    /// Where the last pick ended (the next one opens there).
-    pub last_pick_dir: Option<PathBuf>,
+    /// Where pickers open: the last folder per app (158).
+    pub picks: pick::PickDirs,
     pub out: Out,
     /// Where Places reads its files (155).
     pub env: places::PlacesEnv,
@@ -181,6 +181,8 @@ pub const COMMANDS: &[&str] = &[
     "trash_restore",
     "trash_empty",
     "pick_choice",
+    // The picker window names the asking app's window class (158).
+    "pick_app",
     // Search and jumps (153 phase 2): `plugin fd|rg|fzf|zoxide` as yazi's
     // keys run them, `search` and `search_do` as yazi's commands.
     "search",
@@ -209,7 +211,7 @@ impl Manager {
             share_known: false,
             next_ask: 1,
             next_pick: 1,
-            last_pick_dir: None,
+            picks: Default::default(),
             out: Out::default(),
             env: places::PlacesEnv::for_home(&home),
             devices: Vec::new(),
@@ -249,9 +251,6 @@ impl Manager {
         let s = Session::new(id, dir, &self.cfg.mgr, spec);
         self.sessions.insert(id.to_string(), s);
         self.refresh_session(id);
-        if let Some(sp) = self.sessions.get(id).and_then(|s| s.pick.clone()) {
-            self.pick_started(id, &sp);
-        }
     }
 
     pub fn new_pick_id(&mut self) -> String {
@@ -307,6 +306,9 @@ impl Manager {
         if self.tab(sid).is_some_and(|t| trash::is_trash(&t.cwd)) && self.in_trash(sid, &name, &c) {
             return;
         }
+        if self.saving_cmd(sid, &name, &c) {
+            return;
+        }
         match name.as_str() {
             "places" | "connect" | "mount" | "unmount" | "eject" | "reconnect" | "sudo" => {
                 self.mount_cmd(sid, &name, &c)
@@ -318,7 +320,7 @@ impl Manager {
             "toggle" | "toggle_all" | "visual_mode" | "escape" => self.select(sid, &name, &c),
             "tab_create" | "tab_close" | "tab_switch" | "tab_swap" | "tab_rename" | "close"
             | "quit" => self.tabs(sid, &name, &c),
-            "pick_accept" | "pick_filter" => self.pick_cmd(sid, &name, &c),
+            "pick_accept" | "pick_filter" | "pick_app" => self.pick_cmd(sid, &name, &c),
             "task_cancel" => {
                 if let Some(id) = c.arg(0).and_then(|a| a.parse().ok()) {
                     self.out.cancel_tasks.push(id);

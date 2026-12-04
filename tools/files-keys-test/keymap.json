@@ -2270,7 +2270,7 @@
         ]
       },
       {
-        "desc": "Pick: choose the selection or this folder; save: the name field",
+        "desc": "Pick: choose the selection or this folder; save: save the file where it is",
         "on": [
           "<C-Enter>"
         ],
@@ -2279,7 +2279,7 @@
         ]
       },
       {
-        "desc": "Pick: the next file type",
+        "desc": "Pick: the next file type (open)",
         "on": [
           "F"
         ],
@@ -2698,6 +2698,7 @@
     "trash_restore",
     "trash_empty",
     "pick_choice",
+    "pick_app",
     "search",
     "search_do",
     "undo",

@@ -59,6 +59,9 @@ impl Core {
             self.m.recent = recent::load(s);
             self.m.marks = crate::places::state::load(s);
             self.m.shell_history = super::history::load(s);
+            if self.m.cfg.picker.remember != spectra_files_core::config::PickRemember::Off {
+                self.m.picks = crate::manager::pick::load_dirs(s);
+            }
             if self.m.cfg.sort.remember == spectra_files_core::config::Remember::State {
                 self.m.sorts = crate::manager::sorting::kept::load(s);
                 self.m.sorts_loaded();

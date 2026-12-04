@@ -67,6 +67,9 @@ pub struct Row {
     /// A content search's first matching line in the file, `12: text`.
     #[serde(rename = "h", default, skip_serializing_if = "String::is_empty")]
     pub hit: String,
+    /// A save pick's file to save (158): a row with no file behind it yet.
+    #[serde(rename = "sv", default, skip_serializing_if = "is_false")]
+    pub save: bool,
 }
 
 fn is_false(b: &bool) -> bool {

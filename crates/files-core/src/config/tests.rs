@@ -153,3 +153,11 @@ fn folder_sorts_replace_the_default() {
         "path is required"
     );
 }
+
+#[test]
+fn pickers_remember_per_app_by_default() {
+    assert_eq!(Config::default().picker.remember, PickRemember::App);
+    let c = parse_files_toml("[picker]\nremember = \"shared\"\n").unwrap();
+    assert_eq!(c.picker.remember, PickRemember::Shared);
+    assert!(parse_files_toml("[picker]\nremember = \"always\"\n").is_err());
+}

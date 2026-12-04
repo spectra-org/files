@@ -46,13 +46,21 @@ impl Manager {
             self.out.dirty.insert(sid.to_string());
             return;
         }
+        // A save lists every file (what you could save over, 158).
         let filter = s
             .filter
+            .filter(|_| s.saving.is_none())
             .and_then(|i| s.pick.as_ref().and_then(|p| p.filters.get(i).cloned()));
         let folder = self.folders.get(&cwd).clone();
+        let saving = self.saving_rows(sid, &cwd);
+        let entries = if saving.is_empty() {
+            folder.entries.clone()
+        } else {
+            folder.entries.iter().cloned().chain(saving).collect()
+        };
         let s = self.sessions.get_mut(sid).unwrap();
         let tab = s.tab_mut();
-        tab.set_items(&folder.entries, |e| {
+        tab.set_items(&entries, |e| {
             filter
                 .as_ref()
                 .is_none_or(|f| filter_ok(f, e, || fs::mime_of(&cwd.join(&e.name), e)))
@@ -288,10 +296,13 @@ impl Manager {
                 } else if !t.filter.is_empty() {
                     t.filter.clear();
                     self.refresh_session(sid);
-                } else if !t.selected.is_empty() || t.search.is_none() {
+                } else if !t.selected.is_empty() {
                     t.selected.clear();
-                } else {
+                } else if t.search.is_some() {
                     self.search_exit(sid);
+                } else if !self.saving_escape(sid) && self.sessions[sid].pick.is_some() {
+                    // A pick with nothing left to escape: cancelled (158).
+                    self.end_pick(sid, Vec::new());
                 }
             }
         }

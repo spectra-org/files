@@ -105,72 +105,6 @@ fn filters_hide_other_files_and_cycle() {
 }
 
 #[test]
-fn save_asks_a_name_and_confirms_a_replace() {
-    let (_t, h) = tree();
-    let mut m = mgr(&h);
-    let sid = m.start_pick(PickSpec {
-        name: "report.pdf".into(),
-        ..spec(PickKind::Save)
-    });
-    let Ask::Input {
-        id,
-        title,
-        value,
-        cursor,
-        ..
-    } = last_ask(&mut m)
-    else {
-        panic!()
-    };
-    assert_eq!(
-        (title.as_str(), value.as_str(), cursor),
-        ("Save as:", "report.pdf", 6)
-    );
-    m.answer(id, false, "");
-    run(&mut m, &sid, &["arrow 2", "open"]);
-    let Ask::Confirm { id, title, .. } = last_ask(&mut m) else {
-        panic!()
-    };
-    assert_eq!(title, "Overwrite file?");
-    m.answer(id, false, "");
-    run(&mut m, &sid, &["pick_accept"]);
-    let Ask::Input { id, .. } = last_ask(&mut m) else {
-        panic!()
-    };
-    m.answer(id, true, "docs");
-    assert_eq!(
-        m.tab(&sid).unwrap().cwd,
-        h.join("docs"),
-        "a folder's name goes in"
-    );
-    let Ask::Input { id, .. } = last_ask(&mut m) else {
-        panic!()
-    };
-    m.answer(id, true, "report.pdf");
-    let p = &m.out.take().picked[0].1;
-    assert_eq!(p.paths, [h.join("docs/report.pdf").to_string_lossy()]);
-}
-
-#[test]
-fn save_files_places_the_names_in_the_folder() {
-    let (_t, h) = tree();
-    let mut m = mgr(&h);
-    let sid = m.start_pick(PickSpec {
-        files: vec!["a.txt".into(), "c.txt".into()],
-        folder: Some(h.join("docs").to_string_lossy().into()),
-        ..spec(PickKind::SaveFiles)
-    });
-    run(&mut m, &sid, &["pick_accept"]);
-    let Ask::Confirm { id, .. } = last_ask(&mut m) else {
-        panic!("a.txt exists")
-    };
-    m.answer(id, true, "");
-    let p = &m.out.take().picked[0].1;
-    assert_eq!(p.paths.len(), 2);
-    assert!(p.paths[1].ends_with("docs/c.txt"));
-}
-
-#[test]
 fn an_apps_choices_change_and_go_back_with_the_pick() {
     use spectra_files_core::model::Choice;
     let (_t, h) = tree();
@@ -222,4 +156,25 @@ fn an_apps_choices_change_and_go_back_with_the_pick() {
             ("enc".into(), "utf8".into())
         ]
     );
+}
+
+#[test]
+fn escape_with_nothing_to_escape_cancels_and_counts_the_selection() {
+    let (_t, h) = tree();
+    let mut m = mgr(&h);
+    let sid = m.start_pick(PickSpec {
+        multiple: true,
+        folder: Some(h.join("docs").to_string_lossy().into()),
+        ..spec(PickKind::Open)
+    });
+    run(&mut m, &sid, &["toggle", "arrow next", "toggle"]);
+    assert_eq!(m.view(&sid, 0, 0.0).unwrap().selected_count, 2);
+    run(&mut m, &sid, &["escape"]);
+    assert!(
+        m.out.take().picked.is_empty(),
+        "Esc clears the selection first"
+    );
+    run(&mut m, &sid, &["escape"]);
+    let p = &m.out.take().picked[0].1;
+    assert!(p.cancelled, "then cancels");
 }

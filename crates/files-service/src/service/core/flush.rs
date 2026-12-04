@@ -74,6 +74,12 @@ impl Core {
         {
             eprintln!("files: kept sorts: {e}");
         }
+        if out.picks
+            && let Some(s) = &self.io.state
+            && let Err(e) = crate::manager::pick::save_dirs(s, &self.m.picks)
+        {
+            eprintln!("files: picker folders: {e}");
+        }
         for job in out.jobs {
             let token = job.token();
             let id = self.tasks.push(job);

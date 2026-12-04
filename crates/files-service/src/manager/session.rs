@@ -20,6 +20,10 @@ pub struct Session {
     pub carry: Option<super::drop::Carry>,
     /// The app's extra options with their values now (a pick).
     pub choices: Vec<spectra_files_core::model::Choice>,
+    /// A save pick's files to save (158): rows with no file behind them.
+    pub saving: Option<super::pick::saving::Saving>,
+    /// Whose folder a pick remembers (the app id, else its window class).
+    pub app_key: String,
 }
 
 impl Session {
@@ -30,6 +34,10 @@ impl Session {
                 .or((!p.filters.is_empty()).then_some(0))
         });
         let choices = pick.as_ref().map(|p| p.choices.clone()).unwrap_or_default();
+        let saving = pick
+            .as_ref()
+            .and_then(|p| super::pick::saving::Saving::for_pick(p, dir));
+        let app_key = pick.as_ref().map(|p| p.app_id.clone()).unwrap_or_default();
         Session {
             id: id.to_string(),
             tabs: vec![Tab::new(dir.to_path_buf(), mgr)],
@@ -39,6 +47,8 @@ impl Session {
             filter,
             carry: None,
             choices,
+            saving,
+            app_key,
         }
     }
 

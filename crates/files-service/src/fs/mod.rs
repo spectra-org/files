@@ -38,6 +38,8 @@ pub struct Entry {
     pub trashed: Option<Arc<crate::trash::list::Trashed>>,
     /// A caption at the row's end (a trashed file's origin and date).
     pub sub: String,
+    /// A save pick's file to save (158): no file behind it yet.
+    pub save: bool,
 }
 
 impl Entry {
@@ -79,6 +81,7 @@ impl Entry {
             kind: self.icon.clone().unwrap_or_else(|| kind_of(self).into()),
             target: self.target.clone(),
             sub: self.sub.clone(),
+            save: self.save,
             at: self
                 .trashed
                 .as_ref()
@@ -107,6 +110,7 @@ pub fn stat(path: &Path) -> std::io::Result<Entry> {
         place: None,
         trashed: None,
         sub: String::new(),
+        save: false,
         icon: meta.is_dir().then(|| icons::folder_kind(path)).flatten(),
         name: path
             .file_name()

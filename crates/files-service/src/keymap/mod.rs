@@ -99,9 +99,9 @@ fn own() -> Vec<KeyEntry> {
         entry(
             &["<C-Enter>"],
             "pick_accept",
-            "Pick: choose the selection or this folder; save: the name field",
+            "Pick: choose the selection or this folder; save: save the file where it is",
         ),
-        entry(&["F"], "pick_filter", "Pick: the next file type"),
+        entry(&["F"], "pick_filter", "Pick: the next file type (open)"),
         entry(
             &["C"],
             "pick_choice",

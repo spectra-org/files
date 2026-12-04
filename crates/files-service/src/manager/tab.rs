@@ -125,8 +125,11 @@ impl Tab {
             .hovered()
             .map(|e| e.name.clone())
             .or_else(|| self.hovered_in.get(&self.cwd).cloned());
+        // A save pick's rows to save (158) come first, always shown.
+        let saving: Vec<Arc<Entry>> = all.iter().filter(|e| e.save).cloned().collect();
         let mut items: Vec<Arc<Entry>> = all
             .iter()
+            .filter(|e| !e.save)
             .filter(|e| self.show_hidden || !e.hidden())
             .filter(|e| self.filter.is_empty() || smart_match(&self.filter, &e.name))
             .filter(|e| keep(e))
@@ -138,6 +141,12 @@ impl Tab {
             groups = super::sorting::groups::arrange(&mut items, self.sort, chrono::Local::now());
         } else if !super::places::is_places(&self.cwd) {
             sort(&mut items, self.sort);
+        }
+        if !saving.is_empty() {
+            for g in &mut groups {
+                g.start += saving.len();
+            }
+            items.splice(0..0, saving);
         }
         let changed = items != self.items || groups != self.group_list;
         self.items = items;
