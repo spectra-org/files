@@ -48,7 +48,7 @@ stdenvNoCC.mkDerivation {
     desktopItems = [
         (makeDesktopItem {
             name = "spectra-files";
-            desktopName = "Files";
+            desktopName = "Spectra Files";
             genericName = "File Manager";
             comment = "Browse and manage files, with yazi's keys";
             exec = "spectra-files app";

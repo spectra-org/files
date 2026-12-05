@@ -5,7 +5,7 @@ import "../../../../modules/files"
 import "../.."
 import ".."
 
-// The files window: AppWindow titled "Files" (class spectra-files, the
+// The files window: AppWindow titled "Spectra Files" (class spectra-files, the
 // app's own app id), the FM1 content inside. A picker window (the portal)
 // is titled by its app's request and ends with the pick. Esc is a yazi key
 // here, never "close the window".
@@ -15,7 +15,7 @@ AppWindow {
 
     property bool picker: false
 
-    title: picker ? (FilesLink.view?.pick?.title || "Choose files") : "Files"
+    title: picker ? (FilesLink.view?.pick?.title || "Choose files") : "Spectra Files"
     mode: picker ? "float" : FilesApp.windowMode
     // A picker keeps its own size per kind (open, save; 158).
     memory: Paths.stateDir + (picker ? "/files/pick-" + FilesPicker.kind + ".json" : "/files/window.json")

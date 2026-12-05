@@ -176,7 +176,7 @@ impl Notifier for DbusNotifier {
                     Some("org.freedesktop.Notifications"),
                     "Notify",
                     &(
-                        "Files",
+                        "Spectra Files",
                         0u32,
                         n.icon.as_str(),
                         n.summary.as_str(),
