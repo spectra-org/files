@@ -4,6 +4,7 @@ import "../.."
 import "../../blocks"
 import ".."
 import "../../../../modules/files"
+import "../../../../modules/files/input.js" as Ed
 
 // yazi's input line (create, rename, filter, find, save as): its title and
 // the field (FilesInputField). A password shows dots and
@@ -31,7 +32,6 @@ FilesOverlay {
     readonly property var suggestions: choices ? [] : items.slice(0, 6)
     readonly property int cursor: (rev, editor?.cursor ?? 0)
     readonly property string mode: (rev, editor?.mode ?? "insert")
-    readonly property int anchorAt: (rev, editor?.anchor ?? 0)
     // The line under the title: `body`, else a hint by what is typed (the
     // shell prompt: earlier commands while empty, what %h and %s name once
     // a % is there).
@@ -62,8 +62,7 @@ FilesOverlay {
         shown: root.shown
         cursor: root.cursor
         mode: root.mode
-        anchorAt: root.anchorAt
-        all: (root.rev, root.editor?.all ?? false)
+        selection: (root.rev, Ed.range(root.editor))
         secret: root.secret
     }
 

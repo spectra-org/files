@@ -4,6 +4,7 @@ import "../../../../core"
 import "../../../../modules/files"
 import "../../../../modules/files/keys.js" as K
 import "../../../../modules/files/mouse.js" as M
+import "../../../../modules/files/input.js" as Ed
 import "../.."
 import "../../blocks"
 import ".."
@@ -332,8 +333,7 @@ FocusScope {
         shown: (rev, FilesKeys.editor?.value ?? "")
         cursor: (rev, FilesKeys.editor?.cursor ?? 0)
         mode: (rev, FilesKeys.editor?.mode ?? "insert")
-        anchorAt: (rev, FilesKeys.editor?.anchor ?? 0)
-        all: (rev, FilesKeys.editor?.all ?? false)
+        selection: (rev, Ed.range(FilesKeys.editor))
     }
 
     // The right-click menu, over everything.

@@ -5,7 +5,7 @@
 # (its folder, the file hovered); `g Space` with a file:// URL pasted by
 # Shift+Insert; Tab completing a folder; a path that is not there (the bar
 # stays, the folder too); a middle click pasting the primary selection; a
-# click beside the crumbs.
+# click beside the crumbs; Ctrl+A with Ctrl+V; a drag selecting the text.
 # Inside tools/sandbox (private bus, runtime dir, /tmp, temp HOME and XDG
 # dirs); the service is limited to the sandbox's folders. Never your
 # clipboard: the sandbox has no Wayland and its own X display.
@@ -129,6 +129,25 @@ xdotool mousemove --window "$win" 640 24 click 1
 sleep 0.4
 keys Escape h
 check "Esc: the crumbs again (h leaves)" "home/work ["
+
+# 7. Like a desktop field: End drops the selection, Ctrl+A selects all
+#    again, Ctrl+V replaces it.
+clip clipboard "$w/music"
+keys ctrl+l End ctrl+a ctrl+v Return
+check "Ctrl+L, End, Ctrl+A, Ctrl+V" "work/music ["
+
+# 8. A drag across the text selects it (from past its end to before its
+#    start); typing replaces it. A short text, so its end is well inside
+#    the field (from the Places button to the tools).
+keys ctrl+l x x x x x x x x
+xdotool mousemove --window "$win" 400 24 mousedown 1
+sleep 0.2
+xdotool mousemove --window "$win" 400 24
+sleep 0.1
+xdotool mousemove --window "$win" 100 24 mouseup 1
+sleep 0.4
+keys asciitilde slash w o r k slash d o c s Return
+check "a drag selects, typing replaces it" "work/docs ["
 
 grep -E "TypeError|ReferenceError|ERROR" "$out/window.log" | grep -vE "HYPRLAND|Hyprland|GlobalShortcut|global_shortcuts" || true
 [ "$fails" = 0 ] && echo "PATHBAR OK" || {

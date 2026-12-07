@@ -7,11 +7,13 @@ import "../../../../modules/files"
 
 // The input line's field (the input box, the header's path bar): the text
 // with the caret (a bar while inserting, a block in normal mode), the
-// visual selection, all of it selected (`all`: the path bar as it opens)
+// selection (vi's visual range or a desktop one: Ctrl+A, Shift, a drag)
 // and the vi mode. The mouse: a click puts the caret, a drag selects (vi
-// visual), a double click selects all, a middle click pastes the primary
+// as Ed.point says), a double click selects a word, a triple click all, a
+// middle click pastes the primary
 // selection there.
-//   shown (the text, dots for a password), cursor, mode, anchorAt, all,
+//   shown (the text, dots for a password), cursor, mode, selection ([from,
+//   to) or null),
 //   secret, showMode, textRole
 Rectangle {
     id: root
@@ -19,8 +21,7 @@ Rectangle {
     property string shown: ""
     property int cursor: 0
     property string mode: "insert"
-    property int anchorAt: 0
-    property bool all: false
+    property var selection: null
     property bool secret: false
     // The vi mode at the end (the path bar has none: Esc closes it).
     property bool showMode: true
@@ -45,12 +46,12 @@ Rectangle {
     TextMetrics {
         id: selFrom
         font: field.font
-        text: root.shown.slice(0, Math.min(root.anchorAt, root.cursor))
+        text: root.shown.slice(0, root.selection?.[0] ?? 0)
     }
     TextMetrics {
         id: selTo
         font: field.font
-        text: root.shown.slice(0, Math.max(root.anchorAt, root.cursor) + 1)
+        text: root.shown.slice(0, root.selection?.[1] ?? 0)
     }
 
     Item {
@@ -64,9 +65,9 @@ Rectangle {
         readonly property real scroll: Math.max(0, before.advanceWidth + here.advanceWidth - width)
 
         Rectangle {
-            visible: root.mode === "visual" || root.all
-            x: (root.all ? 0 : selFrom.advanceWidth) - inner.scroll
-            width: root.all ? field.implicitWidth : selTo.advanceWidth - selFrom.advanceWidth
+            visible: root.selection !== null
+            x: selFrom.advanceWidth - inner.scroll
+            width: selTo.advanceWidth - selFrom.advanceWidth
             anchors.verticalCenter: parent.verticalCenter
             height: field.font.pixelSize + Look.space.xs
             color: Theme.primaryContainer
@@ -84,7 +85,7 @@ Rectangle {
             x: -inner.scroll
             anchors.verticalCenter: parent.verticalCenter
             role: root.textRole
-            color: root.all ? Theme.onPrimaryContainer : Theme.onSurface
+            color: Theme.onSurface
             text: root.shown
         }
         FontMetrics {
@@ -124,16 +125,26 @@ Rectangle {
                         best = i;
                 return best;
             }
+            // A press soon after a double click: the third click.
+            property real doubleAt: 0
+            property bool tripled: false
             onPositionChanged: m => {
                 lastAt = at(m.x);
-                if (pressed)
+                if (pressed && !tripled)
                     FilesMouse.caret(lastAt, from);
             }
             onPressed: m => {
                 from = at(m.x);
-                FilesMouse.caret(from, null);
+                tripled = Date.now() - doubleAt < Qt.styleHints.mouseDoubleClickInterval;
+                if (tripled)
+                    FilesMouse.selectAll();
+                else
+                    FilesMouse.caret(from, null);
             }
-            onDoubleClicked: FilesMouse.caret(root.shown.length, 0)
+            onDoubleClicked: m => {
+                doubleAt = Date.now();
+                FilesMouse.word(at(m.x));
+            }
         }
     }
     Label {

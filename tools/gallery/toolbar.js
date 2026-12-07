@@ -7,7 +7,7 @@
 // prompt's keys). setUp returns the window size, or null for another page.
 //   g: {root, files, link, keys, mouse, bar, fake}
 
-const pages = ["FilesToolbar", "FilesPlacesPop", "FilesChips", "FilesNew", "FilesSettings", "FilesCarry", "FilesNarrow", "FilesUndo", "FilesUndoMore", "FilesPathBar", "FilesPathBarNarrow", "FilesCdPaste"];
+const pages = ["FilesToolbar", "FilesPlacesPop", "FilesChips", "FilesNew", "FilesSettings", "FilesCarry", "FilesNarrow", "FilesUndo", "FilesUndoMore", "FilesPathBar", "FilesPathBarNarrow", "FilesCdPaste", "FilesFieldSelect"];
 
 const places = [
     {
@@ -198,6 +198,13 @@ function setUp(name, g) {
         g.link.asked(bar("~/Pictures/Holidy/beach.jpg", false));
         g.keys.say("error", "Not found: ~/Pictures/Holidy/beach.jpg");
         return Qt.size(800, 520);
+    case "FilesFieldSelect":
+        // A word selected in the bar (a double click, Ctrl+Shift+Left):
+        // typing or a paste replaces it, Ctrl+C copies it.
+        g.root.reset(two);
+        g.link.asked(bar("/home/me/Pictures/Holiday 2026", false));
+        g.mouse.word(12);
+        return Qt.size(1200, 520);
     case "FilesCdPaste":
         // g Space: a pasted path, its keys (Tab, Ctrl+V, Enter).
         g.root.reset(two);

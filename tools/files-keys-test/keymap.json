@@ -306,12 +306,21 @@
     ],
     "input": [
       {
-        "desc": "Cancel input",
+        "desc": "Select all",
+        "on": [
+          "<C-a>"
+        ],
+        "run": [
+          "select_all"
+        ]
+      },
+      {
+        "desc": "Copy the selection; without one: cancel input",
         "on": [
           "<C-c>"
         ],
         "run": [
-          "close"
+          "copy"
         ]
       },
       {
@@ -608,15 +617,6 @@
         ],
         "run": [
           "move first-char"
-        ]
-      },
-      {
-        "desc": "Move to the BOL",
-        "on": [
-          "<C-a>"
-        ],
-        "run": [
-          "move bol"
         ]
       },
       {
@@ -957,6 +957,96 @@
         ],
         "run": [
           "paste --before"
+        ]
+      },
+      {
+        "desc": "Cut the selection",
+        "on": [
+          "<C-x>"
+        ],
+        "run": [
+          "cut"
+        ]
+      },
+      {
+        "desc": "Undo",
+        "on": [
+          "<C-z>"
+        ],
+        "run": [
+          "undo"
+        ]
+      },
+      {
+        "desc": "Redo",
+        "on": [
+          "<C-Z>"
+        ],
+        "run": [
+          "redo"
+        ]
+      },
+      {
+        "desc": "Redo",
+        "on": [
+          "<C-y>"
+        ],
+        "run": [
+          "redo"
+        ]
+      },
+      {
+        "desc": "Select a character back",
+        "on": [
+          "<S-Left>"
+        ],
+        "run": [
+          "move -1 --select"
+        ]
+      },
+      {
+        "desc": "Select a character on",
+        "on": [
+          "<S-Right>"
+        ],
+        "run": [
+          "move 1 --select"
+        ]
+      },
+      {
+        "desc": "Select to the BOL",
+        "on": [
+          "<S-Home>"
+        ],
+        "run": [
+          "move bol --select"
+        ]
+      },
+      {
+        "desc": "Select to the EOL",
+        "on": [
+          "<S-End>"
+        ],
+        "run": [
+          "move eol --select"
+        ]
+      },
+      {
+        "desc": "Select back to the start of the word",
+        "on": [
+          "<C-S-Left>"
+        ],
+        "run": [
+          "backward lean --select"
+        ]
+      },
+      {
+        "desc": "Select on to the end of the word",
+        "on": [
+          "<C-S-Right>"
+        ],
+        "run": [
+          "forward lean --end-of-word --select"
         ]
       },
       {
@@ -2785,6 +2875,9 @@
       "kill",
       "recall",
       "complete",
+      "select_all",
+      "copy",
+      "cut",
       "help"
     ],
     "list": [

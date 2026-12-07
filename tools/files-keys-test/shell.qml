@@ -677,9 +677,15 @@ ShellRoot {
         FilesMouse.caret(2, null);
         eq("a click puts the caret", FilesKeys.editor.cursor, 2);
         FilesMouse.caret(5, 0);
-        eq("a drag selects", [FilesKeys.editor.mode, FilesKeys.editor.anchor, FilesKeys.editor.cursor], ["visual", 0, 4]);
+        eq("a drag while inserting: a desktop selection", Ed.range(FilesKeys.editor), [0, 5]);
         key(Qt.Key_D, "d");
-        eq("d deletes the selection", FilesKeys.editor.value, ".txt");
+        eq("typing replaces it", FilesKeys.editor.value, "d.txt");
+        key(Qt.Key_Escape, "");
+        FilesMouse.caret(1, null);
+        FilesMouse.caret(4, 0);
+        eq("in normal mode a drag is vi's visual", [FilesKeys.editor.mode, FilesKeys.editor.anchor, FilesKeys.editor.cursor], ["visual", 0, 3]);
+        key(Qt.Key_D, "d");
+        eq("d deletes it", FilesKeys.editor.value, "t");
         FilesMouse.caret(1, null);
         eq("a click after: insert again", FilesKeys.editor.mode, "normal");
         FilesMouse.dismiss();
@@ -857,10 +863,10 @@ ShellRoot {
         };
         sent = null;
         FilesLink.asked(bar);
-        eq("the bar is open, all selected", [FilesKeys.bar, FilesKeys.editor.all], [true, true]);
+        eq("the bar is open, all selected", [FilesKeys.bar, Ed.range(FilesKeys.editor)], [true, [0, 13]]);
         Quickshell.clipboardText = "'file:///tmp/a b'";
         key(Qt.Key_V, "\x16", C);
-        eq("a paste replaces it", [FilesKeys.editor.value, FilesKeys.editor.all], ["'file:///tmp/a b'", false]);
+        eq("a paste replaces it", [FilesKeys.editor.value, Ed.range(FilesKeys.editor)], ["'file:///tmp/a b'", null]);
         key(Qt.Key_Return, "\r");
         eq("Enter sends it as pasted (the service reads it)", [sent?.id, sent?.ok, sent?.value], [43, true, "'file:///tmp/a b'"]);
         FilesLink.asked(bar);
@@ -885,6 +891,96 @@ ShellRoot {
         sent = null;
         key(Qt.Key_Escape, "");
         eq("Esc closes the bar at once", [FilesKeys.ask, sent?.ok], [null, false]);
+
+        // A desktop field on top of yazi's keys (164): Ctrl+A, Shift with a
+        // move, the clipboard, word moves, Ctrl+Z.
+        const field = v => FilesLink.asked({
+                kind: "input",
+                id: 50,
+                title: "Rename:",
+                value: v,
+                cursor: v.length,
+                origin: "hovered"
+            });
+        const ed = () => FilesKeys.editor;
+        eq("Ctrl+A: select all (yazi: line start)", K.find(doc.layers.input, ["<C-a>"]).exact.run, ["select_all"]);
+        eq("Home stays the line start", K.find(doc.layers.input, ["<Home>"]).exact.run, ["move bol"]);
+        field("notes.txt");
+        Quickshell.clipboardText = "b.md";
+        key(Qt.Key_A, "\x01", C);
+        eq("Ctrl+A selects all", Ed.range(ed()), [0, 9]);
+        key(Qt.Key_V, "\x16", C);
+        eq("Ctrl+A, Ctrl+V replaces all", [ed().value, ed().cursor, Ed.range(ed())], ["b.md", 4, null]);
+        key(Qt.Key_A, "\x01", C);
+        key(Qt.Key_Backspace, "\b");
+        eq("Ctrl+A, Backspace empties", ed().value, "");
+        key(Qt.Key_Z, "\x1a", C);
+        eq("Ctrl+Z undoes", ed().value, "b.md");
+        key(Qt.Key_Z, "", C | S);
+        eq("Ctrl+Shift+Z redoes", ed().value, "");
+        key(Qt.Key_Z, "\x1a", C);
+        key(Qt.Key_Y, "\x19", C);
+        eq("Ctrl+Y redoes", ed().value, "");
+        key(Qt.Key_Escape, "");
+        key(Qt.Key_Escape, "");
+        field("hello world");
+        for (let i = 0; i < 5; i++)
+            key(Qt.Key_Left, "", S);
+        eq("Shift+Left selects", Ed.range(ed()), [6, 11]);
+        key(Qt.Key_X, "\x18", C);
+        eq("Ctrl+X cuts it", [ed().value, Quickshell.clipboardText], ["hello ", "world"]);
+        key(Qt.Key_Home, "", S);
+        eq("Shift+Home selects to the start", Ed.range(ed()), [0, 6]);
+        key(Qt.Key_C, "\x03", C);
+        eq("Ctrl+C copies, the input stays", [Quickshell.clipboardText, FilesKeys.ask !== null], ["hello ", true]);
+        key(Qt.Key_End, "", S);
+        key(Qt.Key_H, "h");
+        eq("typing replaces the selection", ed().value, "hello h");
+        key(Qt.Key_Left, "", C);
+        eq("Ctrl+Left: a word back", ed().cursor, 6);
+        key(Qt.Key_Left, "", C);
+        key(Qt.Key_Right, "", C);
+        eq("Ctrl+Right: after the word", ed().cursor, 5);
+        key(Qt.Key_Right, "", C | S);
+        key(Qt.Key_Right, "", C | S);
+        eq("Ctrl+Shift+Right selects by word", Ed.range(ed()), [5, 7]);
+        key(Qt.Key_Delete, "");
+        eq("Delete deletes the selection", ed().value, "hello");
+        key(Qt.Key_Backspace, "", C);
+        eq("Ctrl+Backspace deletes a word", ed().value, "");
+        key(Qt.Key_C, "\x03", C);
+        eq("Ctrl+C without a selection cancels (yazi's)", FilesKeys.ask, null);
+        // The mouse: a drag while inserting, a double click a word, a
+        // triple click all.
+        field("~/Pictures/beach.jpg");
+        FilesMouse.caret(2, null);
+        FilesMouse.caret(10, 2);
+        eq("a drag selects", Ed.range(ed()), [2, 10]);
+        FilesMouse.word(4);
+        eq("a double click: the word", Ed.range(ed()), [2, 10]);
+        FilesMouse.word(13);
+        eq("a double click: the word (not the extension)", Ed.range(ed()), [11, 16]);
+        FilesMouse.selectAll();
+        eq("a triple click: all", Ed.range(ed()), [0, 20]);
+        key(Qt.Key_Escape, "");
+        key(Qt.Key_Escape, "");
+        // A password: selected and copied, never on the clipboard.
+        Quickshell.clipboardText = "kept";
+        FilesLink.asked({
+            kind: "input",
+            id: 51,
+            title: "Password for me@nas",
+            value: "secret",
+            cursor: 6,
+            origin: "top",
+            secret: true
+        });
+        key(Qt.Key_A, "\x01", C);
+        key(Qt.Key_C, "\x03", C);
+        key(Qt.Key_X, "\x18", C);
+        eq("a password: Ctrl+C, Ctrl+X never copy", Quickshell.clipboardText, "kept");
+        key(Qt.Key_Escape, "");
+        key(Qt.Key_Escape, "");
 
         // Every command the table says the window runs has a handler here.
         for (const layer of Object.keys(doc.window)) {

@@ -400,7 +400,10 @@ Singleton {
                 answer(submit, editor.value);
             else if (n === "complete")
                 complete();
-            else if (n === "escape") {
+            else if (n === "copy" && Ed.range(editor) === null) {
+                // yazi's Ctrl+C: nothing selected, so it cancels.
+                answer(false, "");
+            } else if (n === "escape") {
                 // The bar is a location field: Esc gives the crumbs back.
                 if (bar || !Ed.escape(editor))
                     answer(false, "");

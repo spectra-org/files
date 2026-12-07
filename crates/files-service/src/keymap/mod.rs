@@ -36,7 +36,9 @@ pub fn defaults() -> BTreeMap<String, Vec<KeyEntry>> {
     let mgr = out.entry("mgr".into()).or_default();
     mgr.splice(0..0, first());
     mgr.extend(own());
-    out.entry("input".into()).or_default().extend(own_input());
+    let input = out.entry("input".into()).or_default();
+    input.splice(0..0, input_first());
+    input.extend(own_input());
     out.insert("list".into(), list());
     out
 }
@@ -116,6 +118,20 @@ fn own() -> Vec<KeyEntry> {
     ]
 }
 
+/// Files' input keys that win over yazi's (164): Ctrl+A selects all
+/// (yazi: the line's start, which Home and `0` still are), Ctrl+C copies a
+/// selection (without one it cancels, as yazi's).
+fn input_first() -> Vec<KeyEntry> {
+    vec![
+        entry(&["<C-a>"], "select_all", "Select all"),
+        entry(
+            &["<C-c>"],
+            "copy",
+            "Copy the selection; without one: cancel input",
+        ),
+    ]
+}
+
 /// Files' own input keys (free in yazi's): the clipboard as a desktop
 /// field takes it, and Tab's folder completions (the path bar, `g <Space>`).
 fn own_input() -> Vec<KeyEntry> {
@@ -124,6 +140,24 @@ fn own_input() -> Vec<KeyEntry> {
         entry(&["<C-v>"], "paste --before", paste),
         entry(&["<C-V>"], "paste --before", paste),
         entry(&["<S-Insert>"], "paste --before", paste),
+        entry(&["<C-x>"], "cut", "Cut the selection"),
+        entry(&["<C-z>"], "undo", "Undo"),
+        entry(&["<C-Z>"], "redo", "Redo"),
+        entry(&["<C-y>"], "redo", "Redo"),
+        entry(&["<S-Left>"], "move -1 --select", "Select a character back"),
+        entry(&["<S-Right>"], "move 1 --select", "Select a character on"),
+        entry(&["<S-Home>"], "move bol --select", "Select to the BOL"),
+        entry(&["<S-End>"], "move eol --select", "Select to the EOL"),
+        entry(
+            &["<C-S-Left>"],
+            "backward lean --select",
+            "Select back to the start of the word",
+        ),
+        entry(
+            &["<C-S-Right>"],
+            "forward lean --end-of-word --select",
+            "Select on to the end of the word",
+        ),
         entry(
             &["<Tab>"],
             "complete",

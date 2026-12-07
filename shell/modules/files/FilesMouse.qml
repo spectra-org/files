@@ -297,6 +297,23 @@ Singleton {
         Ed.run(e, "paste --before", text);
         FilesKeys.edited();
     }
+    // The input line: a double click selects the word there, a triple
+    // click all.
+    function word(pos: int): void {
+        const e = FilesKeys.editor;
+        if (!e)
+            return;
+        const r = Ed.wordAt(e, pos);
+        Ed.selectRange(e, r[0], r[1]);
+        FilesKeys.editorRev += 1;
+    }
+    function selectAll(): void {
+        const e = FilesKeys.editor;
+        if (!e)
+            return;
+        Ed.selectRange(e, 0, e.value.length);
+        FilesKeys.editorRev += 1;
+    }
     // The input line: the caret to `pos`, or a selection from `from`.
     function caret(pos: int, from: var): void {
         const e = FilesKeys.editor;
