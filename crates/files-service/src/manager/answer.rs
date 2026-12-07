@@ -14,7 +14,10 @@ use crate::places::{MountCmd, PasswordAsk, Reply};
 
 #[derive(Clone, Debug, PartialEq)]
 pub enum Then {
-    Cd,
+    /// `g <Space>`, or the path bar (`bar`).
+    Cd {
+        bar: bool,
+    },
     Filter,
     Find {
         prev: bool,
@@ -181,10 +184,7 @@ impl Manager {
             Then::Find { .. } if ok => self.tab_mut(&sid).unwrap().find = value.to_string(),
             _ if !ok => {}
             Then::Filter | Then::Find { .. } => {}
-            Then::Cd => {
-                let p = fs::expand(value, &self.home.clone(), &cwd);
-                self.cd(&sid, &p);
-            }
+            Then::Cd { bar } => self.cd_answer(&sid, bar, value),
             Then::TabRename => {
                 let v = value.trim();
                 self.tab_mut(&sid).unwrap().name = (!v.is_empty()).then(|| v.to_string());

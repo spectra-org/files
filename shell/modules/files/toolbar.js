@@ -140,7 +140,7 @@ function more(c) {
     const h = Mn.history(c ?? {}, true);
     return h.concat([item("tab", "New tab", "tab", ["tab_create --current"], {
             gap: h.length > 0
-        }), item("connect", "Connect to server…", "add_link", ["connect"]), item("trash", "Trash", "delete", ["plugin trash"]), item("run", "Run command…", "play_arrow", ["shell --interactive"], {
+        }), item("connect", "Connect to server…", "add_link", ["connect"]), item("goto", "Go to location…", "edit_location", ["goto"]), item("trash", "Trash", "delete", ["plugin trash"]), item("run", "Run command…", "play_arrow", ["shell --interactive"], {
             gap: true
         }), item("runblock", "Run command in a terminal…", "open_in_new", ["shell --block --interactive"]), item("terminal", "Open terminal here", "terminal", ["terminal"]), item("dirpath", "Copy folder path", "link", ["copy dirpath"]), item("tasks", "Tasks", "checklist", ["tasks:show"], {
             gap: true

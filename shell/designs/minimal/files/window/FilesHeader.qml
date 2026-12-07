@@ -20,8 +20,12 @@ import "../../../../modules/files/mouse.js" as M
 // server (red while it is away; a click shows Places) and the path on the
 // server; a folder opened as root a red chip that says so.
 // The trash view (`g t`) is named Trash and has an Empty trash button.
+// The path bar (Ctrl+L, a click on the folder's own crumb or beside the
+// crumbs): while `editing` the crumbs make room for the field, which the
+// view draws over everything at fieldX, fieldWidth (a click elsewhere
+// closes it).
 //   cwd, home, filter, find, search (the view's), tabs [{name, cwd}], tab,
-//   places, trash,  remote, canBack, canForward, tasks, narrow
+//   places, trash,  remote, canBack, canForward, tasks, narrow, editing
 Item {
     id: root
 
@@ -39,6 +43,9 @@ Item {
     property bool canForward: false
     property int tasks: 0
     property bool narrow: false
+    property bool editing: false
+    readonly property real fieldX: lead.x + placesButton.x + placesButton.width + Look.space.sm
+    readonly property real fieldWidth: lead.x + lead.width - fieldX
 
     // On a server: the path inside the GVfs mount folder.
     readonly property string shownPath: {
@@ -128,7 +135,7 @@ Item {
         }
         Rectangle {
             anchors.verticalCenter: parent.verticalCenter
-            visible: root.remote !== null
+            visible: root.remote !== null && !root.editing
             readonly property bool away: root.remote?.offline ?? false
             readonly property bool admin: root.remote?.root ?? false
             height: Look.control.sm
@@ -166,6 +173,7 @@ Item {
         }
         Row {
             anchors.verticalCenter: parent.verticalCenter
+            visible: !root.editing
             Repeater {
                 model: root.crumbs
                 FilesCrumb {
@@ -181,12 +189,12 @@ Item {
         Item {
             width: Look.space.sm
             height: 1
-            visible: root.trash
+            visible: root.trash && !root.editing
         }
         Chip {
             id: emptyChip
             anchors.verticalCenter: parent.verticalCenter
-            visible: root.trash
+            visible: root.trash && !root.editing
             kind: "tonal"
             icon: "delete_forever"
             text: "Empty trash"
@@ -195,6 +203,15 @@ Item {
                 cursorShape: Qt.PointingHandCursor
                 onClicked: FilesBar.run(["trash_empty"])
             }
+        }
+        // Beside the crumbs: a click opens the path bar.
+        MouseArea {
+            anchors.verticalCenter: parent.verticalCenter
+            width: Math.max(0, lead.width - x)
+            height: Look.control.md
+            visible: !root.editing
+            cursorShape: Qt.IBeamCursor
+            onClicked: FilesMouse.pathBar()
         }
     }
 

@@ -158,8 +158,12 @@ impl Manager {
             }
             "cd" if c.flag("interactive") => {
                 let id = self.ask_id();
-                self.ask(sid, id, Then::Cd, |id| {
-                    Ask::input(id, "Change directory:", String::new(), 0, "top", false)
+                self.ask(sid, id, Then::Cd { bar: false }, |id| {
+                    let mut a = Ask::input(id, "Change directory:", String::new(), 0, "top", false);
+                    if let Ask::Input { complete, .. } = &mut a {
+                        *complete = "folders".into();
+                    }
+                    a
                 });
             }
             "cd" => {

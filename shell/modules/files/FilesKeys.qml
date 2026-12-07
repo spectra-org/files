@@ -39,6 +39,16 @@ Singleton {
     // "remember"), the one under the cursor.
     property int cmpCursor: 0
     property bool cmpClosed: false
+    // Tab's folder completions of a path input (the bar, `g <Space>`): the
+    // text they were asked for (`asked`), then the items, the one shown
+    // (`at`) and the text it made (`value`); typing drops them.
+    property var completions: null
+    // The clipboard's text (a paste in the input line; the keys test sets it).
+    function clip(): string {
+        return Quickshell.clipboardText ?? "";
+    }
+    // The path bar (Ctrl+L) is open: an input drawn in the header.
+    readonly property bool bar: ask?.kind === "input" && ask.origin === "bar"
     property int askChoice: 0
     readonly property var cmpItems: {
         const a = ask;
@@ -158,11 +168,20 @@ Singleton {
                 root.fuzzy.open(a.items ?? [], root.fuzzyTexts(a.items ?? []));
             }
             if (a.kind === "input") {
-                root.editor = Ed.make(a.value, a.cursor, (a.history ?? []).length > 0 ? a.history : root.history[a.title] ?? []);
+                root.completions = null;
+                root.editor = Ed.make(a.value, a.cursor, (a.history ?? []).length > 0 ? a.history : root.history[a.title] ?? [], a.select ?? false);
                 root.editorRev += 1;
             }
         }
         function onAskMore(m) {
+            if (root.ask?.kind === "input" && root.ask.id === m.id && root.completions?.asked === root.editor?.value) {
+                const items = m.items ?? [];
+                if (items.length === 0)
+                    root.say("info", "No folder to complete");
+                else
+                    root.takeCompletion(items, 0);
+                return;
+            }
             if (root.ask?.kind === "fuzzy" && root.ask.id === m.id)
                 root.fuzzy.append(m.items ?? [], root.fuzzyTexts(m.items ?? []), m.done ?? false);
         }
@@ -289,12 +308,42 @@ Singleton {
 
     function edited(): void {
         editorRev += 1;
+        completions = null;
         if (ask?.live)
             FilesLink.send({
                 type: "typing",
                 id: ask.id,
                 value: editor.value
             });
+    }
+
+    // Tab: the next of several completions, else asks the service for them
+    // (they come back as the ask's items, onAskMore).
+    function complete(): void {
+        if ((ask?.complete ?? "") === "")
+            return;
+        const c = completions;
+        if (c?.items && c.items.length > 1 && editor.value === c.value) {
+            takeCompletion(c.items, (c.at + 1) % c.items.length);
+            return;
+        }
+        completions = {
+            asked: editor.value
+        };
+        FilesLink.send({
+            type: "complete",
+            id: ask.id,
+            value: editor.value
+        });
+    }
+    function takeCompletion(items: var, at: int): void {
+        Ed.replace(editor, items[at]);
+        edited();
+        completions = {
+            items: items,
+            at: at,
+            value: items[at]
+        };
     }
 
     function step(cur: int, n: int, cmd: string): int {
@@ -349,13 +398,19 @@ Singleton {
         case "input":
             if (n === "close")
                 answer(submit, editor.value);
+            else if (n === "complete")
+                complete();
             else if (n === "escape") {
-                if (!Ed.escape(editor))
+                // The bar is a location field: Esc gives the crumbs back.
+                if (bar || !Ed.escape(editor))
                     answer(false, "");
                 else
                     edited();
             } else {
-                Ed.run(editor, cmd);
+                Ed.run(editor, cmd, clip());
+                // yazi's yank and cut go to the clipboard (never a password).
+                if (editor.copied !== null && !(ask.secret ?? false))
+                    Quickshell.clipboardText = editor.copied;
                 edited();
             }
             return true;

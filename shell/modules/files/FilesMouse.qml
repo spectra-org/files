@@ -282,6 +282,21 @@ Singleton {
         return false;
     }
 
+    // The path bar (Ctrl+L): a click on the folder's own crumb or beside
+    // the crumbs.
+    function pathBar(): void {
+        settle();
+        Files.run(["goto"]);
+    }
+    // A middle click in the input line: the primary selection there.
+    function pasteAt(pos: int, text: string): void {
+        const e = FilesKeys.editor;
+        if (!e || text === "")
+            return;
+        Ed.point(e, pos, null);
+        Ed.run(e, "paste --before", text);
+        FilesKeys.edited();
+    }
     // The input line: the caret to `pos`, or a selection from `from`.
     function caret(pos: int, from: var): void {
         const e = FilesKeys.editor;

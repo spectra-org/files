@@ -4,12 +4,17 @@
 // and replace modes, motions, the delete / yank operators with a motion
 // (`d w`, `x`, `D`, `c c`), paste, undo / redo, case, kill, history. Pure:
 // a state object in, the same object changed; tools/files-keys-test runs it.
-//   make(value, cursor) -> state; run(state, command) -> state
+// The register is the clipboard, as yazi's: `run` gets its text (`clip`)
+// for a paste; after a yank or a cut `copied` holds what goes to it.
+//   make(value, cursor, history, all) -> state; run(state, command, clip)
 //   state: value, cursor, mode (insert|normal|visual|replace), anchor,
-//          op (a pending operator), reg (the yanked text), history
+//          op (a pending operator), reg (the yanked text), history, all
+//          (all of it selected: typed text or a paste replaces it)
 
-function make(value, cursor, history) {
+function make(value, cursor, history, all) {
     return {
+        all: (all ?? false) && (value ?? "") !== "",
+        copied: null,
         value: value ?? "",
         cursor: Math.max(0, Math.min(cursor ?? 0, (value ?? "").length)),
         mode: "insert",
@@ -86,6 +91,8 @@ function clampNormal(s) {
 function apply(s, op, a, b) {
     const lo = Math.min(a, b), hi = Math.max(a, b);
     s.reg = s.value.slice(lo, hi);
+    if (op.name === "yank" || op.cut)
+        s.copied = s.reg;
     if (op.name === "delete") {
         save(s);
         s.value = s.value.slice(0, lo) + s.value.slice(hi);
@@ -115,11 +122,29 @@ function selection(s) {
     return [Math.min(s.anchor, s.cursor), Math.max(s.anchor, s.cursor) + 1];
 }
 
+// Pasted text as one line: no line breaks at its end, others as spaces.
+function oneLine(t) {
+    return String(t ?? "").replace(/[\r\n]+$/, "").replace(/\r?\n/g, " ");
+}
+
 // One command of the `[input]` layer (window-run; close and escape are the
-// caller's: they end the input).
-function run(s, cmd) {
+// caller's: they end the input). `clip`: the clipboard's text, for a paste.
+function run(s, cmd, clip) {
     const w = words(cmd);
     const name = w[0];
+    s.copied = null;
+    if (s.all) {
+        s.all = false;
+        // All selected: a paste or a delete takes the whole text.
+        const pasting = name === "paste" && oneLine((clip ?? "") !== "" ? clip : s.reg) !== "";
+        if (pasting || name === "backspace" || name === "kill") {
+            save(s);
+            s.value = "";
+            s.cursor = 0;
+            if (name !== "paste")
+                return s;
+        }
+    }
     const args = w.slice(1).filter(a => !a.startsWith("--"));
     const opt = k => w.includes("--" + k);
     const v = s.value;
@@ -163,7 +188,8 @@ function run(s, cmd) {
         {
             const op = {
                 name: name,
-                insert: opt("insert")
+                insert: opt("insert"),
+                cut: opt("cut")
             };
             if (s.mode === "visual") {
                 const r = selection(s);
@@ -177,10 +203,13 @@ function run(s, cmd) {
         break;
     case "paste":
         {
+            const text = oneLine((clip ?? "") !== "" ? clip : s.reg);
+            if (text === "")
+                break;
             save(s);
-            const at = opt("before") ? s.cursor : Math.min(s.cursor + 1, v.length);
-            s.value = v.slice(0, at) + s.reg + v.slice(at);
-            s.cursor = at + Math.max(0, s.reg.length - 1);
+            const at = opt("before") || s.value === "" ? s.cursor : Math.min(s.cursor + 1, s.value.length);
+            s.value = s.value.slice(0, at) + text + s.value.slice(at);
+            s.cursor = at + (s.mode === "insert" ? text.length : Math.max(0, text.length - 1));
             clampNormal(s);
         }
         break;
@@ -263,6 +292,11 @@ function run(s, cmd) {
 // A typed character: inserted, or (replace mode) put over the one there.
 function type(s, ch) {
     save(s);
+    if (s.all) {
+        s.all = false;
+        s.value = "";
+        s.cursor = 0;
+    }
     if (s.mode === "replace") {
         s.value = s.value.slice(0, s.cursor) + ch + s.value.slice(s.cursor + 1);
         s.mode = "normal";
@@ -273,9 +307,21 @@ function type(s, ch) {
     return s;
 }
 
+// The whole text replaced (a completion taken), undoable.
+function replace(s, text) {
+    save(s);
+    s.value = text;
+    s.cursor = text.length;
+    s.mode = "insert";
+    s.op = null;
+    s.all = false;
+    return s;
+}
+
 // Esc: insert or visual goes to normal mode (true); in normal mode the
 // input ends (false).
 function escape(s) {
+    s.all = false;
     if (s.op !== null) {
         s.op = null;
         return true;
@@ -296,6 +342,7 @@ function point(s, pos, from) {
     const n = s.value.length;
     const at = Math.max(0, Math.min(pos, n));
     s.op = null;
+    s.all = false;
     if (from === undefined || from === null || from === at) {
         if (s.mode === "visual" && s.mouse)
             s.mode = "insert";

@@ -65,6 +65,7 @@ FocusScope {
         canForward: root.view?.can_forward ?? false
         tasks: root.view?.tasks ?? 0
         narrow: root.narrow
+        editing: FilesKeys.bar
     }
 
     Row {
@@ -305,7 +306,7 @@ FocusScope {
     }
     FilesInputBox {
         readonly property bool hoveredOrigin: FilesKeys.ask?.origin === "hovered"
-        visible: FilesKeys.ask?.kind === "input"
+        visible: FilesKeys.ask?.kind === "input" && !FilesKeys.bar
         ask: FilesKeys.ask
         editor: FilesKeys.editor
         rev: FilesKeys.editorRev
@@ -315,6 +316,24 @@ FocusScope {
         width: hoveredOrigin ? Math.min(current.width, FilesLook.overlayWidth * 0.6) : Math.min(FilesLook.overlayWidth, parent.width - 2 * FilesLook.pad)
         x: hoveredOrigin ? body.x + current.x + FilesLook.cardPad : (parent.width - width) / 2
         y: hoveredOrigin ? Math.min(parent.height - height - FilesLook.bar, body.y + current.bottomOf(Files.cursor) + Look.space.xs) : header.height + Look.space.sm
+    }
+    // The path bar (Ctrl+L): over the header's crumbs, above the click that
+    // closes it.
+    FilesInputField {
+        readonly property int rev: FilesKeys.editorRev
+        visible: FilesKeys.bar
+        x: header.fieldX
+        y: header.y + (header.height - height) / 2
+        width: header.fieldWidth
+        height: Look.control[FilesLook.tool]
+        radius: Look.radiusFull
+        showMode: false
+        textRole: "body"
+        shown: (rev, FilesKeys.editor?.value ?? "")
+        cursor: (rev, FilesKeys.editor?.cursor ?? 0)
+        mode: (rev, FilesKeys.editor?.mode ?? "insert")
+        anchorAt: (rev, FilesKeys.editor?.anchor ?? 0)
+        all: (rev, FilesKeys.editor?.all ?? false)
     }
 
     // The right-click menu, over everything.

@@ -386,6 +386,7 @@ impl Core {
                 choice,
             } => self.m.answer_with(id, ok, &value, choice),
             ClientMsg::Typing { id, value } => self.m.typing(id, &value),
+            ClientMsg::Complete { id, value } => self.m.complete(id, &value),
             ClientMsg::PickStart { spec } => self.pick_start(cid, spec),
             ClientMsg::PickCancel { session } => {
                 if self.owners.get(&session) == Some(&cid) {

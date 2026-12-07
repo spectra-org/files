@@ -338,7 +338,7 @@ impl Manager {
 impl Manager {
     /// Where a folder is as a location: a server's (`sftp://me@nas/srv`),
     /// a root connection's, or this computer's (`None`: a plain path).
-    fn location_of(&self, dir: &Path) -> Option<Uri> {
+    pub(super) fn location_of(&self, dir: &Path) -> Option<Uri> {
         let root = self.remote_root(dir)?;
         let d = self
             .devices

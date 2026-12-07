@@ -34,7 +34,12 @@ AppWindow {
                 focused: looking
             });
     }
-    onLookingChanged: tellFocus()
+    onLookingChanged: {
+        tellFocus();
+        // The path bar closes when the window loses focus.
+        if (!looking && FilesKeys.bar)
+            FilesKeys.answer(false, "");
+    }
     onCloseRequested: {
         if (picker)
             FilesLink.send({

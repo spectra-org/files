@@ -3,10 +3,11 @@
 // The gallery's pages of the header's toolbar (156, MS1; mockup
 // FilesMouse): the main view with the View menu, the Places popup, a
 // selection's chips, New, the settings page, "Move to…" and the 800 px
-// window. setUp returns the window size, or null for another page.
+// window, the path bar (164: as it opens, narrow with an error, the cd
+// prompt's keys). setUp returns the window size, or null for another page.
 //   g: {root, files, link, keys, mouse, bar, fake}
 
-const pages = ["FilesToolbar", "FilesPlacesPop", "FilesChips", "FilesNew", "FilesSettings", "FilesCarry", "FilesNarrow", "FilesUndo", "FilesUndoMore"];
+const pages = ["FilesToolbar", "FilesPlacesPop", "FilesChips", "FilesNew", "FilesSettings", "FilesCarry", "FilesNarrow", "FilesUndo", "FilesUndoMore", "FilesPathBar", "FilesPathBarNarrow", "FilesCdPaste"];
 
 const places = [
     {
@@ -185,6 +186,45 @@ function setUp(name, g) {
         });
         g.mouse.menuCursor = 0;
         return Qt.size(1200, 720);
+    case "FilesPathBar":
+        // Ctrl+L: the folder's full path, all selected (a paste replaces it).
+        g.root.reset(two);
+        g.link.asked(bar("/home/me/Pictures/Holiday 2026", true));
+        return Qt.size(1200, 520);
+    case "FilesPathBarNarrow":
+        // Below 880 px the field takes the crumbs' room; a path that is not
+        // there: the error, the field open with the text.
+        g.root.reset(two);
+        g.link.asked(bar("~/Pictures/Holidy/beach.jpg", false));
+        g.keys.say("error", "Not found: ~/Pictures/Holidy/beach.jpg");
+        return Qt.size(800, 520);
+    case "FilesCdPaste":
+        // g Space: a pasted path, its keys (Tab, Ctrl+V, Enter).
+        g.root.reset(two);
+        g.link.asked({
+            kind: "input",
+            id: 9,
+            title: "Change directory:",
+            value: "/srv/media/photos/2026",
+            cursor: 21,
+            origin: "top",
+            complete: "folders"
+        });
+        return Qt.size(1200, 520);
     }
     return null;
+}
+
+// The path bar's ask as the service sends it (`goto`).
+function bar(value, select) {
+    return {
+        kind: "input",
+        id: 8,
+        title: "Location:",
+        value: value,
+        cursor: value.length,
+        origin: "bar",
+        select: select,
+        complete: "folders"
+    };
 }

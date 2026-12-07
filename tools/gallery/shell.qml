@@ -58,6 +58,7 @@ ShellRoot {
         FilesLink.view = Fake.view(cwd, o ?? {});
         FilesKeys.ask = null;
         FilesKeys.editor = null;
+        FilesKeys.notice = null;
         FilesKeys.overlay = "";
         FilesKeys.pending = [];
         FilesMouse.hot = "";

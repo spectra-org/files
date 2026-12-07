@@ -45,6 +45,14 @@ pub enum Ask {
         /// window's own memory of this title.
         #[serde(default, skip_serializing_if = "Vec::is_empty")]
         history: Vec<String>,
+        /// All of `value` starts selected: typing or a paste replaces it
+        /// (the path bar).
+        #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+        select: bool,
+        /// What Tab completes from the service (`folders`: the last part
+        /// of a path; answered with `ask_more`); "": nothing.
+        #[serde(default, skip_serializing_if = "String::is_empty")]
+        complete: String,
     },
     /// A yes/no question with lines (the files that go).
     Confirm {
@@ -125,6 +133,8 @@ impl Ask {
             choices: Vec::new(),
             choice: 0,
             history: Vec::new(),
+            select: false,
+            complete: String::new(),
         }
     }
 

@@ -7,8 +7,8 @@ import "../../motion"
 import ".."
 
 // One folder of the header's path (FM1: the parents dimmed, the folder
-// itself in the title's weight): a click goes there, files dropped on it
-// go there (FilesSlot's rules).
+// itself in the title's weight): a click goes there (on the folder itself:
+// the path bar), files dropped on it go there (FilesSlot's rules).
 //   text, path ("": not a folder), last
 Item {
     id: root
@@ -43,10 +43,9 @@ Item {
     MouseArea {
         id: area
         anchors.fill: parent
-        enabled: root.path !== "" && !root.last
         hoverEnabled: true
-        cursorShape: Qt.PointingHandCursor
-        onClicked: FilesMouse.crumb(root.path)
+        cursorShape: root.last ? Qt.IBeamCursor : Qt.PointingHandCursor
+        onClicked: root.last || root.path === "" ? FilesMouse.pathBar() : FilesMouse.crumb(root.path)
     }
     DropArea {
         id: drop

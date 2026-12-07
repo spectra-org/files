@@ -14,6 +14,7 @@ pub mod cmd;
 mod drop;
 mod edit;
 mod folders;
+mod goto;
 pub mod mounts;
 mod nav;
 mod out;
@@ -190,6 +191,8 @@ pub const COMMANDS: &[&str] = &[
     // Undo and redo of file operations (vim's `u` and Ctrl+r; 153).
     "undo",
     "redo",
+    // The path bar (Ctrl+L): a typed or pasted location.
+    "goto",
 ];
 
 /// What does nothing in Places (no files there).
@@ -339,6 +342,7 @@ impl Manager {
             "trash_empty" => self.trash_empty(sid),
             "pick_choice" => self.pick_choice(sid, &c),
             "plugin" | "search" | "search_do" => self.search_cmd(sid, &name, &c),
+            "goto" => self.goto_cmd(sid, &c),
             "undo" => self.undo_cmd(sid, false),
             "redo" => self.undo_cmd(sid, true),
             "noop" => {}

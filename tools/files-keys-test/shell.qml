@@ -617,7 +617,7 @@ ShellRoot {
         eq("the empty space: undo and redo only when there is one", [Mn.empty({}).some(x => x.key === "undo" || x.key === "redo"), Mn.empty({
                 redo: "copy of a.txt → docs"
             }).filter(x => x.key === "undo" || x.key === "redo").map(x => x.tip)], [false, ["Redo copy of a.txt → docs"]]);
-        eq("more: keys", T.more().map(x => M.hint(mgr, x.run)), ["u", "<C-r>", "t t", "g n", "g t", ";", ":", "", "c d", "w", "~", "", "q"]);
+        eq("more: keys", T.more().map(x => M.hint(mgr, x.run)), ["u", "<C-r>", "t t", "g n", "<C-l>", "g t", ";", ":", "", "c d", "w", "~", "", "q"]);
         eq("the empty space's menu inverts", Mn.empty({
             yanked: 0
         }).find(x => x.key === "invert").run, ["toggle_all"]);
@@ -784,6 +784,107 @@ ShellRoot {
         eq("spot: l swipes (the next file, spotted again)", Files.seq, seqSpot + 1);
         key(Qt.Key_Tab, "\t");
         eq("spot: Tab closes", FilesKeys.layer, "mgr");
+
+        // Pasting (164): Ctrl+V, Ctrl+Shift+V and Shift+Insert put the
+        // clipboard at the caret in every input (one line), yazi's y and
+        // p use the clipboard.
+        FilesKeys.overlay = "";
+        eq("Ctrl+L: the path bar", K.find(mgr, ["<C-l>"]).exact.run, ["goto"]);
+        Quickshell.clipboardText = "/srv/my media\n";
+        eq("the clipboard works here", Quickshell.clipboardText, "/srv/my media\n");
+        FilesLink.asked({
+            kind: "input",
+            id: 40,
+            title: "Change directory:",
+            value: "",
+            cursor: 0,
+            origin: "top",
+            complete: "folders"
+        });
+        key(Qt.Key_V, "\x16", C);
+        eq("Ctrl+V pastes into cd", [FilesKeys.editor.value, FilesKeys.editor.cursor], ["/srv/my media", 13]);
+        key(Qt.Key_Insert, "", S);
+        eq("Shift+Insert pastes", FilesKeys.editor.value, "/srv/my media/srv/my media");
+        key(Qt.Key_Escape, "");
+        key(Qt.Key_Escape, "");
+        eq("cd cancelled", FilesKeys.ask, null);
+        FilesLink.asked({
+            kind: "input",
+            id: 41,
+            title: "Rename:",
+            value: "a.txt",
+            cursor: 1,
+            origin: "hovered"
+        });
+        Quickshell.clipboardText = "bc";
+        key(Qt.Key_V, "", C | S);
+        eq("Ctrl+Shift+V pastes into rename", FilesKeys.editor.value, "abc.txt");
+        key(Qt.Key_Escape, "");
+        key(Qt.Key_V, "V", S);
+        key(Qt.Key_Y, "y");
+        eq("y copies to the clipboard", Quickshell.clipboardText, "abc.txt");
+        Quickshell.clipboardText = "X";
+        key(Qt.Key_P, "p");
+        eq("p pastes the clipboard", FilesKeys.editor.value, "aXbc.txt");
+        key(Qt.Key_Escape, "");
+        FilesLink.asked({
+            kind: "input",
+            id: 42,
+            title: "Password for me@nas",
+            value: "secret",
+            cursor: 6,
+            origin: "top",
+            secret: true
+        });
+        key(Qt.Key_Escape, "");
+        key(Qt.Key_V, "V", S);
+        key(Qt.Key_Y, "y");
+        eq("a password never reaches the clipboard", Quickshell.clipboardText, "X");
+        key(Qt.Key_Escape, "");
+        key(Qt.Key_Escape, "");
+
+        // The path bar: all selected, a paste or typing replaces it, Tab
+        // completes from the service (cycling), Esc closes it.
+        const bar = {
+            kind: "input",
+            id: 43,
+            title: "Location:",
+            value: "/home/me/docs",
+            cursor: 13,
+            origin: "bar",
+            select: true,
+            complete: "folders"
+        };
+        sent = null;
+        FilesLink.asked(bar);
+        eq("the bar is open, all selected", [FilesKeys.bar, FilesKeys.editor.all], [true, true]);
+        Quickshell.clipboardText = "'file:///tmp/a b'";
+        key(Qt.Key_V, "\x16", C);
+        eq("a paste replaces it", [FilesKeys.editor.value, FilesKeys.editor.all], ["'file:///tmp/a b'", false]);
+        key(Qt.Key_Return, "\r");
+        eq("Enter sends it as pasted (the service reads it)", [sent?.id, sent?.ok, sent?.value], [43, true, "'file:///tmp/a b'"]);
+        FilesLink.asked(bar);
+        key(Qt.Key_Slash, "/");
+        eq("typing replaces it", FilesKeys.editor.value, "/");
+        key(Qt.Key_Tab, "\t");
+        eq("Tab asks the service", FilesKeys.completions, {
+            asked: "/"
+        });
+        FilesLink.askMore({
+            id: 43,
+            items: ["/etc/", "/home/"],
+            done: true
+        });
+        eq("the first completion", FilesKeys.editor.value, "/etc/");
+        key(Qt.Key_Tab, "\t");
+        eq("Tab again: the next", FilesKeys.editor.value, "/home/");
+        key(Qt.Key_Tab, "\t");
+        eq("and round", FilesKeys.editor.value, "/etc/");
+        key(Qt.Key_X, "x");
+        eq("typing drops them", [FilesKeys.editor.value, FilesKeys.completions], ["/etc/x", null]);
+        sent = null;
+        key(Qt.Key_Escape, "");
+        eq("Esc closes the bar at once", [FilesKeys.ask, sent?.ok], [null, false]);
 
         // Every command the table says the window runs has a handler here.
         for (const layer of Object.keys(doc.window)) {

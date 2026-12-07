@@ -36,6 +36,7 @@ pub fn defaults() -> BTreeMap<String, Vec<KeyEntry>> {
     let mgr = out.entry("mgr".into()).or_default();
     mgr.splice(0..0, first());
     mgr.extend(own());
+    out.entry("input".into()).or_default().extend(own_input());
     out.insert("list".into(), list());
     out
 }
@@ -69,6 +70,11 @@ fn own() -> Vec<KeyEntry> {
             "Go to Places (devices, servers); there d hides a row, x forgets a recent server, . shows hidden rows",
         ),
         entry(&["g", "n"], "connect", "Connect to a server"),
+        entry(
+            &["<C-l>"],
+            "goto",
+            "Type or paste a location (the path bar): a path, a file, a server address",
+        ),
         entry(
             &["<A-r>"],
             "toggle_all",
@@ -106,6 +112,22 @@ fn own() -> Vec<KeyEntry> {
             &["C"],
             "pick_choice",
             "Pick: the app's options (Enter changes one)",
+        ),
+    ]
+}
+
+/// Files' own input keys (free in yazi's): the clipboard as a desktop
+/// field takes it, and Tab's folder completions (the path bar, `g <Space>`).
+fn own_input() -> Vec<KeyEntry> {
+    let paste = "Paste the clipboard at the cursor";
+    vec![
+        entry(&["<C-v>"], "paste --before", paste),
+        entry(&["<C-V>"], "paste --before", paste),
+        entry(&["<S-Insert>"], "paste --before", paste),
+        entry(
+            &["<Tab>"],
+            "complete",
+            "Complete the folder name (again: the next one)",
         ),
     ]
 }

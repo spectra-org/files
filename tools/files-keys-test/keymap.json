@@ -931,6 +931,42 @@
         "run": [
           "help"
         ]
+      },
+      {
+        "desc": "Paste the clipboard at the cursor",
+        "on": [
+          "<C-v>"
+        ],
+        "run": [
+          "paste --before"
+        ]
+      },
+      {
+        "desc": "Paste the clipboard at the cursor",
+        "on": [
+          "<C-V>"
+        ],
+        "run": [
+          "paste --before"
+        ]
+      },
+      {
+        "desc": "Paste the clipboard at the cursor",
+        "on": [
+          "<S-Insert>"
+        ],
+        "run": [
+          "paste --before"
+        ]
+      },
+      {
+        "desc": "Complete the folder name (again: the next one)",
+        "on": [
+          "<Tab>"
+        ],
+        "run": [
+          "complete"
+        ]
       }
     ],
     "list": [
@@ -2206,6 +2242,15 @@
         ]
       },
       {
+        "desc": "Type or paste a location (the path bar): a path, a file, a server address",
+        "on": [
+          "<C-l>"
+        ],
+        "run": [
+          "goto"
+        ]
+      },
+      {
         "desc": "Invert selection of all files (yazi's Ctrl+r, which is redo here)",
         "on": [
           "<A-r>"
@@ -2702,7 +2747,8 @@
     "search",
     "search_do",
     "undo",
-    "redo"
+    "redo",
+    "goto"
   ],
   "window": {
     "cmp": [
@@ -2738,6 +2784,7 @@
       "backspace",
       "kill",
       "recall",
+      "complete",
       "help"
     ],
     "list": [

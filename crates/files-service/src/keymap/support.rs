@@ -39,6 +39,7 @@ const WINDOW: &[(&str, &[&str])] = &[
             "backspace",
             "kill",
             "recall",
+            "complete",
             "help",
         ],
     ),

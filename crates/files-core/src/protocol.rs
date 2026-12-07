@@ -75,6 +75,12 @@ pub enum ClientMsg {
         id: u64,
         value: String,
     },
+    /// Tab in an input that completes (`complete`): its text now; the
+    /// completions come back as `ask_more` items.
+    Complete {
+        id: u64,
+        value: String,
+    },
     /// Start a pick session (the portal); answered `picking`, later `picked`.
     PickStart {
         spec: PickSpec,
@@ -134,7 +140,8 @@ pub enum ServerMsg {
     AskDone {
         id: u64,
     },
-    /// More items of a fuzzy ask, appended; `done`: the list is whole.
+    /// More items of a fuzzy ask, appended; `done`: the list is whole. For
+    /// an input that completes (`complete`): its completions, whole.
     AskMore {
         id: u64,
         items: Vec<String>,
