@@ -1,7 +1,8 @@
 //! The files service: the file manager's state (`manager`), the file system
-//! (`fs`, `ops`, `trash`, `watch`), the task queue, previews, openers, the
+//! (`fs`, `ops`, `trash`, `watch`), the task queue, archives, previews, openers, the
 //! keymap and the socket service, plus the FileChooser portal and the CLI.
 
+pub mod archive;
 pub mod cli;
 pub mod fs;
 pub mod keymap;

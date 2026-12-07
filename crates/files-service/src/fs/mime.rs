@@ -7,12 +7,36 @@ use std::path::Path;
 
 use super::Entry;
 
+/// Archives whose type by name (mime_guess) is not what `file(1)` says
+/// and yazi's rules expect (`.rar` is `x-rar`, `.zst` has none).
+fn archive_by_name(path: &Path) -> Option<&'static str> {
+    let ext = path.extension()?.to_str()?.to_ascii_lowercase();
+    Some(match ext.as_str() {
+        "rar" | "cbr" => "application/x-rar",
+        "cbz" => "application/zip",
+        "tgz" => "application/gzip",
+        "txz" => "application/x-xz",
+        "tbz" | "tbz2" => "application/x-bzip2",
+        "zst" | "tzst" => "application/zstd",
+        "lzma" => "application/x-lzma",
+        "cab" => "application/vnd.ms-cab-compressed",
+        "xar" => "application/x-xar",
+        "iso" => "application/x-iso9660-image",
+        "deb" => "application/vnd.debian.binary-package",
+        "rpm" => "application/x-rpm",
+        _ => return None,
+    })
+}
+
 pub fn mime_of(path: &Path, e: &Entry) -> String {
     if e.dir {
         return "folder/directory".into();
     }
     if e.size == 0 && e.mode & 0o170000 == 0o100000 {
         return "inode/empty".into();
+    }
+    if let Some(m) = archive_by_name(path) {
+        return m.into();
     }
     if let Some(m) = mime_guess::from_path(path).first() {
         return m.essence_str().to_string();
@@ -43,7 +67,8 @@ pub fn kind_of(e: &Entry) -> &'static str {
         | "tif" | "tiff" | "ico" => "image",
         "mp4" | "mkv" | "webm" | "mov" | "avi" | "m4v" => "video",
         "mp3" | "flac" | "ogg" | "opus" | "wav" | "m4a" | "aac" => "audio",
-        "zip" | "tar" | "gz" | "xz" | "zst" | "bz2" | "7z" | "rar" | "tgz" => "archive",
+        "zip" | "tar" | "gz" | "xz" | "zst" | "bz2" | "7z" | "rar" | "tgz" | "txz" | "tbz2"
+        | "lzma" | "cab" | "cpio" | "iso" | "cbz" | "cbr" => "archive",
         "pdf" => "pdf",
         "md" | "txt" | "rst" | "org" | "log" => "text",
         "rs" | "qml" | "js" | "ts" | "py" | "nix" | "c" | "h" | "cpp" | "go" | "java" | "sh"

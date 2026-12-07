@@ -61,3 +61,49 @@ fn commands_fill_in_files_and_blocking_ones_get_a_terminal() {
     f.spawn(&c).unwrap();
     assert_eq!(f.taken(), vec![c]);
 }
+
+#[test]
+fn archives_get_yazis_extract_first() {
+    let r = default_rules();
+    // Their types as Files reads them by name, matched as yazi reads them
+    // (no `x-`, no `vnd.`).
+    let t = tempfile::tempdir().unwrap();
+    for name in [
+        "a.zip",
+        "a.7z",
+        "a.rar",
+        "a.tar",
+        "a.tar.gz",
+        "a.tgz",
+        "a.tar.xz",
+        "a.tar.bz2",
+        "a.tar.zst",
+        "a.gz",
+        "a.xz",
+        "a.bz2",
+        "a.zst",
+        "a.lzma",
+        "a.cpio",
+        "a.cab",
+        "a.cbz",
+    ] {
+        let p = t.path().join(name);
+        std::fs::write(&p, "not empty").unwrap();
+        let mime = crate::fs::mime_of(&p, &crate::fs::stat(&p).unwrap());
+        assert_eq!(
+            matching(&r, name, &mime, false),
+            ["extract", "reveal"],
+            "{name}: {mime}"
+        );
+    }
+    let all = Config::default().openers();
+    let o = &openers(&all, &["extract".into()])[0];
+    assert_eq!(o.run, "ya pub extract --list %s");
+    assert_eq!(o.desc, "Extract here");
+    assert_eq!(
+        yazi_mime("application/x-7z-compressed"),
+        "application/7z-compressed"
+    );
+    assert_eq!(yazi_mime("application/vnd.rar"), "application/rar");
+    assert_eq!(yazi_mime("x-epoc/x-sisx-app"), "epoc/sisx-app");
+}

@@ -10,7 +10,7 @@ use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 
 pub use copy::{copy, move_to};
-pub use names::{relative, unique};
+pub use names::{relative, unique, unique_as};
 
 #[derive(Default, Debug)]
 pub struct Ctl {
@@ -23,9 +23,47 @@ pub struct Ctl {
     pub recs: std::sync::Mutex<Vec<crate::undo::Rec>>,
     /// Why it can't be undone (it replaced a file for good).
     pub lost: std::sync::Mutex<Option<String>>,
+    /// A question the task waits on (an archive's password).
+    pub prompt: std::sync::Mutex<Option<Prompt>>,
+}
+
+/// A running task's question for the window (yazi's `ya.input` inside a
+/// plugin task): the service asks once, the answer comes back in `reply`.
+#[derive(Debug, Default)]
+pub struct Prompt {
+    pub title: String,
+    pub body: String,
+    /// The service has asked the window.
+    pub sent: bool,
+    /// The answer; `Some(None)`: Esc.
+    pub reply: Option<Option<crate::places::Secret>>,
 }
 
 impl Ctl {
+    /// Asks the window (through the service) and waits for the answer;
+    /// None on Esc or once the task is cancelled.
+    pub fn ask(&self, title: &str, body: &str) -> Option<crate::places::Secret> {
+        *self.prompt.lock().unwrap() = Some(Prompt {
+            title: title.into(),
+            body: body.into(),
+            ..Default::default()
+        });
+        loop {
+            if self.cancel.load(Ordering::Relaxed) {
+                *self.prompt.lock().unwrap() = None;
+                return None;
+            }
+            {
+                let mut p = self.prompt.lock().unwrap();
+                if let Some(r) = p.as_mut().and_then(|p| p.reply.take()) {
+                    *p = None;
+                    return r;
+                }
+            }
+            std::thread::sleep(std::time::Duration::from_millis(50));
+        }
+    }
+
     /// A step done, for the journal (one whose result can't be read is
     /// left out: its undo would not know what to check).
     pub fn record(&self, r: std::io::Result<crate::undo::Rec>) {

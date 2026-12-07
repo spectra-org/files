@@ -262,14 +262,19 @@ impl Manager {
             });
             return;
         }
-        self.start_opener(&openers[0], &paths);
+        self.start_opener(sid, &openers[0], &paths);
     }
 
     pub(super) fn start_opener(
         &mut self,
+        sid: &str,
         o: &spectra_files_core::config::Opener,
         paths: &[PathBuf],
     ) {
+        if crate::archive::is_extract(&o.run) {
+            self.extract_start(sid, paths);
+            return;
+        }
         let cwd = paths
             .first()
             .and_then(|p| p.parent())

@@ -273,6 +273,10 @@ impl Core {
                     }
                 }
                 self.tasks_moved |= self.tasks.tick();
+                for (id, title, body) in self.tasks.prompts() {
+                    let token = self.edits.get(&id).copied();
+                    self.m.task_prompt(token, id, &title, &body);
+                }
             }
         }
         self.drain_runs();

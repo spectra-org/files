@@ -17,8 +17,22 @@ use spectra_files_core::config::{OpenRule, Opener};
 pub use glob::glob_match;
 pub use spawner::{FakeSpawner, Lines, Spawn, Spawner, SystemSpawner};
 
+/// A mime type as yazi's rules read it (its `mime-local` plugin): `x-`
+/// dropped from the type and the subtype, `vnd.` from the subtype
+/// (`application/x-7z-compressed` → `application/7z-compressed`).
+pub fn yazi_mime(mime: &str) -> String {
+    let Some((t, s)) = mime.split_once('/') else {
+        return mime.to_string();
+    };
+    let t = t.strip_prefix("x-").unwrap_or(t);
+    let s = s.strip_prefix("x-").unwrap_or(s);
+    let s = s.strip_prefix("vnd.").unwrap_or(s);
+    format!("{t}/{s}")
+}
+
 /// The opener names for one file, by the rules.
 pub fn matching<'a>(rules: &'a [OpenRule], name: &str, mime: &str, dir: bool) -> &'a [String] {
+    let mime = &yazi_mime(mime);
     for r in rules {
         let by_mime = r.mime.as_deref().is_some_and(|m| glob_match(m, mime));
         let by_name = r.url.as_deref().is_some_and(|u| {

@@ -51,6 +51,8 @@ pub struct Out {
     pub sorts: bool,
     /// The pickers' remembered folders changed (`picks.json`, 158).
     pub picks: bool,
+    /// Answers to running tasks' questions (task id; None: Esc).
+    pub replies: Vec<(u64, Option<crate::places::Secret>)>,
 }
 
 impl Out {

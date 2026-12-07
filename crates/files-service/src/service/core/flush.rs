@@ -88,6 +88,9 @@ impl Core {
             }
             self.tasks_moved = true;
         }
+        for (id, answer) in out.replies {
+            self.tasks.reply(id, answer);
+        }
         for id in out.cancel_tasks {
             self.tasks_moved |= self.tasks.cancel(id);
         }

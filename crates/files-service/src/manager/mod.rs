@@ -13,6 +13,7 @@ mod choices;
 pub mod cmd;
 mod drop;
 mod edit;
+mod extract;
 mod folders;
 pub mod mounts;
 mod nav;
@@ -102,6 +103,8 @@ pub struct Manager {
     pub tmp: PathBuf,
     /// Bulk edits whose editor runs, by token.
     pub edits: HashMap<u64, (String, bulk::Edit)>,
+    /// Archives being extracted, by token.
+    pub extracts: HashMap<u64, extract::Extracting>,
     /// Where it may look and write (live checks limit it).
     pub roots: crate::roots::Roots,
     /// What `u` and Ctrl+r undo and redo.
@@ -231,6 +234,7 @@ impl Manager {
             shell_history: Vec::new(),
             tmp: std::env::temp_dir().join(format!("spectra-files-{}", crate::trash::rustix_uid())),
             edits: HashMap::new(),
+            extracts: HashMap::new(),
             runs: HashMap::new(),
             next_run: 0,
             roots: crate::roots::Roots::all(),

@@ -87,7 +87,7 @@ var kinds = {
     image: ["png", "jpg", "jpeg", "gif", "webp", "bmp", "svg", "heic", "avif", "jxl", "tif", "tiff", "ico"],
     video: ["mp4", "mkv", "webm", "mov", "avi", "m4v"],
     audio: ["mp3", "flac", "ogg", "opus", "wav", "m4a", "aac"],
-    archive: ["zip", "tar", "gz", "xz", "zst", "bz2", "7z", "rar", "tgz"],
+    archive: ["zip", "tar", "gz", "xz", "zst", "bz2", "7z", "rar", "tgz", "txz", "tbz2", "lzma", "cab", "cpio", "iso", "cbz", "cbr"],
     pdf: ["pdf"],
     text: ["md", "txt", "rst", "org", "log"],
     code: ["rs", "qml", "js", "ts", "py", "sh", "nix", "c", "h", "cpp", "go", "java", "lua", "fish", "toml", "json", "yaml", "yml", "html", "css"],

@@ -101,6 +101,11 @@ pub enum Then {
     },
     /// "Empty trash?"
     TrashEmpty,
+    /// A running task's password (an archive's): `task` waits for it.
+    TaskPassword {
+        task: u64,
+        token: u64,
+    },
 }
 
 pub(super) fn overwrite(id: u64, path: &Path) -> Ask {
@@ -165,6 +170,10 @@ impl Manager {
                     });
                     return;
                 }
+            }
+            Then::TaskPassword { task, token } => {
+                self.task_password(*task, *token, ok.then_some(value));
+                return;
             }
             _ => {}
         }
@@ -252,7 +261,7 @@ impl Manager {
             } => {
                 let i = value.parse::<usize>().unwrap_or(usize::MAX);
                 if let Some(o) = openers.get(i) {
-                    self.start_opener(&o.clone(), &paths);
+                    self.start_opener(&sid, &o.clone(), &paths);
                 } else if let Some(cmd) = i.checked_sub(openers.len()).and_then(|j| extra.get(j)) {
                     self.run(&sid, cmd);
                 }
@@ -262,6 +271,8 @@ impl Manager {
             Then::BulkRename { root, todo } => self.bulk_renamed(&sid, &root, &todo),
             Then::BulkCreate { cwd, todo } => self.bulk_created(&sid, &cwd, &todo),
             Then::TrashEmpty => self.trash_emptied(),
+            // Answered above, sessions or not.
+            Then::TaskPassword { .. } => {}
             Then::Search { via, args } => self.search_start(&sid, via, value, args),
             Then::Jump { base } => self.jump_to(&sid, base, value),
             Then::SaveRename { from } => self.save_renamed(&sid, &from, value),
