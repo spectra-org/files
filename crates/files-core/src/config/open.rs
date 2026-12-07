@@ -89,7 +89,8 @@ fn op(run: &str, desc: &str, block: bool, orphan: bool) -> Opener {
     }
 }
 
-/// yazi's Linux openers; `extract` uses 7-Zip (yazi's needs its `ya` helper).
+/// yazi's Linux openers; `extract` is yazi's own line, which Files runs
+/// itself (as yazi's built-in `extract` plugin: 7-Zip, a task).
 pub fn default_openers() -> BTreeMap<String, Vec<Opener>> {
     BTreeMap::from([
         (
@@ -107,7 +108,7 @@ pub fn default_openers() -> BTreeMap<String, Vec<Opener>> {
         ("play".into(), vec![op("xdg-open %s1", "Play", false, true)]),
         (
             "extract".into(),
-            vec![op("7zz x -y %s", "Extract here", false, false)],
+            vec![op("ya pub extract --list %s", "Extract here", false, false)],
         ),
     ])
 }

@@ -204,6 +204,33 @@ impl Tasks {
         moved
     }
 
+    /// Questions running tasks wait on that the window was not asked yet
+    /// (task id, title, body); each is handed out once.
+    pub fn prompts(&mut self) -> Vec<(u64, String, String)> {
+        let mut out = Vec::new();
+        for e in &self.list {
+            if e.info.state != TaskState::Running {
+                continue;
+            }
+            if let Some(p) = e.ctl.prompt.lock().unwrap().as_mut()
+                && !p.sent
+            {
+                p.sent = true;
+                out.push((e.info.id, p.title.clone(), p.body.clone()));
+            }
+        }
+        out
+    }
+
+    /// The answer to a task's question (None: Esc).
+    pub fn reply(&mut self, id: u64, answer: Option<crate::places::Secret>) {
+        if let Some(e) = self.list.iter().find(|e| e.info.id == id)
+            && let Some(p) = e.ctl.prompt.lock().unwrap().as_mut()
+        {
+            p.reply = Some(answer);
+        }
+    }
+
     /// Cancels a waiting or running task.
     pub fn cancel(&mut self, id: u64) -> bool {
         let Some(e) = self.list.iter_mut().find(|e| e.info.id == id) else {

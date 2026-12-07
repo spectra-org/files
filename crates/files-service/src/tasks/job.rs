@@ -56,6 +56,15 @@ pub enum Job {
         redo: bool,
         token: u64,
     },
+    /// "Extract here" (yazi's `extract` plugin): one archive into `to`;
+    /// `noisy`: the only one, so its password may be asked (`token`: the
+    /// manager's, which asks it and hovers the result).
+    Extract {
+        archive: PathBuf,
+        to: PathBuf,
+        noisy: bool,
+        token: u64,
+    },
 }
 
 fn name(p: &Path) -> String {
@@ -83,6 +92,7 @@ impl Job {
             Job::Process { kind, .. } => kind,
             Job::Undo { redo: false, .. } => "undo",
             Job::Undo { redo: true, .. } => "redo",
+            Job::Extract { .. } => "extract",
         }
     }
 
@@ -102,6 +112,7 @@ impl Job {
             Job::Undo { entry, redo, .. } => {
                 format!("{} {}", if *redo { "Redo" } else { "Undo" }, entry.what)
             }
+            Job::Extract { archive, .. } => format!("Extract {}", name(archive)),
         }
     }
 
@@ -117,6 +128,7 @@ impl Job {
             Job::Trash { paths } => (0, paths.len() as u64),
             Job::Process { .. } => (0, 0),
             Job::Undo { entry, .. } => (0, entry.recs.len() as u64),
+            Job::Extract { archive, .. } => (std::fs::metadata(archive).map_or(0, |m| m.len()), 1),
         }
     }
 
@@ -129,6 +141,7 @@ impl Job {
                 let (verb, rest) = t.split_once(' ')?;
                 Some(format!("{} of {rest}", verb.to_lowercase()))
             }
+            Job::Extract { archive, .. } => Some(format!("extraction of {}", name(archive))),
             _ => None,
         }
     }
@@ -138,6 +151,7 @@ impl Job {
         match self {
             Job::Process { token, .. } => *token,
             Job::Undo { token, .. } => Some(*token),
+            Job::Extract { token, .. } => Some(*token),
             _ => None,
         }
     }
@@ -163,6 +177,7 @@ impl Job {
                 .collect(),
             Job::Trash { paths } => paths.iter().map(|p| ("trash", p.clone())).collect(),
             Job::Delete { paths } => paths.iter().map(|p| ("delete", p.clone())).collect(),
+            Job::Extract { to, .. } => vec![("extract to", to.clone())],
             // An undo guards each step itself (`undo::apply`).
             Job::Process { .. } | Job::Undo { .. } => Vec::new(),
         }
@@ -248,6 +263,20 @@ impl Job {
             Job::Delete { paths } => {
                 for p in &paths {
                     ops::remove(p, ctl).map_err(|e| err(p, e))?;
+                }
+            }
+            Job::Extract {
+                archive, to, noisy, ..
+            } => {
+                let title = format!("Password for \"{}\":", name(&archive));
+                let mut ask =
+                    |retry: bool| ctl.ask(&title, if retry { "Wrong password." } else { "" });
+                let made = crate::archive::extract(&archive, &to, ctl, roots, &mut ask, noisy)?;
+                ctl.files.store(1, std::sync::atomic::Ordering::Relaxed);
+                if made.is_none() {
+                    // Esc on the password: nothing made, the task cancelled.
+                    ctl.cancel.store(true, std::sync::atomic::Ordering::Relaxed);
+                    return Err("cancelled".into());
                 }
             }
             Job::Undo { entry, .. } => {

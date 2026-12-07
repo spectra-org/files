@@ -67,6 +67,9 @@ impl Manager {
     /// Every finished task: an undo's or redo's end, or an operation for
     /// the journal.
     pub fn task_ended(&mut self, token: Option<u64>, end: Ended, error: Option<String>) {
+        if let Some(t) = token {
+            self.extract_ended(t, &end.recs, error.is_none());
+        }
         if let Some(t) = token
             && let Some(b) = self.journal.end(t, end.recs.clone())
         {

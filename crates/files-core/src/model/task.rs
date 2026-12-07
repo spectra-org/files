@@ -16,7 +16,7 @@ pub enum TaskState {
 pub struct TaskInfo {
     pub id: u64,
     /// copy | move | link | hardlink | trash | delete | shell (a command) |
-    /// edit (a bulk rename's or create's editor)
+    /// edit (a bulk rename's or create's editor) | extract (an archive) | undo | redo
     pub kind: String,
     /// "Copy clips.zip → ~/Backup" (names: the window only).
     pub title: String,

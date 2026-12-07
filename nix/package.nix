@@ -25,8 +25,8 @@
     spectra-qml-kit ? callPackage ((import ./sources.nix).kit + "/qml/nix/package.nix") {},
     # The preview tools (ffmpeg, poppler, resvg, ImageMagick; ~250 MB): video
     # frames and lengths, PDF pages, SVG, HEIC/AVIF/JXL/TIFF. Without them
-    # those files get the card (type, size, mime, "needs ffmpeg"); 7zz for
-    # archive listings and pw-dump for screen shares stay.
+    # those files get the card (type, size, mime, "needs ffmpeg"); 7zz (archive
+    # listings and Extract here) and pw-dump for screen shares stay.
     #   programs.spectra.files.package = pkgs.spectra-files.override {previewTools = false;};
     previewTools ? true,
 }:

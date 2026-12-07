@@ -27,7 +27,8 @@ FilesOverlay {
             trash: ["delete", Theme.green],
             delete: ["delete_forever", Theme.red],
             undo: ["undo", Theme.primary],
-            redo: ["redo", Theme.primary]
+            redo: ["redo", Theme.primary],
+            extract: ["unarchive", Theme.peach]
         })
 
     function state(t: var): string {

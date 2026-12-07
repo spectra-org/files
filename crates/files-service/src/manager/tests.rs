@@ -7,6 +7,7 @@ use spectra_files_core::protocol::MAIN;
 use super::*;
 use crate::tasks::Job;
 
+mod extract;
 mod mouse;
 mod network;
 mod owners;

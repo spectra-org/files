@@ -2,6 +2,12 @@ use std::path::{Component, Path, PathBuf};
 
 /// `dst`, or the first free `stem_N.ext` beside it (yazi's paste names).
 pub fn unique(dst: &Path) -> PathBuf {
+    unique_as(dst, dst.is_dir())
+}
+
+/// `dst`, or the first free name beside it for a new file (`stem_N.ext`)
+/// or folder (`name.ext_N`), as yazi's `fs.unique`.
+pub fn unique_as(dst: &Path, dir: bool) -> PathBuf {
     if dst.symlink_metadata().is_err() {
         return dst.to_path_buf();
     }
@@ -10,7 +16,7 @@ pub fn unique(dst: &Path) -> PathBuf {
         .map(|n| n.to_string_lossy().into_owned())
         .unwrap_or_default();
     let (stem, ext) = match name.rfind('.') {
-        Some(i) if i > 0 && !dst.is_dir() => (&name[..i], &name[i..]),
+        Some(i) if i > 0 && !dir => (&name[..i], &name[i..]),
         _ => (name.as_str(), ""),
     };
     for n in 1.. {
