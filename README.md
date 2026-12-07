@@ -6,6 +6,7 @@ A file manager for Linux that works like [yazi](https://github.com/sxyazi/yazi):
 | --- | --- |
 | Keys | yazi's default keymap, or your own in yazi's `keymap.toml` shape |
 | Files | copy, move, links, trash and delete, rename (several at once in `$EDITOR`), undo; a sort per folder |
+| Archives | "Extract here" as yazi: zip, 7z, rar, tar and its compressions, …; encrypted ones ask their password |
 | Search | names (fd), contents (ripgrep), jumps (zoxide) |
 | Devices | drives and phones: mount, unmount, eject, LUKS |
 | Servers | sftp, smb, WebDAV and ftp through GVfs; root over ssh and sudo |
