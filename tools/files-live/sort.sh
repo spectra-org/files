@@ -112,7 +112,7 @@ qs -p "$shell/files-app.qml" >"$out/window.log" 2>&1 &
 pids+=($!)
 win=""
 for _ in $(seq 100); do
-    win=$(xdotool search --name '^Files$' 2>/dev/null | head -n 1 || true)
+    win=$(xdotool search --name '^Spectra Files$' 2>/dev/null | head -n 1 || true)
     [ -n "$win" ] && break
     sleep 0.1
 done

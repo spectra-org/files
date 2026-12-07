@@ -65,7 +65,7 @@ export DISPLAY=$XVFB_DISPLAY QT_QPA_PLATFORM=xcb LIBGL_ALWAYS_SOFTWARE=1
 qs -p "$shell/files-app.qml" >"$out/window.log" 2>&1 &
 pids+=($!)
 for _ in $(seq 100); do
-    xdotool search --name '^Files$' >/dev/null 2>&1 && break
+    xdotool search --name '^Spectra Files$' >/dev/null 2>&1 && break
     sleep 0.1
 done
 sleep 2
