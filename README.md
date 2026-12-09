@@ -8,6 +8,7 @@ A file manager for Linux that works like [yazi](https://github.com/sxyazi/yazi):
 | Files | copy, move, links, trash and delete, rename (several at once in `$EDITOR`), undo; a sort per folder |
 | Search | names (fd), contents (ripgrep), jumps (zoxide) |
 | Devices | drives and phones: mount, unmount, eject, LUKS |
+| Phones | with [Spectra Phone](https://github.com/spectra-org/phone) (KDE Connect): send files (`g s`, the right-click menu), its storage in Places |
 | Servers | sftp, smb, WebDAV and ftp through GVfs; root over ssh and sudo |
 | File dialogs | Open and Save for any app that uses the FileChooser portal |
 

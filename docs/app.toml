@@ -8,6 +8,7 @@ standalone = [
   "The window (`spectra-files app`): yazi's three columns, tabs, selection and visual mode, yank, cut, paste, links, trash and delete, create and rename, undo and redo, the task list (`w`) and help (`~`).",
   "Search by name (fd) or content (ripgrep), jumps with zoxide; each folder keeps its own sort, Downloads newest first in date groups.",
   "Drives, phones and servers (sftp, smb, WebDAV, ftp) through GVfs (`services.gvfs.enable` on NixOS); root over ssh and sudo.",
+  "With Spectra Phone running (KDE Connect): \"Send to <phone>\" (`g s`, the right-click menu) and each phone's storage in Places.",
   "Every app's Open and Save dialog as a Files window, with the NixOS module's `programs.spectra.files.portal.enable`.",
   "Your yazi keys work: yazi's default keymap is the default table, and `[keymap]` takes yazi's own `prepend_keymap` / `append_keymap` entries.",
 ]
