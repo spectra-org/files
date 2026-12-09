@@ -62,7 +62,8 @@ pub fn devices(list: &[wire::Device]) -> Vec<Device> {
                     name.clone()
                 },
                 kind: "phone".into(),
-                detail: if dir.is_empty() {
+                // Several: the folder is in the name already.
+                detail: if dir.is_empty() || several {
                     "KDE Connect".into()
                 } else {
                     format!("{dir} · KDE Connect")
@@ -157,6 +158,8 @@ mod tests {
 
         let one = devices(&[phone(true, &two[..1])]);
         assert_eq!(one[0].name, "Pixel 8", "one folder: the phone's name");
+        assert_eq!(one[0].detail, "Internal storage · KDE Connect");
+        assert_eq!(d[1].detail, "KDE Connect");
     }
 
     #[test]

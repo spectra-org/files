@@ -45,6 +45,7 @@ impl Manager {
             id,
             title: "Options:".into(),
             options,
+            icon: String::new(),
         });
     }
 

@@ -89,10 +89,16 @@ fn several_phones_ask_unless_one_is_named() {
     assert!(matches!(&j[0], Job::PhoneSend { device, .. } if device == "t2"));
 
     run(&mut m, MAIN, &["phone_send"]);
-    let Ask::Pick { id, title, options } = last_ask(&mut m) else {
+    let Ask::Pick {
+        id,
+        title,
+        options,
+        icon,
+    } = last_ask(&mut m)
+    else {
         panic!("a pick");
     };
-    assert_eq!(title, "Send to:");
+    assert_eq!((title.as_str(), icon.as_str()), ("Send to:", "smartphone"));
     assert_eq!(options, ["Pixel 8", "Tab S9"]);
     m.answer(id, true, "1");
     let j = jobs(&mut m);

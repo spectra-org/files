@@ -71,6 +71,7 @@ impl Manager {
                     id,
                     title: "Send to:".into(),
                     options,
+                    icon: "smartphone".into(),
                 });
                 return;
             }
