@@ -69,6 +69,12 @@ fn own() -> Vec<KeyEntry> {
             "Go to Places (devices, servers); there d hides a row, x forgets a recent server, . shows hidden rows",
         ),
         entry(&["g", "n"], "connect", "Connect to a server"),
+        // `g p` is Places, so not PF1's `gp`: `s` for send.
+        entry(
+            &["g", "s"],
+            "phone_send",
+            "Send the selected files to a phone in reach (Spectra Phone); several: asks which",
+        ),
         entry(
             &["<A-r>"],
             "toggle_all",

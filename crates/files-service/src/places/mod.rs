@@ -1,16 +1,17 @@
 //! Places, devices and servers (155): the `Mounts` port (drives, volumes
 //! and mounts; mount, unmount, eject, connect to a server; the questions a
 //! mount asks) with its adapters: `gio` (GIO's volume monitor and GVfs, on
-//! its own thread; the `gio` feature), `NoMounts` (without GIO) and
-//! `FakeMounts` (tests). Beside it what Places lists from files: XDG user
-//! dirs, GTK bookmarks, `~/.ssh/config` hosts, recent servers, how a
-//! GVfs FUSE path names its server (`remote`) and who owns a file there
-//! (`owners`).
+//! its own thread; the `gio` feature), `NoMounts` (without GIO),
+//! `FakeMounts` (tests) and `phone` (the phone app's socket, 170). Beside
+//! it what Places lists from files: XDG user dirs, GTK bookmarks,
+//! `~/.ssh/config` hosts, recent servers, how a GVfs FUSE path names its
+//! server (`remote`) and who owns a file there (`owners`).
 
 pub mod dirs;
 #[cfg(feature = "gio")]
 pub mod gio;
 pub mod owners;
+pub mod phone;
 pub mod recent;
 pub mod remote;
 pub mod router;
@@ -150,6 +151,9 @@ pub enum MountEvent {
         op: u64,
         result: Result<Option<PathBuf>, String>,
     },
+    /// The phones files can be sent to now (the phone adapter's; empty
+    /// while spectra-phone does not answer).
+    Phones(Vec<spectra_files_core::model::Phone>),
     /// A folder's owners by file name (empty: the backend has none).
     Owners {
         dir: PathBuf,
@@ -216,27 +220,26 @@ pub type Emit = Box<dyn Fn(MountEvent) + Send>;
 /// How the service makes its adapter: given the callback for events.
 pub type MountsFactory = Box<dyn FnOnce(Box<dyn Fn(MountEvent) + Send>) -> Box<dyn Mounts> + Send>;
 
-/// The real adapter where built with GIO, else `NoMounts`.
-pub fn system() -> MountsFactory {
-    Box::new(|emit| {
+/// The real adapters: GIO where built with it (else `NoMounts`), root
+/// connections, and the phone app's when its socket is known (`phone`).
+pub fn system(phone: Option<PathBuf>) -> MountsFactory {
+    Box::new(move |emit| {
+        let join = router::Join::new(emit);
         #[cfg(feature = "gio")]
-        {
-            let join = router::Join::new(emit);
-            Box::new(router::Router::new(
-                Box::new(gio::GioMounts::start(join.side(false))),
-                Box::new(sudo_mounts(join.side(true))),
-            ))
-        }
+        let gio: Box<dyn Mounts> = Box::new(gio::GioMounts::start(join.side(router::Side::Gio)));
         #[cfg(not(feature = "gio"))]
-        {
-            let join = router::Join::new(emit);
-            Box::new(router::Router::new(
-                Box::new(NoMounts {
-                    emit: join.side(false),
-                }),
-                Box::new(sudo_mounts(join.side(true))),
-            ))
-        }
+        let gio: Box<dyn Mounts> = Box::new(NoMounts {
+            emit: join.side(router::Side::Gio),
+        });
+        let r = router::Router::new(gio, Box::new(sudo_mounts(join.side(router::Side::Sudo))));
+        Box::new(match phone {
+            Some(socket) => r.with_phone(Box::new(phone::PhoneMounts::start(
+                socket,
+                join.side(router::Side::Phone),
+                phone::RETRY,
+            ))),
+            None => r,
+        })
     })
 }
 

@@ -121,6 +121,7 @@ impl Manager {
             search: t.search.as_ref().map(|x| x.info()),
             undo: self.journal.labels().0,
             redo: self.journal.labels().1,
+            phones: self.phones.clone(),
         })
     }
 

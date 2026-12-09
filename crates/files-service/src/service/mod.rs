@@ -45,6 +45,8 @@ pub struct Opts {
     pub share: Option<crate::share::Env>,
     /// Devices and servers (155): the GIO adapter, `NoMounts`, or tests' fake.
     pub mounts: Option<crate::places::MountsFactory>,
+    /// The phone app's socket ("Send to <phone>" tasks; None: no phones).
+    pub phone: Option<PathBuf>,
     /// The keyring for "remember forever" (tests: a `FakeStore` or none).
     pub secrets: Option<Arc<dyn spectra_secret::SecretStore>>,
     /// Files' state dir (recent servers); where Places reads XDG files.
@@ -117,6 +119,7 @@ pub async fn serve(mut o: Opts) -> anyhow::Result<()> {
     core.m.source = src.clone();
     core.m.roots = o.roots.clone();
     core.m.trash = o.trash.take();
+    core.m.phone_socket = o.phone.take();
     // Bulk edits' lists beside the socket (the runtime dir: this user only).
     core.m.tmp = {
         let mut d = o.socket.as_os_str().to_owned();

@@ -43,6 +43,7 @@ fn main() -> std::process::ExitCode {
 }
 
 async fn serve() -> anyhow::Result<()> {
+    let phone = paths::phone_socket(&paths::env);
     service::serve(service::Opts {
         socket: cli::socket()?,
         source: Box::new(|| config::source(&paths::env)),
@@ -53,7 +54,8 @@ async fn serve() -> anyhow::Result<()> {
         watch: true,
         share: spectra_files::share::Env::from_process(),
         shutdown: spectra_servicekit::signal::shutdown()?,
-        mounts: Some(spectra_files::places::system()),
+        mounts: Some(spectra_files::places::system(phone.clone())),
+        phone,
         secrets: Some(Arc::new(spectra_secret::Keyring::session("Spectra files"))),
         state: paths::state_dir(&paths::env),
         places_env: Some(places_env()?),

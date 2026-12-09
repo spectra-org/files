@@ -30,6 +30,7 @@ impl Manager {
             MountEvent::Aborted { op } => self.drop_ask(op),
             MountEvent::Done { op, result } => self.op_done(op, result),
             MountEvent::Owners { dir, owners } => self.owners_came(dir, owners),
+            MountEvent::Phones(list) => self.phones_now(list),
         }
     }
 

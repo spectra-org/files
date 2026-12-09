@@ -2206,6 +2206,16 @@
         ]
       },
       {
+        "desc": "Send the selected files to a phone in reach (Spectra Phone); several: asks which",
+        "on": [
+          "g",
+          "s"
+        ],
+        "run": [
+          "phone_send"
+        ]
+      },
+      {
         "desc": "Invert selection of all files (yazi's Ctrl+r, which is redo here)",
         "on": [
           "<A-r>"
@@ -2702,7 +2712,8 @@
     "search",
     "search_do",
     "undo",
-    "redo"
+    "redo",
+    "phone_send"
   ],
   "window": {
     "cmp": [

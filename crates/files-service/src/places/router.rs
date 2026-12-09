@@ -1,6 +1,6 @@
-//! Two `Mounts` adapters as one: root connections (`sftp+sudo://`,
-//! `sudo:///`, ids `sudo:…`) to `sudo`, everything else to GIO. Their
-//! device lists are joined into one.
+//! The `Mounts` adapters as one: root connections (`sftp+sudo://`,
+//! `sudo:///`, ids `sudo:…`) to `sudo`, phones (ids `phone:…`) to `phone`,
+//! everything else to GIO. Their device lists are joined into one.
 
 use std::collections::HashSet;
 use std::sync::{Arc, Mutex};
@@ -12,14 +12,24 @@ use super::{Device, MountCmd, MountEvent, Mounts};
 pub struct Router {
     pub gio: Box<dyn Mounts>,
     pub sudo: Box<dyn Mounts>,
+    /// The phone app's adapter (none without its socket).
+    pub phone: Option<Box<dyn Mounts>>,
     /// Operations the sudo side runs (their replies go there).
     sudo_ops: HashSet<u64>,
 }
 
-/// The two lists and the one callback.
+/// Which adapter a device list comes from.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Side {
+    Gio = 0,
+    Sudo = 1,
+    Phone = 2,
+}
+
+/// The lists and the one callback.
 #[derive(Clone)]
 pub struct Join {
-    lists: Arc<Mutex<(Vec<Device>, Vec<Device>)>>,
+    lists: Arc<Mutex<[Vec<Device>; 3]>>,
     emit: Arc<Mutex<super::Emit>>,
 }
 
@@ -31,19 +41,15 @@ impl Join {
         }
     }
 
-    /// The callback for one side (`sudo` true: the root side).
-    pub fn side(&self, sudo: bool) -> Box<dyn Fn(MountEvent) + Send> {
+    /// The callback for one side.
+    pub fn side(&self, side: Side) -> Box<dyn Fn(MountEvent) + Send> {
         let j = self.clone();
         Box::new(move |ev| match ev {
             MountEvent::Devices(list) => {
                 let all = {
                     let mut l = j.lists.lock().unwrap();
-                    if sudo {
-                        l.1 = list;
-                    } else {
-                        l.0 = list;
-                    }
-                    l.0.iter().chain(&l.1).cloned().collect()
+                    l[side as usize] = list;
+                    l.iter().flatten().cloned().collect()
                 };
                 (j.emit.lock().unwrap())(MountEvent::Devices(all));
             }
@@ -57,8 +63,14 @@ impl Router {
         Router {
             gio,
             sudo,
+            phone: None,
             sudo_ops: HashSet::new(),
         }
+    }
+
+    pub fn with_phone(mut self, phone: Box<dyn Mounts>) -> Router {
+        self.phone = Some(phone);
+        self
     }
 }
 
@@ -68,6 +80,17 @@ fn is_sudo_uri(uri: &str) -> bool {
 
 impl Mounts for Router {
     fn send(&mut self, cmd: MountCmd) {
+        if let MountCmd::Unmount { id, .. }
+        | MountCmd::Eject { id, .. }
+        | MountCmd::Mount { id, .. } = &cmd
+            && id.starts_with(super::phone::PREFIX)
+        {
+            match &mut self.phone {
+                Some(p) => p.send(cmd),
+                None => self.gio.send(cmd),
+            }
+            return;
+        }
         let to_sudo = match &cmd {
             MountCmd::Connect { op, uri, .. } => {
                 let s = is_sudo_uri(uri);
@@ -129,6 +152,18 @@ mod tests {
         });
         assert_eq!(s.take().len(), 3);
         assert_eq!(g.take().len(), 1);
+        let p = FakeMounts::default();
+        let mut r = r.with_phone(Box::new(p.clone()));
+        r.send(MountCmd::Mount {
+            op: 4,
+            id: "phone:a1:0".into(),
+        });
+        r.send(MountCmd::Unmount {
+            op: 5,
+            id: "phone:a1:1".into(),
+        });
+        assert_eq!(p.take().len(), 2);
+        assert!(g.take().is_empty() && s.take().is_empty());
 
         let got: Arc<Mutex<Vec<MountEvent>>> = Arc::default();
         let g2 = got.clone();
@@ -137,10 +172,14 @@ mod tests {
             id: id.into(),
             ..Default::default()
         };
-        j.side(false)(MountEvent::Devices(vec![dev("vol:1")]));
-        j.side(true)(MountEvent::Devices(vec![dev("sudo:x")]));
-        j.side(false)(MountEvent::Devices(vec![]));
+        j.side(Side::Gio)(MountEvent::Devices(vec![dev("vol:1")]));
+        j.side(Side::Sudo)(MountEvent::Devices(vec![dev("sudo:x")]));
+        j.side(Side::Phone)(MountEvent::Devices(vec![dev("phone:a1:0")]));
+        j.side(Side::Gio)(MountEvent::Devices(vec![]));
         let last = got.lock().unwrap().pop().unwrap();
-        assert_eq!(last, MountEvent::Devices(vec![dev("sudo:x")]));
+        assert_eq!(
+            last,
+            MountEvent::Devices(vec![dev("sudo:x"), dev("phone:a1:0")])
+        );
     }
 }
