@@ -84,6 +84,7 @@ async fn session(
     let mut pending: HashMap<u64, Cmd> = HashMap::new();
     let mut state: Vec<wire::Device> = Vec::new();
     let mut seq = 0u64;
+    let mut last = (Vec::new(), Vec::new());
     let end = 'run: {
         if link.send(&wire::ClientMsg::hello()).await.is_err() {
             break 'run End::Lost;
@@ -103,8 +104,13 @@ async fn session(
                         }
                         wire::ServerMsg::State { state: s } => {
                             state = s.devices;
-                            say(MountEvent::Devices(map::devices(&state)));
-                            say(MountEvent::Phones(map::phones(&state)));
+                            // A state comes on every battery tick: only changes go on.
+                            let now = (map::devices(&state), map::phones(&state));
+                            if !*shown || now != last {
+                                say(MountEvent::Devices(now.0.clone()));
+                                say(MountEvent::Phones(now.1.clone()));
+                                last = now;
+                            }
                             *shown = true;
                         }
                         wire::ServerMsg::Done { seq, error } => {

@@ -138,6 +138,7 @@ fn places_opens_a_phone_by_mounting_it_and_unmounts_it() {
     };
     assert_eq!(id, "phone:a1:0");
     m.mount_event(MountEvent::Devices(vec![row(Some(internal.clone()))]));
+    assert!(m.out.notes.is_empty(), "asked for: no mounted notification");
     m.mount_event(MountEvent::Done {
         op,
         result: Ok(Some(internal.clone())),

@@ -134,6 +134,12 @@ fn without_the_phone_app_nothing_shows_and_it_comes_later() {
         fake::state(vec![fake::device("a1", "Pixel", &t.path().join("a1"))]),
     );
     assert_eq!(devices(&rx, 1)[0].id, "phone:a1:0");
+    until(&rx, |e| matches!(e, MountEvent::Phones(_)).then_some(()));
+    // A battery tick changes nothing Files shows: no event.
+    let mut tick = fake::device("a1", "Pixel", &t.path().join("a1"));
+    tick["battery"] = serde_json::json!({"charge": 70, "charging": false});
+    phone.set(fake::state(vec![tick]));
+    assert!(rx.recv_timeout(Duration::from_millis(200)).is_err());
     // Out of reach: the row goes.
     let mut away = fake::device("a1", "Pixel", &t.path().join("a1"));
     away["reachable"] = false.into();
