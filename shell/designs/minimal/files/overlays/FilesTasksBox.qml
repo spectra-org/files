@@ -27,10 +27,27 @@ FilesOverlay {
             trash: ["delete", Theme.green],
             delete: ["delete_forever", Theme.red],
             undo: ["undo", Theme.primary],
-            redo: ["redo", Theme.primary]
+            redo: ["redo", Theme.primary],
+            phone: ["smartphone", Theme.primary]
         })
 
+    // A phone's task (170): KDE Connect says only when kdeconnectd took a
+    // file, never how far the phone is, so files taken and no percentage.
+    function phoneState(t: var): string {
+        switch (t.state) {
+        case "waiting":
+            return "queued";
+        case "running":
+            return t.done_files + " of " + t.total_files + " handed over";
+        case "done":
+            return "handed to KDE Connect";
+        }
+        return t.state;
+    }
+
     function state(t: var): string {
+        if (t.kind === "phone")
+            return phoneState(t);
         switch (t.state) {
         case "waiting":
             return "waiting";

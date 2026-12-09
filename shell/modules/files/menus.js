@@ -18,7 +18,8 @@ function item(key, text, icon, run, more) {
 }
 
 // A file or folder (the selection when it is one of it).
-//   c: {row, path, many (several files), yanked (count), trash (the trash view)}
+//   c: {row, path, many (several files), yanked (count), trash (the trash view),
+//       phones (the view's: [{id, name, kind}])}
 function files(c) {
     if (c.trash)
         return trashed(c);
@@ -35,6 +36,13 @@ function files(c) {
         out.push(item("paste", "Paste here", "content_paste", ["paste"]));
     out.push(item("path", c.many ? "Copy paths" : "Copy path", "link", ["copy path"]));
     out.push(item("moveto", "Move to…", "drive_file_move", ["move_to"]), item("copyto", "Copy to…", "file_copy", ["copy_to"]));
+    // Phones in reach (Spectra Phone, shell decision 170 PF1): one item
+    // each; one alone runs `g s`'s command. Not for a folder alone (only
+    // files go to a phone).
+    const ph = dir && !c.many ? [] : (c.phones ?? []);
+    ph.forEach((p, i) => out.push(item("phone:" + p.id, "Send to " + p.name, p.kind === "tablet" ? "tablet_android" : "smartphone", ph.length === 1 ? ["phone_send"] : ["phone_send " + p.id], {
+            gap: i === 0
+        })));
     // Several: yazi's bulk rename in $EDITOR.
     out.push(item("rename", c.many ? "Rename all…" : "Rename…", "edit", ["rename --cursor=before_ext"], {
         gap: true

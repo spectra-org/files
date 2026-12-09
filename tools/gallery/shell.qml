@@ -10,6 +10,7 @@ import "phase2.js" as Phase2
 import "search.js" as Search
 import "groups.js" as Groups
 import "pick.js" as Pick
+import "phone.js" as Phone
 
 // The files window off-screen with fake data (render.sh): one page per
 // state of mockup FilesApp (153, FM1), each written as a PNG.
@@ -20,7 +21,7 @@ ShellRoot {
     readonly property string style: Quickshell.env("GALLERY_STYLE") || "filled"
     readonly property string tmp: Quickshell.env("GALLERY_TMP") || "/tmp"
     readonly property string cwd: tmp + "/Pictures/Holiday 2026"
-    readonly property var all: ["FilesWindow", "FilesVisual", "FilesTasks", "FilesRename", "FilesHelp", "FilesImage", "FilesWhich", "FilesConfirm", "FilesPlaces", "FilesConnect", "FilesPassword", "FilesHostKey", "FilesRemote", "FilesPins", "FilesRoot", "FilesSudo", "FilesShare", "FilesIcons", "FilesHover", "FilesMenu", "FilesDrag"].concat(Toolbar.pages, Phase2.pages, Search.pages, Groups.pages, ["FilesPicker"], Pick.pages)
+    readonly property var all: ["FilesWindow", "FilesVisual", "FilesTasks", "FilesRename", "FilesHelp", "FilesImage", "FilesWhich", "FilesConfirm", "FilesPlaces", "FilesConnect", "FilesPassword", "FilesHostKey", "FilesRemote", "FilesPins", "FilesRoot", "FilesSudo", "FilesShare", "FilesIcons", "FilesHover", "FilesMenu", "FilesDrag"].concat(Toolbar.pages, Phase2.pages, Search.pages, Groups.pages, ["FilesPicker"], Pick.pages, Phone.pages)
     readonly property var pages: {
         const want = (Quickshell.env("GALLERY_PAGES") || "").split(",").filter(p => p !== "");
         // FilesStates: every state page.
@@ -96,7 +97,7 @@ ShellRoot {
             mouse: FilesMouse,
             fake: Fake
         };
-        const paged = Toolbar.setUp(name, g) ?? Phase2.setUp(name, g) ?? Search.setUp(name, g) ?? Groups.setUp(name, g) ?? Pick.setUp(name, g);
+        const paged = Toolbar.setUp(name, g) ?? Phase2.setUp(name, g) ?? Search.setUp(name, g) ?? Groups.setUp(name, g) ?? Pick.setUp(name, g) ?? Phone.setUp(name, g);
         if (paged !== null)
             return paged;
         const small = Qt.size(680, 440);

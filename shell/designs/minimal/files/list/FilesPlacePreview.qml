@@ -158,7 +158,7 @@ Rectangle {
             role: "caption"
             font.weight: Look.type.label.weight
             color: Theme.outline
-            text: root.p.section === "devices" ? "On the drive" : "Inside"
+            text: root.p.kind === "phone" ? "On the phone" : root.p.section === "devices" ? "On the drive" : "Inside"
         }
     }
 

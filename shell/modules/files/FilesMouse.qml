@@ -43,7 +43,8 @@ Singleton {
                 path: FilesKeys.hoveredPath,
                 many: Files.selectedCount > 1 && Files.isSelected(Files.cursor),
                 yanked: Files.view?.yanked_count ?? 0,
-                trash: Files.view?.trash ?? false
+                trash: Files.view?.trash ?? false,
+                phones: Files.view?.phones ?? []
             });
         else
             items = Mn.empty({
