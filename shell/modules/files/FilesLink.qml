@@ -20,6 +20,8 @@ Singleton {
     readonly property bool connected: link.connected && link.versionOk
     // false: no service (the gallery fills the properties itself).
     property bool live: true
+    // A service answered once since the window started.
+    property bool answered: false
 
     property var view: null
     property var rows: ({
@@ -64,13 +66,23 @@ Singleton {
         app: "files"
         binEnv: "SPECTRA_FILES"
         client: root.picking ? "pick:" + root.session : "window"
+        // Started: try again soon, the service answers within a few 10 ms.
+        retryMs: starting ? 100 : 2000
+        onHello: root.answered = true
         onLost: {
             if (!root.live)
                 return;
             root.view = null;
             // A picker without its service has nothing left to show.
-            if (root.picking)
+            if (root.picking) {
                 root.closed();
+                return;
+            }
+            // The window's first try found none: start one now, not on the
+            // next retry (else the window waits empty for ~4 s). Once one
+            // answered, a lost one (a handover) gets the retry's start.
+            if (!root.answered)
+                link.start();
         }
         onRetried: {
             if (!root.picking && root.live)
