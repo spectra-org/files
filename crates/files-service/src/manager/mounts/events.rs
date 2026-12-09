@@ -30,6 +30,7 @@ impl Manager {
             MountEvent::Aborted { op } => self.drop_ask(op),
             MountEvent::Done { op, result } => self.op_done(op, result),
             MountEvent::Owners { dir, owners } => self.owners_came(dir, owners),
+            MountEvent::Phones(list) => self.phones_now(list),
         }
     }
 
@@ -150,7 +151,9 @@ impl Manager {
         if self.devices_seen {
             let fresh: Vec<String> = list
                 .iter()
+                // A phone is mounted only when asked for, once per folder: no news.
                 .filter(|d| !d.network && !d.root && d.path.is_some())
+                .filter(|d| !d.id.starts_with(crate::places::phone::PREFIX))
                 .filter(|d| {
                     !self
                         .devices

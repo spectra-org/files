@@ -49,6 +49,14 @@ pub enum Job {
         title: String,
         token: Option<u64>,
     },
+    /// Files handed to a phone through the phone app (shell decision 170):
+    /// `device` its id, `name` for the title.
+    PhoneSend {
+        socket: PathBuf,
+        device: String,
+        name: String,
+        paths: Vec<PathBuf>,
+    },
     /// An undo (or a redo: the inverse of an undo) of one journal entry
     /// (`token`: the journal's, which hears how it went).
     Undo {
@@ -93,6 +101,7 @@ impl Job {
             Job::Undo { redo: false, .. } => "undo",
             Job::Undo { redo: true, .. } => "redo",
             Job::Extract { .. } => "extract",
+            Job::PhoneSend { .. } => "phone",
         }
     }
 
@@ -109,6 +118,7 @@ impl Job {
             Job::Trash { paths } => format!("Trash {}", what(paths)),
             Job::Delete { paths } => format!("Delete {}", what(paths)),
             Job::Process { title, .. } => title.clone(),
+            Job::PhoneSend { name, paths, .. } => format!("Send {} to {name}", what(paths)),
             Job::Undo { entry, redo, .. } => {
                 format!("{} {}", if *redo { "Redo" } else { "Undo" }, entry.what)
             }
@@ -125,7 +135,7 @@ impl Job {
             Job::Paste { srcs, .. } | Job::Link { srcs, .. } | Job::Hardlink { srcs, .. } => {
                 (0, srcs.len() as u64)
             }
-            Job::Trash { paths } => (0, paths.len() as u64),
+            Job::Trash { paths } | Job::PhoneSend { paths, .. } => (0, paths.len() as u64),
             Job::Process { .. } => (0, 0),
             Job::Undo { entry, .. } => (0, entry.recs.len() as u64),
             Job::Extract { archive, .. } => (std::fs::metadata(archive).map_or(0, |m| m.len()), 1),
@@ -179,7 +189,7 @@ impl Job {
             Job::Delete { paths } => paths.iter().map(|p| ("delete", p.clone())).collect(),
             Job::Extract { to, .. } => vec![("extract to", to.clone())],
             // An undo guards each step itself (`undo::apply`).
-            Job::Process { .. } | Job::Undo { .. } => Vec::new(),
+            Job::Process { .. } | Job::Undo { .. } | Job::PhoneSend { .. } => Vec::new(),
         }
     }
 
@@ -279,6 +289,12 @@ impl Job {
                     return Err("cancelled".into());
                 }
             }
+            Job::PhoneSend {
+                socket,
+                device,
+                paths,
+                ..
+            } => crate::places::phone::send::run(&socket, &device, &paths, ctl)?,
             Job::Undo { entry, .. } => {
                 let mut done = Vec::new();
                 let r = undo::apply::run(&entry, ctl, trash, roots, &mut done);

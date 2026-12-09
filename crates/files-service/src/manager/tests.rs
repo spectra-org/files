@@ -11,6 +11,7 @@ mod extract;
 mod mouse;
 mod network;
 mod owners;
+mod phone;
 mod picks;
 mod places;
 mod recent;
@@ -319,7 +320,10 @@ fn open_uses_the_rules_and_never_runs_anything_itself() {
         "text: $EDITOR in a terminal"
     );
     run(&mut m, MAIN, &["open --interactive"]);
-    let Ask::Pick { id, options, title } = last_ask(&mut m) else {
+    let Ask::Pick {
+        id, options, title, ..
+    } = last_ask(&mut m)
+    else {
         panic!()
     };
     assert_eq!(title, "Open with:");

@@ -2332,6 +2332,16 @@
         ]
       },
       {
+        "desc": "Send the selected files to a phone in reach (Spectra Phone); several: asks which",
+        "on": [
+          "g",
+          "s"
+        ],
+        "run": [
+          "phone_send"
+        ]
+      },
+      {
         "desc": "Type or paste a location (the path bar): a path, a file, a server address",
         "on": [
           "<C-l>"
@@ -2838,7 +2848,8 @@
     "search_do",
     "undo",
     "redo",
-    "goto"
+    "goto",
+    "phone_send"
   ],
   "window": {
     "cmp": [

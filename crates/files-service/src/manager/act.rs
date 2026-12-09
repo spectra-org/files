@@ -259,6 +259,7 @@ impl Manager {
                 id,
                 title: "Open with:".into(),
                 options,
+                icon: String::new(),
             });
             return;
         }

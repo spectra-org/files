@@ -74,6 +74,9 @@ pub enum Ask {
         id: u64,
         title: String,
         options: Vec<String>,
+        /// The icon (Material Symbols); "": Open with's.
+        #[serde(default, skip_serializing_if = "String::is_empty")]
+        icon: String,
     },
     /// A fuzzy list to choose one from (`Z` zoxide's folders, `z` the
     /// files under the folder): the window filters it as typed, fzf style.

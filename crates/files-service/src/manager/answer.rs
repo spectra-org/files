@@ -89,6 +89,11 @@ pub enum Then {
         id: String,
         eject: bool,
     },
+    /// "Send to:" which phone (`phone_send` with several in reach).
+    PhoneSend {
+        paths: Vec<PathBuf>,
+        phones: Vec<spectra_files_core::model::Phone>,
+    },
     /// A shell command's line (`;`, `:`).
     Shell(Box<super::shell::Pending>),
     /// A pick's extra options listed (`pick_choice`).
@@ -309,6 +314,12 @@ impl Manager {
             Then::Unmount { id, eject } => {
                 if let Some(d) = self.devices.iter().find(|d| d.id == id).cloned() {
                     self.unmount(&sid, &d, eject);
+                }
+            }
+            Then::PhoneSend { paths, phones } => {
+                let i = value.parse::<usize>().unwrap_or(usize::MAX);
+                if let Some(p) = phones.get(i) {
+                    self.phone_job(p.clone(), paths);
                 }
             }
         }

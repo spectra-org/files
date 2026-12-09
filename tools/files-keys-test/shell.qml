@@ -477,6 +477,45 @@ ShellRoot {
             path: "/x/d",
             yanked: 2
         })).every(x => x.run.every(c => doc.service.includes(K.nameOf(c)))), true);
+        // Phones (170, PF1): one item each; one phone runs `g s`'s command
+        // (its key beside it); none for a folder alone.
+        const pixel = {
+            id: "a1",
+            name: "Pixel 8",
+            kind: "phone"
+        };
+        const one = Mn.files({
+            row: {
+                n: "a.txt"
+            },
+            path: "/x/a.txt",
+            phones: [pixel]
+        }).filter(x => x.key.startsWith("phone:"));
+        eq("one phone: Send to it, with g s", one.map(x => [x.text, x.icon, x.gap, M.hint(mgr, x.run)]), [["Send to Pixel 8", "smartphone", true, "g s"]]);
+        const two = Mn.files({
+            row: {
+                n: "a.txt"
+            },
+            path: "/x/a.txt",
+            many: true,
+            phones: [pixel,
+                {
+                    id: "t2",
+                    name: "Tab",
+                    kind: "tablet"
+                }
+            ]
+        }).filter(x => x.key.startsWith("phone:"));
+        eq("two phones: one item each, named by id", two.map(x => x.run[0] + " " + x.icon), ["phone_send a1 smartphone", "phone_send t2 tablet_android"]);
+        eq("phone items are the service's", two.every(x => doc.service.includes(K.nameOf(x.run[0]))), true);
+        eq("a folder alone: no phone", Mn.files({
+            row: {
+                n: "d",
+                d: true
+            },
+            path: "/x/d",
+            phones: [pixel]
+        }).some(x => x.key.startsWith("phone:")), false);
         eq("a device's menu", Mn.places({
             row: {
                 n: "S",

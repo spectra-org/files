@@ -19,6 +19,7 @@ mod goto;
 pub mod mounts;
 mod nav;
 mod out;
+mod phone;
 pub mod pick;
 pub mod places;
 pub mod search;
@@ -114,6 +115,10 @@ pub struct Manager {
     pub trash: Option<crate::trash::Trash>,
     /// Sorts changed with `,`, per folder (157).
     pub sorts: sorting::kept::KeptSorts,
+    /// Phones files can be sent to (the phone adapter's last list).
+    pub phones: Vec<spectra_files_core::model::Phone>,
+    /// The phone app's socket (`phone_send`'s tasks connect to it).
+    pub phone_socket: Option<PathBuf>,
 }
 
 /// The commands the service runs (the parity test checks the keymap
@@ -196,11 +201,22 @@ pub const COMMANDS: &[&str] = &[
     "redo",
     // The path bar (Ctrl+L): a typed or pasted location.
     "goto",
+    // "Send to <phone>" (shell decision 170, PF1).
+    "phone_send",
 ];
 
 /// What does nothing in Places (no files there).
 const NOT_IN_PLACES: &[&str] = &[
-    "yank", "paste", "link", "hardlink", "remove", "create", "rename", "copy", "follow",
+    "yank",
+    "paste",
+    "link",
+    "hardlink",
+    "remove",
+    "create",
+    "rename",
+    "copy",
+    "follow",
+    "phone_send",
 ];
 
 impl Manager {
@@ -247,6 +263,8 @@ impl Manager {
                 uid: crate::trash::rustix_uid(),
             }),
             sorts: Default::default(),
+            phones: Vec::new(),
+            phone_socket: None,
         };
         let start = m.home.clone();
         m.open_session(spectra_files_core::protocol::MAIN, &start, None);
@@ -349,6 +367,7 @@ impl Manager {
             "goto" => self.goto_cmd(sid, &c),
             "undo" => self.undo_cmd(sid, false),
             "redo" => self.undo_cmd(sid, true),
+            "phone_send" => self.phone_send(sid, &c),
             "noop" => {}
             n if COMMANDS.contains(&n) => self.act(sid, n, &c),
             other => self.notice(sid, "warn", format!("{other}: not supported")),

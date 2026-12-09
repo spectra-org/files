@@ -152,6 +152,7 @@ impl Manager {
                 id,
                 title,
                 options: choices,
+                icon: String::new(),
             });
         }
         self.ask_ops.insert(op, id);
