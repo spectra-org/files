@@ -27,7 +27,7 @@ spectra-files-core = { path = "../files-core" }
 # password is (read when GVfs asks for Places' account row, never kept).
 spectra-accounts = { git = "https://github.com/spectra-org/kit", tag = "v0.3.0" }
 # The Nextcloud sync service's socket protocol (174): emblems, the menu, Places.
-spectra-nextcloud-core = { path = "/home/jesse/Projects/Private/spectra-org/.worktrees/nextcloud-sync-pin/crates/nextcloud-core" }
+spectra-nextcloud-core = { git = "file:///home/jesse/Projects/Private/spectra-org/nextcloud", branch = "try" }
 spectra-qsapp = { git = "https://github.com/spectra-org/kit", tag = "v0.3.0" }
 spectra-secret = { git = "https://github.com/spectra-org/kit", tag = "v0.3.0" }
 spectra-rt = { git = "https://github.com/spectra-org/kit", tag = "v0.3.0" }

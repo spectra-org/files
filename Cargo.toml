@@ -22,20 +22,18 @@ debug = false
 debug = false
 
 # Unreleased (174), a temporary pin: Files' Nextcloud part builds on
-# `spectra-nextcloud-core` from the new nextcloud repo (branch `sync`, not
-# published yet), by path in crates/files-service/Cargo.toml: a detached
-# checkout of `sync` at be7d8d4 (.worktrees/nextcloud-sync-pin). It needs the
-# kit's branch `nextcloud` (the shared accounts), patched in below as the
-# nextcloud repo does (.worktrees/kit-nextcloud-pin). Remove both once the kit
-# and nextcloud are tagged: the kit by `tools/release bump kit <tag>`, the
-# core as a git dependency on nextcloud's tag (and `nextcloud` in
-# nix/deps.nix and the flake's inputs). Until then the Nix builds can't see
-# the path and fail.
+# `spectra-nextcloud-core` from the new nextcloud repo, not published yet: a git
+# dependency on its local checkout's branch `try` (crates/files-service). It
+# needs the kit's shared accounts, not tagged yet either: patched in below from
+# the local kit's branch `try`. Nix builds take the flake's `kit` and
+# `nextcloud` inputs instead (nix/workspace.nix). Remove both once the kit and
+# nextcloud are tagged: the kit by `tools/release bump kit <tag>`, the core as
+# a git dependency on nextcloud's tag (and drop `local` in nix/workspace.nix).
 [patch."https://github.com/spectra-org/kit"]
-spectra-accounts = { path = "/home/jesse/Projects/Private/spectra-org/.worktrees/kit-nextcloud-pin/crates/accounts" }
-spectra-build = { path = "/home/jesse/Projects/Private/spectra-org/.worktrees/kit-nextcloud-pin/crates/build" }
-spectra-macros = { path = "/home/jesse/Projects/Private/spectra-org/.worktrees/kit-nextcloud-pin/crates/macros" }
-spectra-qsapp = { path = "/home/jesse/Projects/Private/spectra-org/.worktrees/kit-nextcloud-pin/crates/qsapp" }
-spectra-rt = { path = "/home/jesse/Projects/Private/spectra-org/.worktrees/kit-nextcloud-pin/crates/rt" }
-spectra-secret = { path = "/home/jesse/Projects/Private/spectra-org/.worktrees/kit-nextcloud-pin/crates/secret" }
-spectra-servicekit = { path = "/home/jesse/Projects/Private/spectra-org/.worktrees/kit-nextcloud-pin/crates/servicekit" }
+spectra-accounts = { git = "file:///home/jesse/Projects/Private/spectra-org/kit", branch = "try" }
+spectra-build = { git = "file:///home/jesse/Projects/Private/spectra-org/kit", branch = "try" }
+spectra-macros = { git = "file:///home/jesse/Projects/Private/spectra-org/kit", branch = "try" }
+spectra-qsapp = { git = "file:///home/jesse/Projects/Private/spectra-org/kit", branch = "try" }
+spectra-rt = { git = "file:///home/jesse/Projects/Private/spectra-org/kit", branch = "try" }
+spectra-secret = { git = "file:///home/jesse/Projects/Private/spectra-org/kit", branch = "try" }
+spectra-servicekit = { git = "file:///home/jesse/Projects/Private/spectra-org/kit", branch = "try" }

@@ -22,8 +22,10 @@
             inputs.nixpkgs.follows = "nixpkgs";
         };
         # The other Spectra repos, at their tags (tools/workspace overrides them).
+        # Unreleased (174): the kit branch `try` until it is tagged; then
+        # the kit's release tag, as in the Cargo dependencies.
         kit = {
-            url = "git+https://github.com/spectra-org/kit?ref=refs/tags/v0.3.0";
+            url = "git+file:///home/jesse/Projects/Private/spectra-org/kit?ref=try";
             inputs = {
                 nixpkgs.follows = "nixpkgs";
                 flake-parts.follows = "flake-parts";
@@ -31,6 +33,20 @@
                 crane.follows = "crane";
                 git-hooks.follows = "git-hooks";
                 treefmt-nix.follows = "treefmt-nix";
+            };
+        };
+        # Unreleased (174): the nextcloud repo's branch `try` (local) until it is
+        # tagged; then its tag on GitHub, as in Cargo.toml.
+        nextcloud = {
+            url = "git+file:///home/jesse/Projects/Private/spectra-org/nextcloud?ref=try";
+            inputs = {
+                nixpkgs.follows = "nixpkgs";
+                flake-parts.follows = "flake-parts";
+                import-tree.follows = "import-tree";
+                crane.follows = "crane";
+                git-hooks.follows = "git-hooks";
+                treefmt-nix.follows = "treefmt-nix";
+                kit.follows = "kit";
             };
         };
     };

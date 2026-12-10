@@ -44,10 +44,16 @@
 
     # [patch."<org>/<repo>"] <crate> = { path = <its source> } for every crate of a
     # dependency that Cargo.lock has (an unused patch would change the lock).
+    # Temporary, until their tags: a dependency named by its local checkout (a git
+    # dependency, or Cargo.toml's [patch], on file:///…/spectra-org/<repo>) is
+    # patched from its input the same way.
+    localRoot = "file:///home/jesse/Projects/Private/spectra-org";
+    local = lib.genAttrs ["nextcloud"] (r: "${localRoot}/${r}");
+    urlOf = repo: local.${repo} or "${org}/${repo}";
     locked = map (p: p.name) (lib.importTOML ../Cargo.lock).package;
     patches = toml.generate "cargo-config.toml" {
         patch = lib.mapAttrs' (repo: dir:
-            lib.nameValuePair "${org}/${repo}" (lib.listToAttrs (lib.filter (c: lib.elem c.name locked)
+            lib.nameValuePair (urlOf repo) (lib.listToAttrs (lib.filter (c: lib.elem c.name locked)
                 (map (m: lib.nameValuePair (nameOf "${dir}" m) {path = "${dir}/${m}";})
                     (lib.importTOML "${dir}/Cargo.toml").workspace.members))))
         spectraDeps;
@@ -56,7 +62,7 @@
     lock = let
         l = lib.importTOML ../Cargo.lock;
     in
-        l // {package = map (p: removeAttrs p (lib.optional (lib.hasPrefix "git+${org}/" (p.source or "")) "source")) l.package;};
+        l // {package = map (p: removeAttrs p (lib.optional (lib.any (u: lib.hasPrefix "git+${u}/" (p.source or "")) [org localRoot]) "source")) l.package;};
     lockFile = toml.generate "Cargo.lock" lock;
     # The dependency builds see our own crates as 0.0.0: a release bump rebuilds no third-party crate.
     depsLock = lock // {package = map (p: p // lib.optionalAttrs (lib.elem p.name own) {version = "0.0.0";}) lock.package;};
