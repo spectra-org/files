@@ -1481,9 +1481,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "spectra-accounts"
+version = "0.3.0"
+dependencies = [
+ "serde",
+ "serde_json",
+ "spectra-rt",
+ "spectra-secret",
+]
+
+[[package]]
 name = "spectra-build"
 version = "0.3.0"
-source = "git+https://github.com/spectra-org/kit?tag=v0.3.0#07c319991b331d5310abb2fbde07c07239b5d0bf"
 
 [[package]]
 name = "spectra-files"
@@ -1499,7 +1508,9 @@ dependencies = [
  "notify",
  "serde",
  "serde_json",
+ "spectra-accounts",
  "spectra-files-core",
+ "spectra-nextcloud-core",
  "spectra-qsapp",
  "spectra-rt",
  "spectra-secret",
@@ -1526,12 +1537,23 @@ dependencies = [
 [[package]]
 name = "spectra-macros"
 version = "0.3.0"
-source = "git+https://github.com/spectra-org/kit?tag=v0.3.0#07c319991b331d5310abb2fbde07c07239b5d0bf"
+
+[[package]]
+name = "spectra-nextcloud-core"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "schemars",
+ "serde",
+ "serde_json",
+ "spectra-accounts",
+ "spectra-servicekit",
+ "toml",
+]
 
 [[package]]
 name = "spectra-qsapp"
 version = "0.3.0"
-source = "git+https://github.com/spectra-org/kit?tag=v0.3.0#07c319991b331d5310abb2fbde07c07239b5d0bf"
 dependencies = [
  "anyhow",
  "rustix",
@@ -1541,7 +1563,6 @@ dependencies = [
 [[package]]
 name = "spectra-rt"
 version = "0.3.0"
-source = "git+https://github.com/spectra-org/kit?tag=v0.3.0#07c319991b331d5310abb2fbde07c07239b5d0bf"
 dependencies = [
  "event-listener",
  "parking",
@@ -1552,7 +1573,6 @@ dependencies = [
 [[package]]
 name = "spectra-secret"
 version = "0.3.0"
-source = "git+https://github.com/spectra-org/kit?tag=v0.3.0#07c319991b331d5310abb2fbde07c07239b5d0bf"
 dependencies = [
  "oo7",
  "spectra-rt",
@@ -1562,7 +1582,6 @@ dependencies = [
 [[package]]
 name = "spectra-servicekit"
 version = "0.3.0"
-source = "git+https://github.com/spectra-org/kit?tag=v0.3.0#07c319991b331d5310abb2fbde07c07239b5d0bf"
 dependencies = [
  "anyhow",
  "async-signal",

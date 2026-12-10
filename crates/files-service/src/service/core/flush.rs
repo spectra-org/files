@@ -41,6 +41,7 @@ impl Core {
         self.places_out(out.mounts, out.remember, out.recent, out.marks);
         self.send_notes(out.notes);
         self.runs_out(out.runs, out.stop_runs, out.ask_more, out.zoxide);
+        self.nc_out(out.nc_panels, out.urls);
         for (sid, id) in out.ask_done {
             for c in self.of(&sid) {
                 self.send(c, &ServerMsg::AskDone { id });

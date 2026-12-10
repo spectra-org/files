@@ -2702,7 +2702,17 @@
     "search",
     "search_do",
     "undo",
-    "redo"
+    "redo",
+    "nc_share",
+    "nc_share_options",
+    "nc_internal_link",
+    "nc_browser",
+    "nc_versions",
+    "nc_activity",
+    "nc_sync",
+    "nc_conflict",
+    "nc_add_folder",
+    "nc_close"
   ],
   "window": {
     "cmp": [

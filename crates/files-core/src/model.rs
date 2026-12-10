@@ -3,6 +3,7 @@
 
 mod ask;
 mod info;
+mod nextcloud;
 mod pick;
 mod place;
 mod row;
@@ -13,6 +14,7 @@ mod view;
 
 pub use ask::*;
 pub use info::*;
+pub use nextcloud::*;
 pub use pick::*;
 pub use place::*;
 pub use row::*;

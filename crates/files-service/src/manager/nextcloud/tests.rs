@@ -1,0 +1,251 @@
+//! The Nextcloud menu in the manager (174), the service's news fed as
+//! events: commands and their targets, the panels, a conflict resolved and
+//! the next one shown, "Sync this folder…" on the account's WebDAV, the
+//! NEXTCLOUD section switched off, and nothing at all without the service.
+
+use std::path::PathBuf;
+
+use spectra_files_core::Config;
+use spectra_files_core::model::Ask;
+use spectra_files_core::protocol::MAIN;
+use spectra_nextcloud_core::model::{AccountInfo, FolderState, NextcloudState, PairState, Version};
+use spectra_nextcloud_core::protocol::{ClientMsg, Keep, ServerMsg, VersionAction};
+
+use super::super::Manager;
+use crate::nextcloud::Event;
+use crate::places::Device;
+
+const COPY: &str = "a (conflicted copy 2026-12-10 101512).txt";
+const COPY2: &str = "b (conflicted copy 2026-12-10 101600).md";
+
+fn setup() -> (tempfile::TempDir, PathBuf, Manager) {
+    let t = tempfile::tempdir().unwrap();
+    let h = t.path().join("home");
+    let docs = h.join("docs");
+    std::fs::create_dir_all(&docs).unwrap();
+    for (n, text) in [
+        ("a.txt", "theirs\n"),
+        (COPY, "mine\n"),
+        ("b.md", "b"),
+        (COPY2, "b2"),
+    ] {
+        std::fs::write(docs.join(n), text).unwrap();
+    }
+    let mut m = Manager::new(Config::default(), h.clone());
+    m.nc.event(Event::Up);
+    m.nc.event(Event::Msg(Box::new(ServerMsg::State {
+        state: NextcloudState {
+            account: Some(AccountInfo {
+                view: spectra_accounts::wire::AccountView {
+                    name: "nextcloud".into(),
+                    host: "cloud.example.org".into(),
+                    login: "ok".into(),
+                    ..Default::default()
+                },
+                user: "alice".into(),
+                ..Default::default()
+            }),
+            folders: vec![FolderState {
+                id: docs.to_string_lossy().into_owned(),
+                name: "docs".into(),
+                local: "~/docs".into(),
+                remote: "/Documents".into(),
+                state: PairState::Conflict,
+                conflicts: vec![COPY.into(), COPY2.into()],
+                ..Default::default()
+            }],
+            ..Default::default()
+        },
+    })));
+    // The browse address the service answers.
+    let seq = *m.nc.waiting.keys().next().unwrap();
+    m.nc_answer(ServerMsg::Link {
+        seq,
+        url: "davs://alice@cloud.example.org/remote.php/dav/files/alice/".into(),
+    });
+    m.nc.outbox.clear();
+    (t, h, m)
+}
+
+fn hover(m: &mut Manager, name: &str) {
+    let t = m.tab_mut(MAIN).unwrap();
+    t.cursor = t.items.iter().position(|e| e.name == name).expect(name);
+}
+
+fn sent(m: &mut Manager) -> Vec<ClientMsg> {
+    std::mem::take(&mut m.nc.outbox)
+}
+
+fn seq_of(m: &Manager) -> u64 {
+    *m.nc.waiting.keys().max().unwrap()
+}
+
+#[test]
+fn versions_open_and_restore_on_the_panels_file() {
+    let (_t, h, mut m) = setup();
+    m.run(MAIN, "cd docs");
+    hover(&mut m, "a.txt");
+    m.run(MAIN, "nc_versions");
+    let out = m.out.take();
+    assert_eq!(out.nc_panels[0].1.kind, "versions");
+    assert!(out.nc_panels[0].1.busy);
+    let s = seq_of(&m);
+    m.nc_answer(ServerMsg::Versions {
+        seq: s,
+        versions: vec![Version {
+            id: "17".into(),
+            author: "bob".into(),
+            ..Default::default()
+        }],
+    });
+    let p = &m.out.take().nc_panels[0].1;
+    assert_eq!((p.busy, p.versions[0].author.as_str()), (false, "bob"));
+    // The cursor moved on: the panel's file still counts.
+    hover(&mut m, "b.md");
+    sent(&mut m);
+    m.run(MAIN, "nc_versions --restore=17");
+    let a = h.join("docs/a.txt").to_string_lossy().into_owned();
+    assert!(sent(&mut m).iter().any(|c| matches!(c,
+        ClientMsg::Versions { target, action: VersionAction::Restore { id }, .. } if target.path == a && id == "17")));
+    m.run(MAIN, "nc_versions --open=17");
+    let s = seq_of(&m);
+    m.nc_answer(ServerMsg::File {
+        seq: s,
+        path: h.join("docs/a.txt").to_string_lossy().into_owned(),
+    });
+    assert_eq!(
+        m.out.take().spawns.len(),
+        1,
+        "the copy opens with its opener"
+    );
+}
+
+#[test]
+fn a_conflict_resolved_shows_the_next() {
+    let (_t, h, mut m) = setup();
+    m.run(MAIN, "cd docs");
+    // On the original: its copy is found.
+    hover(&mut m, "a.txt");
+    m.run(MAIN, "nc_conflict");
+    let p = m.out.take().nc_panels.remove(0).1;
+    let c = p.conflict.unwrap();
+    assert_eq!(
+        (c.mine.name.as_str(), c.theirs.name.as_str()),
+        (COPY, "a.txt")
+    );
+    assert_eq!((c.index, c.total), (1, 2));
+    assert_eq!(c.mine.lines, ["mine"]);
+    // j: the next conflict.
+    m.run(MAIN, "nc_conflict --next");
+    let c = m.out.take().nc_panels.remove(0).1.conflict.unwrap();
+    assert_eq!(c.theirs.name, "b.md");
+    m.run(MAIN, "nc_conflict --prev");
+    m.out.take();
+    m.run(MAIN, "nc_conflict --keep=mine");
+    let copy = h.join("docs").join(COPY).to_string_lossy().into_owned();
+    assert!(sent(&mut m).iter().any(|c| matches!(c,
+        ClientMsg::ResolveConflict { path, keep: Keep::Mine, .. } if *path == copy)));
+    let s = seq_of(&m);
+    m.nc_answer(ServerMsg::Done {
+        seq: s,
+        error: String::new(),
+    });
+    let c = m.out.take().nc_panels.remove(0).1.conflict.unwrap();
+    assert_eq!(c.mine.name, COPY2, "the next one");
+}
+
+#[test]
+fn sharing_hides_the_conflicts_text() {
+    let (_t, _h, mut m) = setup();
+    m.sharing = true;
+    m.run(MAIN, "cd docs");
+    hover(&mut m, COPY);
+    m.run(MAIN, "nc_conflict");
+    let c = m.out.take().nc_panels.remove(0).1.conflict.unwrap();
+    assert!(c.mine.lines.is_empty() && c.theirs.lines.is_empty());
+}
+
+#[test]
+fn sync_this_folder_on_the_accounts_webdav() {
+    let (t, _h, mut m) = setup();
+    let gvfs = t.path().join("gvfs");
+    let mount = gvfs.join(
+        "dav:host=cloud.example.org,ssl=true,user=alice,prefix=%2Fremote.php%2Fdav%2Ffiles%2Falice",
+    );
+    std::fs::create_dir_all(mount.join("Archive")).unwrap();
+    m.env.gvfs = Some(gvfs);
+    m.devices = vec![Device {
+        id: "m1".into(),
+        name: "alice on cloud".into(),
+        network: true,
+        path: Some(mount.clone()),
+        uri: "davs://alice@cloud.example.org/remote.php/dav/files/alice/".into(),
+        can_unmount: true,
+        ..Default::default()
+    }];
+    m.run(MAIN, &format!("cd {}", mount.display()));
+    assert_eq!(m.nc_server_path(&mount).as_deref(), Some("/"));
+    hover(&mut m, "Archive");
+    m.run(MAIN, "nc_add_folder");
+    let (id, value) = m
+        .out
+        .take()
+        .asks
+        .into_iter()
+        .find_map(|(_, a)| match a {
+            Ask::Input { id, value, .. } => Some((id, value)),
+            _ => None,
+        })
+        .unwrap();
+    assert_eq!(value, "~/Nextcloud/Archive");
+    m.answer(id, true, "~/Sync/Archive");
+    assert!(sent(&mut m).iter().any(|c| matches!(c,
+        ClientMsg::AddFolder { remote, local: Some(l), .. } if remote == "/Archive" && l == "~/Sync/Archive")));
+    // The menu works on the server's paths there.
+    m.run(MAIN, "nc_share");
+    assert!(sent(&mut m).iter().any(|c| matches!(c,
+        ClientMsg::ShareLink { target, .. } if target.remote == "/Archive" && target.path.is_empty())));
+    // Its mount is the NEXTCLOUD row's, not under Network.
+    m.run(MAIN, "places");
+    let t = m.tab(MAIN).unwrap();
+    let acc = t
+        .items
+        .iter()
+        .find(|e| e.name == "alice@cloud.example.org")
+        .unwrap();
+    let p = acc.place.as_ref().unwrap();
+    assert_eq!(
+        (p.section.as_str(), p.mounted, p.path.as_str()),
+        ("nextcloud", true, mount.to_str().unwrap())
+    );
+    assert!(!t.items.iter().any(|e| {
+        e.place
+            .as_ref()
+            .is_some_and(|p| p.section == "network" && p.id == "m1")
+    }));
+}
+
+#[test]
+fn off_in_places_and_nothing_without_the_service() {
+    let (_t, h, mut m) = setup();
+    m.cfg.places.nextcloud = false;
+    m.run(MAIN, "places");
+    assert!(
+        !m.tab(MAIN)
+            .unwrap()
+            .items
+            .iter()
+            .any(|e| e.place.as_ref().is_some_and(|p| p.section == "nextcloud"))
+    );
+    m.run(MAIN, &format!("cd {}", h.join("docs").display()));
+    assert!(m.view(MAIN, 0, 0.0).unwrap().nextcloud.is_some());
+    m.nc.event(Event::Down);
+    m.nc_down();
+    assert!(m.view(MAIN, 0, 0.0).unwrap().nextcloud.is_none());
+    assert!(m.rows(MAIN).unwrap().rows.iter().all(|r| r.nc.is_empty()));
+    m.out.take();
+    m.run(MAIN, "nc_share");
+    let n = m.out.take().notices;
+    assert_eq!(n[0].1.text, "Nextcloud isn't running");
+    assert!(m.nc.outbox.is_empty());
+}

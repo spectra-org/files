@@ -121,6 +121,7 @@ impl Manager {
             search: t.search.as_ref().map(|x| x.info()),
             undo: self.journal.labels().0,
             redo: self.journal.labels().1,
+            nextcloud: self.nc_view(&t.cwd),
         })
     }
 
@@ -143,6 +144,8 @@ impl Manager {
                         let mut r = ov.row(e);
                         if let Some(l) = lines.and_then(|l| l.get(&e.name)) {
                             r.hit = l.clone();
+                        } else if lines.is_none() {
+                            self.nc_decorate(&t.cwd, &mut r);
                         }
                         r
                     })

@@ -39,6 +39,8 @@ fn opts(d: &Path, h: &Path, spawner: FakeSpawner) -> Opts {
         places_env: None,
         notifier: None,
         lookup: None,
+        nextcloud: None,
+        accounts: None,
         socket: d.join("s-files"),
         shutdown: Box::pin(std::future::pending()),
     }
@@ -518,6 +520,7 @@ async fn kept_passwords_answer_the_next_connect() {
     .await;
 }
 mod devices;
+mod nextcloud;
 mod owners;
 mod phase2;
 mod search;

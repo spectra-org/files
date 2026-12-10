@@ -20,3 +20,22 @@ debug = false
 # crate above it. One setting for both keeps one build (109).
 [profile.dev.package.spectra-macros]
 debug = false
+
+# Unreleased (174), a temporary pin: Files' Nextcloud part builds on
+# `spectra-nextcloud-core` from the new nextcloud repo (branch `sync`, not
+# published yet), by path in crates/files-service/Cargo.toml: a detached
+# checkout of `sync` at be7d8d4 (.worktrees/nextcloud-sync-pin). It needs the
+# kit's branch `nextcloud` (the shared accounts), patched in below as the
+# nextcloud repo does (.worktrees/kit-nextcloud-pin). Remove both once the kit
+# and nextcloud are tagged: the kit by `tools/release bump kit <tag>`, the
+# core as a git dependency on nextcloud's tag (and `nextcloud` in
+# nix/deps.nix and the flake's inputs). Until then the Nix builds can't see
+# the path and fail.
+[patch."https://github.com/spectra-org/kit"]
+spectra-accounts = { path = "/home/jesse/Projects/Private/spectra-org/.worktrees/kit-nextcloud-pin/crates/accounts" }
+spectra-build = { path = "/home/jesse/Projects/Private/spectra-org/.worktrees/kit-nextcloud-pin/crates/build" }
+spectra-macros = { path = "/home/jesse/Projects/Private/spectra-org/.worktrees/kit-nextcloud-pin/crates/macros" }
+spectra-qsapp = { path = "/home/jesse/Projects/Private/spectra-org/.worktrees/kit-nextcloud-pin/crates/qsapp" }
+spectra-rt = { path = "/home/jesse/Projects/Private/spectra-org/.worktrees/kit-nextcloud-pin/crates/rt" }
+spectra-secret = { path = "/home/jesse/Projects/Private/spectra-org/.worktrees/kit-nextcloud-pin/crates/secret" }
+spectra-servicekit = { path = "/home/jesse/Projects/Private/spectra-org/.worktrees/kit-nextcloud-pin/crates/servicekit" }

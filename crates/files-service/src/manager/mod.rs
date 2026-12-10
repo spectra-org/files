@@ -16,6 +16,7 @@ mod edit;
 mod folders;
 pub mod mounts;
 mod nav;
+pub mod nextcloud;
 mod out;
 pub mod pick;
 pub mod places;
@@ -110,6 +111,10 @@ pub struct Manager {
     pub trash: Option<crate::trash::Trash>,
     /// Sorts changed with `,`, per folder (157).
     pub sorts: sorting::kept::KeptSorts,
+    /// The Nextcloud sync service as last heard (174).
+    pub nc: crate::nextcloud::Nc,
+    /// A Nextcloud overlay open, per session.
+    pub nc_panels: HashMap<String, nextcloud::PanelCtx>,
 }
 
 /// The commands the service runs (the parity test checks the keymap
@@ -190,6 +195,17 @@ pub const COMMANDS: &[&str] = &[
     // Undo and redo of file operations (vim's `u` and Ctrl+r; 153).
     "undo",
     "redo",
+    // The Nextcloud menu (174): no default keys, a keymap may bind them.
+    "nc_share",
+    "nc_share_options",
+    "nc_internal_link",
+    "nc_browser",
+    "nc_versions",
+    "nc_activity",
+    "nc_sync",
+    "nc_conflict",
+    "nc_add_folder",
+    "nc_close",
 ];
 
 /// What does nothing in Places (no files there).
@@ -240,6 +256,8 @@ impl Manager {
                 uid: crate::trash::rustix_uid(),
             }),
             sorts: Default::default(),
+            nc: Default::default(),
+            nc_panels: HashMap::new(),
         };
         let start = m.home.clone();
         m.open_session(spectra_files_core::protocol::MAIN, &start, None);
@@ -341,6 +359,7 @@ impl Manager {
             "plugin" | "search" | "search_do" => self.search_cmd(sid, &name, &c),
             "undo" => self.undo_cmd(sid, false),
             "redo" => self.undo_cmd(sid, true),
+            n if n.starts_with("nc_") && COMMANDS.contains(&n) => self.nc_cmd(sid, n, &c),
             "noop" => {}
             n if COMMANDS.contains(&n) => self.act(sid, n, &c),
             other => self.notice(sid, "warn", format!("{other}: not supported")),

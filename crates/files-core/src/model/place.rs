@@ -60,6 +60,9 @@ pub struct Place {
     /// Trash: how many items.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub items: Option<u64>,
+    /// A synced Nextcloud folder (174): its state as a row shows it.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub nc: String,
 }
 
 impl Place {

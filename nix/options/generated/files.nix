@@ -9,6 +9,7 @@ let
     path = o.req { type = t.str; description = "`~/…` or an absolute path."; };
   }; };
   d.Close = t.enum [ "hide" "quit" ];
+  d.Emblems = t.enum [ "all" "problems" "off" ];
   d.FolderSort = t.submodule { options = {
     by = o.opt { type = d.SortBy; description = "How the list is sorted (yazi's `sort_by`)."; rust = null; };
     dir_first = o.opt { type = t.bool; description = "Folders before files (inside each date group when grouped)."; rust = null; };
@@ -56,6 +57,9 @@ let
   d.Modes = t.submodule { options = {
     sharing = o.opt { type = d.Sharing; description = "What a screen share shows of the window: everything but the\npreview pane's content (not rendered at all), or all."; rust = "hide"; };
   }; };
+  d.Nextcloud = t.submodule { options = {
+    emblems = o.opt { type = d.Emblems; description = "Which files in a synced folder carry a badge on their icon.\n\n- `all`: Every file in a synced folder, synced ones with a check (Nautilus).\n- `problems`: Only what needs you (syncing, pending, conflict, error) and shared\nfiles; the header says when the folder last synced.\n- `off`: None (the menu and the details stay)."; rust = "all"; };
+  }; };
   d.Notify = t.submodule { options = {
     failed = o.opt { type = t.bool; description = "A task, mount or connection failed."; rust = true; };
     mounted = o.opt { type = t.bool; description = "A drive or phone was mounted."; rust = true; };
@@ -88,6 +92,7 @@ let
   }; };
   d.Places = t.submodule { options = {
     bookmarks = o.opt { type = (t.listOf d.Bookmark); rust = [ ]; };
+    nextcloud = o.opt { type = t.bool; description = "The NEXTCLOUD section (174): the shared Nextcloud account to browse\nover WebDAV and the synced folders, while the Nextcloud sync service\nruns."; rust = true; };
     recent_max = o.opt { type = (t.ints.between 0 50); description = "How many recent servers Network lists (`g n` suggests them all)."; rust = 5; };
     servers = o.opt { type = (t.listOf d.Server); description = "Your servers: pinned first under Network."; rust = [ ]; };
     ssh_hosts = o.opt { type = d.SshHosts; description = "`Host` entries of `~/.ssh/config` (read only, `Include` followed).\n\n- `suggest`: In Connect to server's suggestions (`g n`) only.\n- `places`: Also listed under Network in Places.\n- `off`: Not read."; rust = "suggest"; };
@@ -129,11 +134,12 @@ in
   keymap = o.opt { type = d.KeymapConfig; description = "Every layer of yazi's keymap."; rust = { cmp = { append_keymap = [ ]; keymap = null; prepend_keymap = [ ]; }; confirm = { append_keymap = [ ]; keymap = null; prepend_keymap = [ ]; }; help = { append_keymap = [ ]; keymap = null; prepend_keymap = [ ]; }; input = { append_keymap = [ ]; keymap = null; prepend_keymap = [ ]; }; list = { append_keymap = [ ]; keymap = null; prepend_keymap = [ ]; }; mgr = { append_keymap = [ ]; keymap = null; prepend_keymap = [ ]; }; pick = { append_keymap = [ ]; keymap = null; prepend_keymap = [ ]; }; spot = { append_keymap = [ ]; keymap = null; prepend_keymap = [ ]; }; tasks = { append_keymap = [ ]; keymap = null; prepend_keymap = [ ]; }; }; };
   mgr = o.opt { type = d.Mgr; description = "`[mgr]`: the list, as yazi's section of the same name."; rust = { groups = "off"; linemode = "none"; ratio = [ 1 4 3 ]; scrolloff = 5; show_hidden = false; show_symlink = true; sort_by = "alphabetical"; sort_dir_first = true; sort_reverse = false; sort_sensitive = false; }; };
   modes = o.opt { type = d.Modes; description = "`[modes]`: what a screen share shows."; rust = { sharing = "hide"; }; };
+  nextcloud = o.opt { type = d.Nextcloud; rust = { emblems = "all"; }; };
   notify = o.opt { type = d.Notify; rust = { failed = true; mounted = true; safe_to_remove = true; servers = true; task_secs = 5; tasks = true; tasks_focused = false; }; };
   open = o.opt { type = d.OpenConfig; description = "`[open]`: `rules` replaces the defaults; `prepend_rules` and\n`append_rules` go around them."; rust = { append_rules = [ ]; prepend_rules = [ ]; rules = null; }; };
   opener = o.opt { type = (t.attrsOf (t.listOf d.Opener)); description = "Named openers, yazi's `[opener]` (`edit`, `open`, `reveal`, `play`,\n`extract`); a name set here replaces the default's list."; rust = { }; };
   picker = o.opt { type = d.Picker; description = "`[picker]`: the file chooser for other apps (Open and Save dialogs)."; rust = { remember = "app"; }; };
-  places = o.opt { type = d.Places; rust = { bookmarks = [ ]; recent_max = 5; servers = [ ]; ssh_hosts = "suggest"; }; };
+  places = o.opt { type = d.Places; rust = { bookmarks = [ ]; nextcloud = true; recent_max = 5; servers = [ ]; ssh_hosts = "suggest"; }; };
   remote = o.opt { type = d.Remote; description = "`[remote]`: a folder on a server (a GVfs mount, read through its FUSE path)."; rust = { poll_secs = 5; preview_max = 67108864; reconnect_tries = 5; }; };
   sort = o.opt { type = d.Sort; description = "`[sort]`: sorts per folder; a folder without one sorts as `[mgr]` says."; rust = { folder = [ { by = "btime"; dir_first = false; groups = "date"; linemode = "btime"; path = "download"; reverse = true; subfolders = false; } ]; remember = "state"; }; };
   tasks = o.opt { type = d.Tasks; description = "`[tasks]`: how many file operations run at once (yazi's `file_workers`)."; rust = { file_workers = 3; }; };

@@ -132,6 +132,9 @@ impl Core {
 
     /// A kept password first (once per operation), else the window asks.
     fn ask_password(&mut self, op: u64, ask: PasswordAsk) {
+        if self.nc_password(op, &ask) {
+            return;
+        }
         if let Some(key) = self.m.op_key(op)
             && self.io.auth.first_try(op)
         {

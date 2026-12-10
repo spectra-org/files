@@ -101,6 +101,8 @@ pub enum Then {
     },
     /// "Empty trash?"
     TrashEmpty,
+    /// An input of the Nextcloud menu (174).
+    Nextcloud(super::nextcloud::Asked),
 }
 
 pub(super) fn overwrite(id: u64, path: &Path) -> Ask {
@@ -262,6 +264,7 @@ impl Manager {
             Then::BulkRename { root, todo } => self.bulk_renamed(&sid, &root, &todo),
             Then::BulkCreate { cwd, todo } => self.bulk_created(&sid, &cwd, &todo),
             Then::TrashEmpty => self.trash_emptied(),
+            Then::Nextcloud(a) => self.nc_answered(&sid, a, value),
             Then::Search { via, args } => self.search_start(&sid, via, value, args),
             Then::Jump { base } => self.jump_to(&sid, base, value),
             Then::SaveRename { from } => self.save_renamed(&sid, &from, value),

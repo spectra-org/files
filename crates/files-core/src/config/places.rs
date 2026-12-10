@@ -61,6 +61,10 @@ pub struct Places {
     /// How many recent servers Network lists (`g n` suggests them all).
     #[schemars(range(max = 50))]
     pub recent_max: u32,
+    /// The NEXTCLOUD section (174): the shared Nextcloud account to browse
+    /// over WebDAV and the synced folders, while the Nextcloud sync service
+    /// runs.
+    pub nextcloud: bool,
 }
 
 impl Default for Places {
@@ -70,6 +74,7 @@ impl Default for Places {
             servers: Vec::new(),
             ssh_hosts: SshHosts::Suggest,
             recent_max: 5,
+            nextcloud: true,
         }
     }
 }

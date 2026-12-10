@@ -51,6 +51,10 @@ pub struct Out {
     pub sorts: bool,
     /// The pickers' remembered folders changed (`picks.json`, 158).
     pub picks: bool,
+    /// Nextcloud overlays to send (174).
+    pub nc_panels: Vec<(String, spectra_files_core::model::NcPanel)>,
+    /// Addresses the window opens in the browser (the user pressed for it).
+    pub urls: Vec<(String, String)>,
 }
 
 impl Out {

@@ -20,12 +20,14 @@ use crate::watch::Watch;
 mod flush;
 mod history;
 mod mounts;
+mod nextcloud;
 mod notes;
 mod picks;
 mod publish;
 mod runs;
 
 pub use mounts::PlacesIo;
+pub use nextcloud::{NcIo, accounts_file, socket as nextcloud_socket};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Role {
@@ -74,6 +76,15 @@ pub enum In {
     },
     /// Keeping a password in the keyring failed (said in the main window).
     Kept(String),
+    /// The Nextcloud sync service's link (174).
+    Nc(crate::nextcloud::Event),
+    /// The shared Nextcloud account's user and app password for a mount's
+    /// ask (`None`: none here).
+    NcSecret {
+        op: u64,
+        ask: crate::places::PasswordAsk,
+        found: Option<(String, crate::places::Secret)>,
+    },
     /// A search or fuzzy list has output to drain.
     Wake,
     Tick,
@@ -83,7 +94,7 @@ pub enum In {
 #[derive(Default)]
 struct Sent {
     view: String,
-    rows: (String, u64, usize),
+    rows: (String, u64, usize, u64),
     parent: (String, u64),
     preview: (String, u64),
 }
@@ -126,6 +137,8 @@ pub struct Core {
     edits: HashMap<u64, u64>,
     /// Searches and fuzzy lists running.
     runs: runs::Runs,
+    /// The Nextcloud sync service (174).
+    nc: NcIo,
 }
 
 fn role_of(client: &str, role: &str) -> Role {
@@ -164,6 +177,7 @@ impl Core {
             focused: Default::default(),
             edits: HashMap::new(),
             runs: Default::default(),
+            nc: NcIo::none(),
         }
     }
 
@@ -262,6 +276,8 @@ impl Core {
             }
             In::Keyring { op, ask, found } => self.keyring_answer(op, ask, found),
             In::Kept(text) => self.m.notice(MAIN, "error", text),
+            In::Nc(ev) => self.nc_event(ev),
+            In::NcSecret { op, ask, found } => self.nc_secret(op, ask, found),
             In::Wake => {}
             In::Tick => {
                 self.places_tick();

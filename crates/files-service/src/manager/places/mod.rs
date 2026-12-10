@@ -63,6 +63,7 @@ pub fn row(e: &Entry, p: &Place) -> Row {
         locked: p.locked,
         hidden: p.hidden,
         root: p.root,
+        nc: p.nc.clone(),
         out: if p.can_eject {
             "eject"
         } else if p.can_unmount {
@@ -242,6 +243,7 @@ impl Manager {
         for d in self.devices.iter().filter(|d| !d.network) {
             out.push(device_place(d));
         }
+        self.nc_places(&mut out);
         self.network_places(&mut out, gtk_remote);
 
         for p in &mut out {

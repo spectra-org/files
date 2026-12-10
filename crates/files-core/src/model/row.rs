@@ -70,6 +70,14 @@ pub struct Row {
     /// A save pick's file to save (158): a row with no file behind it yet.
     #[serde(rename = "sv", default, skip_serializing_if = "is_false")]
     pub save: bool,
+    /// Inside a synced Nextcloud folder (174): `synced`, `pending`,
+    /// `syncing`, `error`, `conflict` (a folder: the worst inside it), or
+    /// `paused` (a synced folder itself); empty elsewhere.
+    #[serde(rename = "nc", default, skip_serializing_if = "String::is_empty")]
+    pub nc: String,
+    /// Shared from the server (a link or people), beside `nc`.
+    #[serde(rename = "ncs", default, skip_serializing_if = "is_false")]
+    pub nc_shared: bool,
 }
 
 fn is_false(b: &bool) -> bool {
