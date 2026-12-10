@@ -29,6 +29,8 @@ usage: spectra-files <command>
                            owner, group)
   preview <file> [<dir>]   a file's preview as JSON, as the window gets it
                            (pictures go to <dir>, default the current one)
+  open <path>              the window at a folder, or at a file in its
+                           folder (a Nextcloud conflict copy: its overlay)
   keymap                   the key table as JSON (yazi's defaults, your config
                            merged, what is not supported yet and why)
   quit                     stop the service (running tasks stop with it)
@@ -48,6 +50,10 @@ pub enum Cmd {
         session: Option<String>,
         cmds: Vec<String>,
         rows: bool,
+    },
+    /// The window at a folder, or at a file in its folder (174).
+    Open {
+        path: String,
     },
     Keymap,
     Preview {
@@ -90,6 +96,9 @@ pub fn parse(args: Vec<String>) -> anyhow::Result<Cmd> {
                 rows,
             }
         }
+        "open" => Cmd::Open {
+            path: it.next().context("open needs a path")?,
+        },
         "keymap" => Cmd::Keymap,
         "preview" => Cmd::Preview {
             file: it.next().context("preview needs a file")?,
@@ -132,6 +141,25 @@ pub async fn run(cmd: Cmd) -> anyhow::Result<()> {
                 }
             }
             app::run(args)
+        }
+        Cmd::Open { path } => {
+            let path = std::path::absolute(&path)?;
+            let sock = socket()?;
+            let log = paths::state_dir(&paths::env)
+                .context("HOME is unset")?
+                .join("service.log");
+            let out = current::ensure(&sock, &current::ours()).await?;
+            if let Some(s) = out.say() {
+                eprintln!("{s}");
+                current::start_ours(&log)?;
+            } else if spectra_servicekit::link::Link::connect(&sock)
+                .await
+                .is_err()
+            {
+                current::start_ours(&log)?;
+            }
+            control::show(&path).await?;
+            app::run(spectra_qsapp::Args::parse(vec!["open".to_string()])?)
         }
         Cmd::Status => control::status().await,
         Cmd::Tasks => control::tasks().await,
@@ -196,6 +224,8 @@ mod tests {
             Cmd::Run { rows: true, .. }
         ));
         assert!(p(&["run"]).is_err());
+        assert_eq!(p(&["open", "/x"]).unwrap(), Cmd::Open { path: "/x".into() });
+        assert!(p(&["open"]).is_err());
         assert!(p(&["nope"]).is_err());
         assert!(p(&["status", "x"]).is_err());
     }

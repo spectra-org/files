@@ -41,11 +41,15 @@ impl Core {
     pub(super) fn nc_event(&mut self, ev: Event) {
         let was = self.m.nc.up;
         let down = ev == Event::Down;
+        let state = matches!(&ev, Event::Msg(m) if matches!(**m, spectra_nextcloud_core::protocol::ServerMsg::State { .. }));
         if let Some(answer) = self.m.nc.event(ev) {
             self.m.nc_answer(answer);
         }
         if down && was {
             self.m.nc_down();
+        }
+        if state {
+            self.m.nc_state_came();
         }
         self.epoch += 1;
         self.m.refresh_places();

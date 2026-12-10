@@ -365,6 +365,11 @@ impl Core {
                         list: self.tasks.infos(),
                     },
                 );
+                // A Nextcloud overlay opened before the window came
+                // (`spectra-files open` on a conflict).
+                if let Some(p) = self.m.nc_panels.get(&session) {
+                    self.send(cid, &ServerMsg::Nextcloud(Box::new(p.panel.clone())));
+                }
                 self.m.out.dirty.insert(session);
             }
             _ if self

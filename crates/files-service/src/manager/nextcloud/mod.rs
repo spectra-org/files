@@ -179,6 +179,35 @@ impl Manager {
         }
     }
 
+    /// `show <file>`: a Nextcloud conflict copy (by its name) opens its
+    /// overlay, now or once the sync service's state came (a service just
+    /// started by `spectra-files open`).
+    pub(crate) fn nc_show(&mut self, sid: &str, path: &Path) {
+        let name = path
+            .file_name()
+            .map(|n| n.to_string_lossy().into_owned())
+            .unwrap_or_default();
+        if spectra_nextcloud_core::conflict::parse(&name).is_none() {
+            return;
+        }
+        if self.nc.place(path).is_some() {
+            self.nc_conflict_cmd(sid, &Cmd::default());
+        } else {
+            self.nc_waiting_show = Some((sid.to_string(), path.to_path_buf()));
+        }
+    }
+
+    /// The state came: a conflict `show` asked for before it.
+    pub fn nc_state_came(&mut self) {
+        let Some((sid, path)) = self.nc_waiting_show.take() else {
+            return;
+        };
+        let hovered = self.tab(&sid).and_then(|t| t.hovered_path());
+        if hovered.as_deref() == Some(path.as_path()) && self.nc.place(&path).is_some() {
+            self.nc_conflict_cmd(&sid, &Cmd::default());
+        }
+    }
+
     /// One of `COMMANDS`.
     pub(crate) fn nc_cmd(&mut self, sid: &str, name: &str, c: &Cmd) {
         match name {

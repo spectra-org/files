@@ -115,6 +115,8 @@ pub struct Manager {
     pub nc: crate::nextcloud::Nc,
     /// A Nextcloud overlay open, per session.
     pub nc_panels: HashMap<String, nextcloud::PanelCtx>,
+    /// A conflict `show` asked for before the sync service's state came.
+    pub nc_waiting_show: Option<(String, PathBuf)>,
 }
 
 /// The commands the service runs (the parity test checks the keymap
@@ -170,6 +172,9 @@ pub const COMMANDS: &[&str] = &[
     // on a folder.
     "reveal",
     "drop",
+    // `spectra-files open <path>` (the shell's Nextcloud popout, 174): a
+    // folder opened, a file hovered in its folder, a conflict's overlay.
+    "show",
     // The header's toolbar (156): "Move to…" and "Copy to…", a terminal
     // here, the settings page.
     "move_to",
@@ -258,6 +263,7 @@ impl Manager {
             sorts: Default::default(),
             nc: Default::default(),
             nc_panels: HashMap::new(),
+            nc_waiting_show: None,
         };
         let start = m.home.clone();
         m.open_session(spectra_files_core::protocol::MAIN, &start, None);
@@ -331,8 +337,8 @@ impl Manager {
             "places" | "connect" | "mount" | "unmount" | "eject" | "reconnect" | "sudo" => {
                 self.mount_cmd(sid, &name, &c)
             }
-            "arrow" | "leave" | "enter" | "back" | "forward" | "cd" | "reveal" | "follow"
-            | "hidden" | "sort" | "linemode" | "filter" | "find" | "find_arrow" => {
+            "arrow" | "leave" | "enter" | "back" | "forward" | "cd" | "reveal" | "show"
+            | "follow" | "hidden" | "sort" | "linemode" | "filter" | "find" | "find_arrow" => {
                 self.nav(sid, &name, &c)
             }
             "toggle" | "toggle_all" | "visual_mode" | "escape" => self.select(sid, &name, &c),

@@ -2687,6 +2687,7 @@
     "sudo",
     "reveal",
     "drop",
+    "show",
     "move_to",
     "copy_to",
     "terminal",

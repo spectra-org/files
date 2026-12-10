@@ -170,6 +170,15 @@ impl Manager {
                 let p = fs::expand(c.arg(0).unwrap_or("~"), &home, &cwd);
                 self.reveal(sid, &p);
             }
+            "show" => {
+                let p = fs::expand(c.arg(0).unwrap_or("~"), &home, &cwd);
+                if p.is_dir() {
+                    self.cd(sid, &p);
+                } else {
+                    self.reveal(sid, &p);
+                    self.nc_show(sid, &p);
+                }
+            }
             "follow" => {
                 if let Some(target) = t.hovered().and_then(|e| e.target.clone()) {
                     let p = fs::normalize(&cwd.join(target));

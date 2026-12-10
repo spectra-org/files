@@ -249,3 +249,34 @@ fn off_in_places_and_nothing_without_the_service() {
     assert_eq!(n[0].1.text, "Nextcloud isn't running");
     assert!(m.nc.outbox.is_empty());
 }
+
+#[test]
+fn show_opens_a_folder_a_file_and_a_conflicts_overlay() {
+    let (_t, h, mut m) = setup();
+    m.run(MAIN, &format!("show {}", h.join("docs").display()));
+    assert_eq!(m.tab(MAIN).unwrap().cwd, h.join("docs"));
+    m.run(MAIN, "cd ~");
+    m.out.take();
+    m.run(MAIN, &format!("show '{}'", h.join("docs/b.md").display()));
+    let t = m.tab(MAIN).unwrap();
+    assert_eq!(
+        (t.cwd.clone(), t.hovered().unwrap().name.clone()),
+        (h.join("docs"), "b.md".to_string())
+    );
+    assert!(
+        m.out.take().nc_panels.is_empty(),
+        "a plain file: no overlay"
+    );
+    let copy = h.join("docs").join(COPY);
+    m.run(MAIN, &format!("show '{}'", copy.display()));
+    let c = m.out.take().nc_panels.remove(0).1.conflict.unwrap();
+    assert_eq!(c.mine.name, COPY);
+    // Before the service's state: once it comes.
+    let state = m.nc.state.take();
+    m.nc_panels.clear();
+    m.run(MAIN, &format!("show '{}'", copy.display()));
+    assert!(m.out.take().nc_panels.is_empty());
+    m.nc.state = state;
+    m.nc_state_came();
+    assert_eq!(m.out.take().nc_panels[0].1.kind, "conflict");
+}
