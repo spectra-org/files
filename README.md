@@ -9,6 +9,7 @@ A file manager for Linux that works like [yazi](https://github.com/sxyazi/yazi):
 | Search | names (fd), contents (ripgrep), jumps (zoxide) |
 | Devices | drives and phones: mount, unmount, eject, LUKS |
 | Servers | sftp, smb, WebDAV and ftp through GVfs; root over ssh and sudo |
+| Nextcloud | with Spectra's Nextcloud sync service: sync states on the icons, share links, versions, activity, conflicts; your account in Places |
 | File dialogs | Open and Save for any app that uses the FileChooser portal |
 
 ## Install
