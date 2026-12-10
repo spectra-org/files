@@ -7,6 +7,7 @@
 //! open anything for real.
 
 mod glob;
+pub mod scope;
 mod spawner;
 
 use std::collections::BTreeMap;

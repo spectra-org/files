@@ -52,7 +52,7 @@ impl Core {
             }
         }
         for s in &out.spawns {
-            if let Err(e) = self.spawner.spawn(s) {
+            if let Err(e) = self.spawner.open(s) {
                 eprintln!(
                     "files: could not start {}: {e}",
                     s.argv.first().cloned().unwrap_or_default()

@@ -1,5 +1,7 @@
 //! The port every process start goes through (openers, shell commands, the
-//! editor of a bulk rename, the picker window).
+//! editor of a bulk rename, the picker window). What the user opened
+//! (`open`) runs in its own systemd scope (`scope.rs`); helpers the service
+//! waits on or kills (tasks, the picker window, zoxide) stay in its cgroup.
 
 use std::io::BufRead;
 use std::path::PathBuf;
@@ -24,6 +26,11 @@ pub trait Spawner: Send + Sync {
     /// Starts it detached (its own session; output dropped).
     fn spawn(&self, s: &Spawn) -> std::io::Result<()>;
 
+    /// Starts a program for the user (an opener, a terminal, an orphan
+    /// shell command) in its own scope named after `scope::app_name`, so a
+    /// restart of the service does not kill it; does not wait.
+    fn open(&self, s: &Spawn) -> std::io::Result<()>;
+
     /// Runs it to its end (a task's thread): its output to `out` (None:
     /// dropped), the whole process group stopped once `ctl` is cancelled.
     /// The exit code (-1: killed by a signal).
@@ -33,7 +40,7 @@ pub trait Spawner: Send + Sync {
 /// The real one.
 pub struct SystemSpawner;
 
-fn command(s: &Spawn) -> std::io::Result<std::process::Command> {
+pub(super) fn command(s: &Spawn) -> std::io::Result<std::process::Command> {
     use std::os::unix::process::CommandExt;
     let (bin, args) = s
         .argv
@@ -56,6 +63,22 @@ impl Spawner for SystemSpawner {
         // Reaped on its own thread, so no zombie stays.
         std::thread::spawn(move || {
             let _ = child.wait();
+        });
+        Ok(())
+    }
+
+    fn open(&self, s: &Spawn) -> std::io::Result<()> {
+        if s.argv.is_empty() {
+            return Err(std::io::Error::other("empty command"));
+        }
+        let s = s.clone();
+        let name = super::scope::app_name(&s.argv);
+        // Waits on its own thread (systemd-run, then the program), so no
+        // zombie stays.
+        std::thread::spawn(move || {
+            if let Err(e) = super::scope::run(&s, &name) {
+                eprintln!("files: could not start {name}: {e}");
+            }
         });
         Ok(())
     }
@@ -128,6 +151,8 @@ impl Spawner for SystemSpawner {
 #[derive(Clone, Default)]
 pub struct FakeSpawner {
     pub started: Arc<Mutex<Vec<Spawn>>>,
+    /// The scope names of what went through `open` (also in `started`).
+    pub opened: Arc<Mutex<Vec<String>>>,
     pub output: Vec<String>,
     pub code: i32,
     #[allow(clippy::type_complexity)]
@@ -144,6 +169,14 @@ impl Spawner for FakeSpawner {
     fn spawn(&self, s: &Spawn) -> std::io::Result<()> {
         self.started.lock().unwrap().push(s.clone());
         Ok(())
+    }
+
+    fn open(&self, s: &Spawn) -> std::io::Result<()> {
+        self.opened
+            .lock()
+            .unwrap()
+            .push(super::scope::app_name(&s.argv));
+        self.spawn(s)
     }
 
     fn run(&self, s: &Spawn, _: &Ctl, out: Option<Lines>) -> std::io::Result<i32> {
