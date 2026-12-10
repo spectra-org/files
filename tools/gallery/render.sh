@@ -6,8 +6,9 @@
 # Pages: FilesWindow, FilesStates (previews of real files: previews.sh).
 # Isolated as the shell's gallery: a private
 # Xvfb (-nolisten unix, tools/lib/xvfb.sh), temporary XDG dirs, no D-Bus, no
-# service (SPECTRA_SOCKET points nowhere). GALLERY_SCALE=2 renders at that
-# device pixel ratio. Needs qs on PATH (nix develop).
+# service (SPECTRA_SOCKET points nowhere; SPECTRA_FILES=false: the window
+# never starts one, not even an installed spectra-files). GALLERY_SCALE=2
+# renders at that device pixel ratio. Needs qs on PATH (nix develop).
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 repo=$(cd "$here/../.." && pwd)
@@ -44,7 +45,7 @@ for s in $styles; do
     log=$(env -i HOME="$rt" PATH="$PATH" LANG="${LANG:-C.UTF-8}" \
         XDG_RUNTIME_DIR="$rt" XDG_CACHE_HOME="$rt/cache" XDG_STATE_HOME="$rt/state" \
         DISPLAY="$XVFB_DISPLAY" QT_QPA_PLATFORM=xcb LIBGL_ALWAYS_SOFTWARE=1 \
-        SPECTRA_SOCKET="$rt/no-service.sock" SPECTRA_FONT_DIR="$fonts" \
+        SPECTRA_SOCKET="$rt/no-service.sock" SPECTRA_FILES=false SPECTRA_FONT_DIR="$fonts" \
         GALLERY_OUT="$out" GALLERY_STYLE="$s" GALLERY_PAGES="$pages" GALLERY_TMP="$rt" \
         GALLERY_DATA="${GALLERY_DATA:-}" \
         ${GALLERY_SCALE:+QT_SCALE_FACTOR=$GALLERY_SCALE} \
