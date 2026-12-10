@@ -61,6 +61,7 @@ FocusScope {
         places: root.places
         trash: root.view?.trash ?? false
         remote: root.view?.remote ?? null
+        nextcloud: root.view?.nextcloud ?? null
         canBack: root.view?.can_back ?? false
         canForward: root.view?.can_forward ?? false
         tasks: root.view?.tasks ?? 0
@@ -137,6 +138,7 @@ FocusScope {
             preview: FilesLink.preview
             seek: FilesKeys.previewSeek
             hidden: (root.view?.sharing ?? false) && root.conf.sharing !== "shown"
+            nextcloud: root.view?.nextcloud ?? null
             linemode: root.view?.linemode ?? "none"
         }
     }
@@ -286,6 +288,26 @@ FocusScope {
         rows: visible ? FilesKeys.spotRows : []
         cursor: FilesKeys.spotCursor
     }
+    // The Nextcloud menu's overlays (174): share options, versions,
+    // activity, a conflict.
+    FilesNcBox {
+        anchors.centerIn: parent
+        width: Math.min(FilesLook.overlayWidth, parent.width - 2 * FilesLook.pad)
+        height: Math.min(implicitHeight, parent.height - 2 * FilesLook.bar)
+        visible: FilesKeys.overlay === "nextcloud" && (FilesNc.panel?.kind ?? "") !== "conflict"
+        panel: FilesNc.panel
+        cursor: FilesNc.cursor
+        sharing: (root.view?.sharing ?? false) && root.conf.sharing !== "shown"
+    }
+    FilesConflictBox {
+        anchors.centerIn: parent
+        width: Math.min(FilesLook.overlayWidth * 1.5, parent.width - 2 * FilesLook.pad)
+        height: Math.min(implicitHeight, parent.height - 2 * FilesLook.pad)
+        visible: FilesKeys.overlay === "nextcloud" && (FilesNc.panel?.kind ?? "") === "conflict"
+        panel: FilesNc.panel
+        side: FilesNc.side
+        sharing: (root.view?.sharing ?? false) && root.conf.sharing !== "shown"
+    }
     FilesConfirmBox {
         anchors.centerIn: parent
         width: Math.min(FilesLook.overlayWidth, parent.width - 2 * FilesLook.pad)
@@ -323,6 +345,9 @@ FocusScope {
         items: FilesMouse.menuItems
         at: FilesMouse.menu
         cursor: FilesMouse.menuCursor
+        subItems: FilesMouse.subItems
+        subOpen: FilesMouse.subOpen
+        subCursor: FilesMouse.subCursor
     }
     // A toolbar button's tooltip, under it (above it near the foot).
     FilesTip {

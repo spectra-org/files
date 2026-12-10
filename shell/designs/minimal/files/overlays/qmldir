@@ -9,3 +9,6 @@ FilesMenu FilesMenu.qml
 FilesSettingsBox FilesSettingsBox.qml
 FilesSpotBox FilesSpotBox.qml
 FilesFuzzyBox FilesFuzzyBox.qml
+FilesMenuList FilesMenuList.qml
+FilesNcBox FilesNcBox.qml
+FilesConflictBox FilesConflictBox.qml

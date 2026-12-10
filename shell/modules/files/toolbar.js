@@ -171,7 +171,7 @@ function tabs(list, tab) {
 // unmount on a device's row, Open Places at its foot.
 //   rows: the service's `places --list` (an item's `place`: its kind, the
 //   design's icon)
-const sections = [["places", "Places"], ["devices", "Devices"], ["network", "Network"]];
+const sections = [["places", "Places"], ["nextcloud", "Nextcloud"], ["devices", "Devices"], ["network", "Network"]];
 
 function places(rows) {
     const out = [];

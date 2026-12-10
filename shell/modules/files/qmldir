@@ -7,3 +7,4 @@ singleton FilesLists FilesLists.qml
 singleton FilesMouse FilesMouse.qml
 singleton FilesBar FilesBar.qml
 FuzzyModel FuzzyModel.qml
+singleton FilesNc FilesNc.qml

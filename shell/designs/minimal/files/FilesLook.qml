@@ -82,13 +82,70 @@ Singleton {
             server: "dns",
             ssh: "terminal",
             recent: "history",
-            connect: "add_link"
+            connect: "add_link",
+            // Places' NEXTCLOUD section (174): the account, a synced folder.
+            nextcloud: "cloud",
+            ncfolder: "folder"
         })
     // A kind's icon; an unknown kind is a Material Symbols name already
     // (`[icons]` in the config).
     function icon(kind: string): string {
         return icons[kind] ?? (kind !== "" ? kind : "draft");
     }
+    // A Nextcloud sync state's glyph and colour (174, NF): the same in the
+    // badges, Places and the details.
+    function ncGlyph(state: string): string {
+        return ({
+                synced: "check",
+                syncing: "sync",
+                pending: "schedule",
+                conflict: "priority_high",
+                error: "close",
+                shared: "share",
+                paused: "pause"
+            })[state] ?? "";
+    }
+    function ncTint(state: string): color {
+        switch (state) {
+        case "synced":
+            return Theme.green;
+        case "syncing":
+            return Theme.primary;
+        case "conflict":
+            return Theme.yellow;
+        case "error":
+            return Theme.error;
+        case "shared":
+            return Theme.tertiary;
+        case "paused":
+            return Theme.outline;
+        default:
+            return Theme.onSurfaceVariant;
+        }
+    }
+    function ncWords(state: string): string {
+        return ({
+                synced: "Synced",
+                syncing: "Syncing",
+                pending: "Changed, not synced yet",
+                conflict: "Conflict",
+                error: "Error",
+                paused: "Paused"
+            })[state] ?? "";
+    }
+    // The badge a row shows under `[nextcloud] emblems` (all | problems |
+    // off): shared wins over synced; "problems" leaves synced and paused
+    // rows plain.
+    function ncBadge(row: var, emblems: string): string {
+        const s = row?.nc ?? "";
+        if (s === "" || emblems === "off" || emblems === "")
+            return "";
+        const shared = row?.ncs === true;
+        if (s === "synced" || (s === "paused" && emblems === "problems"))
+            return shared ? "shared" : emblems === "all" && s === "synced" ? "synced" : "";
+        return s;
+    }
+
     function tint(kind: string): color {
         switch (kind) {
         case "folder":

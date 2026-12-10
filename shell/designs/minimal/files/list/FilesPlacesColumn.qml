@@ -7,7 +7,7 @@ import "../../blocks"
 import ".."
 
 // The Places folder's column (155, PL3, in FM1's card): its rows with a
-// caption above each section (Places, Devices, Network). The cursor moves
+// caption above each section (Places, Nextcloud, Devices, Network). The cursor moves
 // over rows only; the captions scroll with them. The wheel scrolls it (the
 // cursor comes along, as in FilesColumn); a click opens a place, a right
 // click its menu, a device's button ejects or unmounts it.
@@ -24,6 +24,7 @@ Rectangle {
     readonly property int shown: Math.max(1, Math.floor((height - 2 * FilesLook.cardPad) / FilesLook.row))
     readonly property var names: ({
             places: "Places",
+            nextcloud: "Nextcloud",
             devices: "Devices",
             network: "Network"
         })

@@ -40,6 +40,22 @@ function files(c) {
         gap: true
     }));
     out.push(item("spot", "Details", "info", ["spot"]));
+    // In a synced Nextcloud folder or on the account (174): its submenu;
+    // a conflict leads with Resolve conflict….
+    if (c.nc && !c.many) {
+        if (c.row?.nc === "conflict" && !(c.row?.d ?? false)) {
+            out.unshift(Object.assign(item("nchead", "Nextcloud", "", []), {
+                head: true
+            }), item("ncresolve", "Resolve conflict…", "call_split", ["nc_conflict"], {
+                nc: "conflict"
+            }));
+            out[2].gap = true;
+        }
+        out.push(item("nextcloud", "Nextcloud", "cloud", [], {
+            gap: true,
+            sub: nextcloud(c)
+        }));
+    }
     out.push(item("trash", "Move to trash", "delete", ["remove"], {
         gap: true
     }), item("delete", "Delete permanently", "delete_forever", ["remove --permanently"], {
@@ -96,6 +112,15 @@ function empty(c) {
     out[0].gap = false;
     if (c.yanked > 0)
         out.push(item("paste", "Paste", "content_paste", ["paste"]));
+    // This folder on Nextcloud (174): synced now, or synced from here on.
+    if (c.nc?.server && c.nc.remote !== "/")
+        out.push(item("ncadd", "Sync this folder…", "sync", ["nc_add_folder"], {
+            gap: true
+        }));
+    else if (c.nc && !c.nc.server)
+        out.push(item("ncsync", "Sync now", "sync", ["nc_sync"], {
+            gap: true
+        }));
     const h = history(c, false);
     if (h.length > 0) {
         h[0].gap = true;
@@ -115,7 +140,7 @@ function empty(c) {
 function places(c) {
     const r = c.row ?? {};
     const p = c.place ?? {};
-    const net = r.sec === "network";
+    const net = r.sec === "network" || r.sec === "nextcloud";
     if (r.k === "connect")
         return [item("open", "Connect to server…", "add_link", ["enter"])];
     const open = [item("open", "Open", "open_in_new", ["enter"])];
@@ -129,7 +154,7 @@ function places(c) {
     if (p.can_eject || r.out === "eject")
         drive.push(item("eject", "Eject", "eject", ["eject"]));
     const mark = [];
-    if ((p.uri || net) && !r.lock)
+    if ((p.uri || net) && !r.lock && r.sec !== "nextcloud")
         mark.push(item("pin", r.pin ? "Unpin" : "Pin", "push_pin", ["pin"]));
     if (r.k === "recent")
         mark.push(item("forget", "Forget", "history", ["yank --cut"]));
@@ -147,5 +172,26 @@ function groups(gs) {
         for (const x of g)
             out.push(x);
     }
+    return out;
+}
+
+// The "Nextcloud ▸" submenu (174, NF1): each item a Files command on the
+// hovered file (no default keys). In a synced folder every item; on the
+// account's WebDAV (Places) "Sync this folder…" on a folder, and no
+// versions or Sync now.
+//   c: {row, nc (the view's `nextcloud`)}
+function nextcloud(c) {
+    const nc = c.nc ?? {};
+    const dir = c.row?.d ?? false;
+    const out = [];
+    if (nc.server && dir)
+        out.push(item("ncadd", "Sync this folder…", "sync", ["nc_add_folder"]));
+    out.push(item("ncshare", "Copy share link", "link", ["nc_share"]), item("ncoptions", "Share options…", "group_add", ["nc_share_options"]), item("nclink", "Copy internal link", "tag", ["nc_internal_link"]), item("ncbrowser", "Open in browser", "open_in_new", ["nc_browser"]));
+    if (!dir && !nc.server)
+        out.push(item("ncversions", "Versions…", "history", ["nc_versions"]));
+    if (nc.activity)
+        out.push(item("ncactivity", "Activity…", "timeline", ["nc_activity"]));
+    if (!nc.server)
+        out.push(item("ncsync", "Sync now", "sync", ["nc_sync"]));
     return out;
 }

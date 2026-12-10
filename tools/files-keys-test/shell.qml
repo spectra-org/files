@@ -8,6 +8,7 @@ import "shell/modules/files/lists.js" as L
 import "shell/modules/files/mouse.js" as M
 import "shell/modules/files/groups.js" as G
 import "shell/modules/files/menus.js" as Mn
+import "shell/modules/files/nextcloud.js" as Nk
 import "shell/modules/files/toolbar.js" as T
 import "shell/modules/files/fuzzy.js" as Z
 import "shell/designs/minimal/files/files.js" as F
@@ -477,6 +478,86 @@ ShellRoot {
             path: "/x/d",
             yanked: 2
         })).every(x => x.run.every(c => doc.service.includes(K.nameOf(c)))), true);
+        // The Nextcloud menu (174): a submenu of service commands; a
+        // conflict leads with Resolve conflict…; on the server Sync this folder….
+        const ncv = {
+            remote: "/Documents",
+            emblems: "all",
+            activity: true
+        };
+        const ncm = Mn.files({
+            row: {
+                n: "b (conflicted copy 2026-12-10 101512).ods",
+                nc: "conflict"
+            },
+            path: "/x/b",
+            yanked: 0,
+            nc: ncv
+        });
+        eq("a conflict's menu leads with Resolve conflict…", ncm.slice(0, 2).map(x => x.key), ["nchead", "ncresolve"]);
+        const ncsub = ncm.find(x => x.key === "nextcloud").sub;
+        eq("the Nextcloud submenu", ncsub.map(x => x.key), ["ncshare", "ncoptions", "nclink", "ncbrowser", "ncversions", "ncactivity", "ncsync"]);
+        eq("the submenu runs the service's commands", ncsub.concat(ncm).every(x => x.run.every(c => doc.service.includes(K.nameOf(c)))), true);
+        eq("on the server: Sync this folder…, no versions", Mn.files({
+            row: {
+                n: "Archive",
+                d: true
+            },
+            path: "/g/Archive",
+            nc: {
+                remote: "/",
+                server: true
+            }
+        }).find(x => x.key === "nextcloud").sub.map(x => x.key), ["ncadd", "ncshare", "ncoptions", "nclink", "ncbrowser"]);
+        eq("no Nextcloud outside a synced folder", Mn.files({
+            row: {
+                n: "a"
+            },
+            path: "/a"
+        }).some(x => x.key === "nextcloud"), false);
+        eq("versions: Enter opens a copy, r restores", [Nk.key({
+                kind: "versions",
+                versions: [
+                    {
+                        id: "7"
+                    }
+                ]
+            }, "<Enter>", 0, "mine", "").run, Nk.key({
+                kind: "versions",
+                versions: [
+                    {
+                        id: "7"
+                    }
+                ]
+            }, "r", 0, "mine", "").run], [["nc_versions --open=\"7\""], ["nc_versions --restore=\"7\""]]);
+        eq("a conflict: j the next, Enter keeps the selected card", [Nk.key({
+                kind: "conflict"
+            }, "j", 0, "mine", "next").run, Nk.key({
+                kind: "conflict"
+            }, "<Enter>", 0, "theirs", "").run, Nk.key({
+                kind: "conflict"
+            }, "l", 0, "mine", "").side], [["nc_conflict --next"], ["nc_conflict --keep=theirs"], "theirs"]);
+        eq("a link's c copies it in the window", Nk.key({
+            kind: "share",
+            shares: [
+                {
+                    id: "1",
+                    kind: "link",
+                    url: "https://x/s/1"
+                }
+            ]
+        }, "c", 0, "mine", "").copy, "https://x/s/1");
+        eq("the header chip, all and problems", [Nk.chip({
+                emblems: "problems",
+                state: "idle",
+                last_sync: 1000,
+                conflicts: 0,
+                remote: "/D"
+            }, 1000 + 120).text, Nk.chip({
+                emblems: "all",
+                remote: "/D",
+                conflicts: 2
+            }, 0).text], ["Synced 2 min ago", "Nextcloud · /D · 2 conflicts"]);
         eq("a device's menu", Mn.places({
             row: {
                 n: "S",

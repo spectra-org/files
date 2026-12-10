@@ -6,6 +6,7 @@ import ".."
 import "../toolbar"
 import "../../../../modules/files"
 import "../../../../modules/files/mouse.js" as M
+import "../../../../modules/files/nextcloud.js" as Nc
 
 // The header (FM1 with MS1's toolbar, 156): ← → ↑ (back, forward, leave),
 // the Places button (Places, `g p`; a right click: a popup of every
@@ -35,6 +36,15 @@ Item {
     property bool places: false
     property bool trash: false
     property var remote: null
+    // The view's `nextcloud` (174) and the clock its chip counts from.
+    property var nextcloud: null
+    property real now: Date.now() / 1000
+    Timer {
+        interval: 30000
+        running: root.nextcloud !== null
+        repeat: true
+        onTriggered: root.now = Date.now() / 1000
+    }
     property bool canBack: false
     property bool canForward: false
     property int tasks: 0
@@ -157,6 +167,35 @@ Item {
                     role: "label"
                     color: parent.parent.away || parent.parent.admin ? Theme.onErrorContainer : Theme.onSecondaryContainer
                     text: (parent.parent.admin ? "root · " + (root.remote?.host ? root.remote.host : "this computer") : (root.remote?.scheme ?? "") + " · " + (root.remote?.host ?? "")) + (parent.parent.away ? " · connecting again" : "")
+                }
+            }
+        }
+        // In a synced Nextcloud folder (174): where it is on the server, or
+        // how it is (`emblems = "problems"`).
+        Rectangle {
+            id: ncChip
+            readonly property var c: Nc.chip(root.nextcloud, root.now)
+            anchors.verticalCenter: parent.verticalCenter
+            visible: c !== null && !root.narrow
+            height: Look.control.sm
+            width: ncRow.implicitWidth + 2 * Look.space.md
+            radius: Look.radiusFull
+            color: Theme.secondaryContainer
+            Row {
+                id: ncRow
+                anchors.centerIn: parent
+                spacing: Look.space.xs
+                Icon {
+                    anchors.verticalCenter: parent.verticalCenter
+                    name: ncChip.c?.icon ?? "cloud"
+                    size: Look.icon.sm
+                    color: (ncChip.c?.state ?? "") === "" ? Theme.secondary : FilesLook.ncTint(ncChip.c.state)
+                }
+                Label {
+                    anchors.verticalCenter: parent.verticalCenter
+                    role: "label"
+                    color: Theme.onSecondaryContainer
+                    text: ncChip.c?.text ?? ""
                 }
             }
         }
