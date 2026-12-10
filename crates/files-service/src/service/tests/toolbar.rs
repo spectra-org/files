@@ -38,3 +38,28 @@ async fn the_places_popup_and_the_settings_page_reach_the_window() {
     )
     .await;
 }
+
+#[spectra_rt::test]
+async fn what_the_user_opens_goes_through_its_own_scope() {
+    let t = tempfile::tempdir().unwrap();
+    let h = tree(t.path());
+    let fake = FakeSpawner::default();
+    let seen = fake.opened.clone();
+    with_service(opts(t.path(), &h, fake.clone()), |sock| async move {
+        let mut w = hello(&sock, "window").await;
+        w.send(&ClientMsg::Run {
+            seq: 1,
+            run: vec!["terminal".into()],
+        })
+        .await
+        .unwrap();
+        for _ in 0..100 {
+            if !seen.lock().unwrap().is_empty() {
+                break;
+            }
+            spectra_rt::time::sleep(Duration::from_millis(20)).await;
+        }
+    })
+    .await;
+    assert_eq!(*fake.opened.lock().unwrap(), ["xdg-terminal-exec"]);
+}

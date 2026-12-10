@@ -22,6 +22,8 @@ pub struct Out {
     /// Sessions whose window closes.
     pub close: Vec<String>,
     pub jobs: Vec<Job>,
+    /// Programs started for the user (openers, a terminal, orphan shell
+    /// commands): each in its own scope (`Spawner::open`).
     pub spawns: Vec<Spawn>,
     /// Picks that ended (the session is gone).
     pub picked: Vec<(String, PickResult)>,
