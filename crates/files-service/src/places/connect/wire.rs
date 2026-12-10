@@ -1,4 +1,4 @@
-//! The phone app's socket protocol (v1, its `docs/protocol.md`), the part
+//! The connect app's socket protocol (v1, its `docs/protocol.md`), the part
 //! Files uses: Files is a `host` (devices, storage, `received`; never a
 //! message). Its own small copy, read tolerantly: apps share no crates
 //! but the kit (117), only the protocol.

@@ -1,10 +1,10 @@
-//! The phone app end to end (shell decision 170): a fake spectra-phone, the
+//! The connect app end to end (shell decision 170): a fake spectra-connect, the
 //! real phone adapter; a window gets the phones in its view and its
 //! "Send to <phone>" runs as a task to the end; a host never sees a phone.
 
 use super::*;
-use crate::places::phone::fake::{self, FakePhone};
-use crate::places::phone::{PhoneMounts, RETRY};
+use crate::places::connect::fake::{self, FakeConnect};
+use crate::places::connect::{ConnectMounts, RETRY};
 use crate::places::router::{Join, Router, Side};
 use crate::places::{FakeMounts, Mounts};
 use spectra_files_core::model::TaskState;
@@ -13,8 +13,8 @@ use spectra_files_core::model::TaskState;
 async fn a_window_sends_to_the_phone_and_a_host_never_sees_it() {
     let t = tempfile::tempdir().unwrap();
     let h = tree(t.path());
-    let phone = FakePhone::start(
-        t.path().join("s-phone"),
+    let phone = FakeConnect::start(
+        t.path().join("s-connect"),
         fake::state(vec![fake::device("a1", "Pixel 8", &t.path().join("a1"))]),
     );
     let socket = phone.socket.clone();
@@ -28,7 +28,7 @@ async fn a_window_sends_to_the_phone_and_a_host_never_sees_it() {
                     Box::new(FakeMounts::default()),
                     Box::new(FakeMounts::default()),
                 )
-                .with_phone(Box::new(PhoneMounts::start(
+                .with_connect(Box::new(ConnectMounts::start(
                     s2,
                     join.side(Side::Phone),
                     RETRY,

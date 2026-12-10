@@ -113,8 +113,8 @@ pub struct Manager {
     pub sorts: sorting::kept::KeptSorts,
     /// Phones files can be sent to (the phone adapter's last list).
     pub phones: Vec<spectra_files_core::model::Phone>,
-    /// The phone app's socket (`phone_send`'s tasks connect to it).
-    pub phone_socket: Option<PathBuf>,
+    /// The connect app's socket (`phone_send`'s tasks connect to it).
+    pub connect_socket: Option<PathBuf>,
 }
 
 /// The commands the service runs (the parity test checks the keymap
@@ -257,7 +257,7 @@ impl Manager {
             }),
             sorts: Default::default(),
             phones: Vec::new(),
-            phone_socket: None,
+            connect_socket: None,
         };
         let start = m.home.clone();
         m.open_session(spectra_files_core::protocol::MAIN, &start, None);

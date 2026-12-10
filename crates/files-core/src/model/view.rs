@@ -112,7 +112,7 @@ pub struct View {
     #[serde(default, skip_serializing_if = "String::is_empty")]
     pub redo: String,
     /// Phones files can be sent to now (`phone_send`; the menu's "Send to
-    /// <name>"); empty without the phone app.
+    /// <name>"); empty without the connect app.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub phones: Vec<super::Phone>,
 }

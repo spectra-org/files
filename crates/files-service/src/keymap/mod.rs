@@ -73,7 +73,7 @@ fn own() -> Vec<KeyEntry> {
         entry(
             &["g", "s"],
             "phone_send",
-            "Send the selected files to a phone in reach (Spectra Phone); several: asks which",
+            "Send the selected files to a phone in reach (Spectra Connect); several: asks which",
         ),
         entry(
             &["<A-r>"],

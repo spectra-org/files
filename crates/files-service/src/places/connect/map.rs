@@ -1,4 +1,4 @@
-//! The phone app's state as Files shows it: a device of Places per storage
+//! The connect app's state as Files shows it: a device of Places per storage
 //! folder of each paired phone in reach that can be browsed (ids
 //! `phone:<id>:<n>`), and the phones files can be sent to.
 

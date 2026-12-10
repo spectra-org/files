@@ -1,4 +1,4 @@
-//! A fake spectra-phone for tests: its socket protocol (v1) with a state
+//! A fake spectra-connect for tests: its socket protocol (v1) with a state
 //! the test sets, `mount` and `unmount` that change it (two storage
 //! folders under the mount point), `share` recorded (refused for a URL
 //! with "refuse" in it), and a phone named "Broken" whose mount fails.
@@ -17,12 +17,12 @@ struct Shared {
     got: Mutex<Vec<Value>>,
 }
 
-pub struct FakePhone {
+pub struct FakeConnect {
     pub socket: PathBuf,
     shared: Arc<Shared>,
 }
 
-/// A phone's device as the phone app sends it.
+/// A phone's device as the connect app sends it.
 pub fn device(id: &str, name: &str, mount_point: &Path) -> Value {
     json!({
         "id": id, "name": name, "kind": "phone", "reachable": true, "paired": true,
@@ -40,8 +40,8 @@ fn send(s: &mut UnixStream, v: &Value) {
     let _ = s.write_all(format!("{v}\n").as_bytes());
 }
 
-impl FakePhone {
-    pub fn start(socket: PathBuf, state: Value) -> FakePhone {
+impl FakeConnect {
+    pub fn start(socket: PathBuf, state: Value) -> FakeConnect {
         let ln = UnixListener::bind(&socket).unwrap();
         let shared = Arc::new(Shared {
             state: Mutex::new(state),
@@ -54,7 +54,7 @@ impl FakePhone {
                 std::thread::spawn(move || serve(s, &sh));
             }
         });
-        FakePhone { socket, shared }
+        FakeConnect { socket, shared }
     }
 
     /// A new state, to every client.

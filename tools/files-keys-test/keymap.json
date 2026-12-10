@@ -2206,7 +2206,7 @@
         ]
       },
       {
-        "desc": "Send the selected files to a phone in reach (Spectra Phone); several: asks which",
+        "desc": "Send the selected files to a phone in reach (Spectra Connect); several: asks which",
         "on": [
           "g",
           "s"

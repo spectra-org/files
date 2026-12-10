@@ -1,8 +1,8 @@
 //! Phones in Places and "Send to <phone>" (shell decision 170, PF1): the
-//! `Mounts` adapter for the phone app (`spectra-phone`), reached only over
+//! `Mounts` adapter for the connect app (`spectra-connect`), reached only over
 //! its socket as a `host` (never kdeconnectd's D-Bus). Its devices are a
 //! phone's storage folders (ids `phone:<id>:<n>`, `map`); mounting asks
-//! the phone app's `mount` (kdeconnectd's SFTP plugin with sshfs).
+//! the connect app's `mount` (kdeconnectd's SFTP plugin with sshfs).
 //! `Phones` events name the phones files can be sent to (`send`, a task).
 
 #[cfg(test)]
@@ -21,25 +21,25 @@ use spectra_rt::sync::mpsc::{UnboundedSender, unbounded_channel};
 use super::{Emit, MountCmd, MountEvent, Mounts};
 pub use map::PREFIX;
 
-/// How often Files looks for spectra-phone while it does not answer.
+/// How often Files looks for spectra-connect while it does not answer.
 pub const RETRY: Duration = Duration::from_secs(5);
 
-pub struct PhoneMounts {
+pub struct ConnectMounts {
     tx: UnboundedSender<link::Cmd>,
     emit: Arc<Mutex<Emit>>,
 }
 
-impl PhoneMounts {
+impl ConnectMounts {
     /// Connects to `socket` on its own thread (ends with the adapter).
-    pub fn start(socket: PathBuf, emit: Emit, retry: Duration) -> PhoneMounts {
+    pub fn start(socket: PathBuf, emit: Emit, retry: Duration) -> ConnectMounts {
         let (tx, rx) = unbounded_channel();
         let emit = Arc::new(Mutex::new(emit));
         let e = emit.clone();
         std::thread::Builder::new()
-            .name("files-phone".into())
+            .name("files-connect".into())
             .spawn(move || spectra_rt::block_on(link::run(socket, rx, e, retry)))
             .expect("a thread for the phone link");
-        PhoneMounts { tx, emit }
+        ConnectMounts { tx, emit }
     }
 
     fn fail(&self, op: u64, why: &str) {
@@ -50,7 +50,7 @@ impl PhoneMounts {
     }
 }
 
-impl Mounts for PhoneMounts {
+impl Mounts for ConnectMounts {
     fn send(&mut self, cmd: MountCmd) {
         let (op, id, mount) = match cmd {
             MountCmd::Mount { op, id } => (op, id, true),

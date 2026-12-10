@@ -153,7 +153,7 @@ impl Manager {
                 .iter()
                 // A phone is mounted only when asked for, once per folder: no news.
                 .filter(|d| !d.network && !d.root && d.path.is_some())
-                .filter(|d| !d.id.starts_with(crate::places::phone::PREFIX))
+                .filter(|d| !d.id.starts_with(crate::places::connect::PREFIX))
                 .filter(|d| {
                     !self
                         .devices

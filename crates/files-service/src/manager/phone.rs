@@ -22,7 +22,7 @@ impl Manager {
 
     pub(super) fn phone_send(&mut self, sid: &str, c: &Cmd) {
         if self.phones.is_empty() {
-            self.notice(sid, "warn", "No phone in reach (Spectra Phone)");
+            self.notice(sid, "warn", "No phone in reach (Spectra Connect)");
             return;
         }
         let Some(t) = self.tab_mut(sid) else { return };
@@ -79,9 +79,9 @@ impl Manager {
         self.phone_job(phone, files);
     }
 
-    /// The task that hands the files to the phone app.
+    /// The task that hands the files to the connect app.
     pub(super) fn phone_job(&mut self, phone: Phone, paths: Vec<PathBuf>) {
-        let Some(socket) = self.phone_socket.clone() else {
+        let Some(socket) = self.connect_socket.clone() else {
             return;
         };
         self.out.jobs.push(Job::PhoneSend {
