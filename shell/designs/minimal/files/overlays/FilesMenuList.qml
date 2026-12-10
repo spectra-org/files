@@ -143,6 +143,14 @@ Column {
                             size: Look.icon.sm
                             color: Theme.primary
                         }
+                        // A synced Nextcloud folder's state (Places, 174).
+                        Icon {
+                            anchors.verticalCenter: parent.verticalCenter
+                            visible: (entry.it.sync ?? "") !== ""
+                            name: FilesLook.ncGlyph(entry.it.sync ?? "")
+                            size: Look.icon.sm
+                            color: FilesLook.ncTint(entry.it.sync ?? "")
+                        }
                         // A submenu's chevron.
                         Icon {
                             anchors.verticalCenter: parent.verticalCenter

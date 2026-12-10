@@ -187,19 +187,27 @@ impl Nc {
         })
     }
 
+    /// A pair's own folder's state as a row shows it (`None`: `path` is no
+    /// pair's folder).
+    pub fn root_state(&self, path: &Path) -> Option<&'static str> {
+        if !self.up {
+            return None;
+        }
+        let f = self.folders().iter().find(|f| Path::new(&f.id) == path)?;
+        Some(match path_state_of(f.state) {
+            _ if f.paused => "paused",
+            Some(s) => path_state_str(s),
+            None => "paused",
+        })
+    }
+
     /// The state of `name` in `dir` as a row shows it: `None` outside every
     /// pair. A pair's own folder (listed in its parent) takes the pair's.
     pub fn state_of(&self, dir: &Path, name: &str) -> Option<(String, bool)> {
         if !self.up {
             return None;
         }
-        let path = dir.join(name);
-        if let Some(f) = self.folders().iter().find(|f| Path::new(&f.id) == path) {
-            let s = match path_state_of(f.state) {
-                _ if f.paused => "paused",
-                Some(s) => path_state_str(s),
-                None => "paused",
-            };
+        if let Some(s) = self.root_state(&dir.join(name)) {
             return Some((s.into(), false));
         }
         self.place(dir)?;

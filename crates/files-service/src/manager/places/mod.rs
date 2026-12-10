@@ -243,6 +243,7 @@ impl Manager {
         for d in self.devices.iter().filter(|d| !d.network) {
             out.push(device_place(d));
         }
+        self.nc_mark_places(&mut out);
         self.nc_places(&mut out);
         self.network_places(&mut out, gtk_remote);
 

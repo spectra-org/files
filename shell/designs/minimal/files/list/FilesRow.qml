@@ -37,7 +37,8 @@ Item {
     property bool pressed: false
     property bool dropping: false
     property bool outButton: false
-    // `[nextcloud] emblems` where the row is (the current column only).
+    // `[nextcloud] emblems` (174): badges on the icon; a place (a row of
+    // Places) shows its state at the end instead.
     property string emblems: ""
 
     signal outClicked
@@ -100,7 +101,7 @@ Item {
             // A Nextcloud state's badge on the icon (174, NF1), ringed in
             // the row's own colour so it reads on any background.
             Rectangle {
-                readonly property string ncState: FilesLook.ncBadge(root.row, root.emblems)
+                readonly property string ncState: (root.row?.sec ?? "") === "" ? FilesLook.ncBadge(root.row, root.emblems) : ""
                 visible: ncState !== ""
                 x: parent.width - width + Look.space.xs
                 y: parent.height - height + Look.space.xs
@@ -212,11 +213,12 @@ Item {
             contentColor: root.cursor ? Theme.onPrimaryContainer : Theme.onSurfaceVariant
             onClicked: root.outClicked()
         }
-        // A synced Nextcloud folder in Places (NP1): its state at the end.
+        // A synced Nextcloud folder in Places (NP1), under NEXTCLOUD or a
+        // place that is one (~/Documents): its state at the end.
         Icon {
             id: ncTail
             anchors.verticalCenter: parent.verticalCenter
-            visible: (root.row?.sec ?? "") === "nextcloud" && (root.row?.nc ?? "") !== ""
+            visible: (root.row?.sec ?? "") !== "" && (root.row?.nc ?? "") !== ""
             name: FilesLook.ncGlyph(root.row?.nc ?? "")
             size: Look.icon.sm
             color: root.cursor ? Theme.onPrimaryContainer : FilesLook.ncTint(root.row?.nc ?? "")

@@ -280,3 +280,73 @@ fn show_opens_a_folder_a_file_and_a_conflicts_overlay() {
     m.nc_state_came();
     assert_eq!(m.out.take().nc_panels[0].1.kind, "conflict");
 }
+
+/// Places' rows as (section, name, nc).
+fn places_of(m: &mut Manager) -> Vec<(String, String, String)> {
+    m.run(MAIN, "places");
+    m.tab(MAIN)
+        .unwrap()
+        .items
+        .iter()
+        .filter_map(|e| {
+            let p = e.place.as_ref()?;
+            Some((p.section.clone(), e.name.clone(), p.nc.clone()))
+        })
+        .collect()
+}
+
+#[test]
+fn a_synced_folder_that_is_a_place_is_marked_not_listed_twice() {
+    let (_t, h, mut m) = setup();
+    std::fs::create_dir_all(h.join(".config")).unwrap();
+    std::fs::write(
+        h.join(".config/user-dirs.dirs"),
+        "XDG_DOCUMENTS_DIR=\"$HOME/docs\"\n",
+    )
+    .unwrap();
+    let music = h.join("Sync/music");
+    std::fs::create_dir_all(&music).unwrap();
+    m.nc.state.as_mut().unwrap().folders.push(FolderState {
+        id: music.to_string_lossy().into_owned(),
+        name: "music".into(),
+        local: "~/Sync/music".into(),
+        remote: "/Music".into(),
+        state: PairState::Idle,
+        ..Default::default()
+    });
+    let rows = places_of(&mut m);
+    let docs: Vec<_> = rows.iter().filter(|r| r.1.starts_with("docs")).collect();
+    assert_eq!(
+        docs,
+        [&("places".into(), "docs".into(), "conflict".into())],
+        "once, as the user dir, with the pair's state: {rows:?}"
+    );
+    // A pair that is no place yet: under NEXTCLOUD.
+    assert!(rows.contains(&("nextcloud".into(), "music".into(), "synced".into())));
+    let p = m.place_named("docs").unwrap();
+    assert_eq!(p.detail, "~/docs · conflicts");
+    // The section switched off: the place keeps its state.
+    m.cfg.places.nextcloud = false;
+    assert!(places_of(&mut m).contains(&("places".into(), "docs".into(), "conflict".into())));
+    // Without the service: a plain place again.
+    m.nc.event(Event::Down);
+    assert!(places_of(&mut m).contains(&("places".into(), "docs".into(), String::new())));
+}
+
+#[test]
+fn a_synced_folder_itself_carries_its_state_in_its_parent() {
+    let (_t, h, mut m) = setup();
+    m.run(MAIN, "cd ~");
+    let rows = m.rows(MAIN).unwrap().rows;
+    let docs = rows.iter().find(|r| r.name == "docs").unwrap();
+    assert_eq!(docs.nc, "conflict");
+    // The window badges every column's rows (not only inside a pair).
+    let v = m.view(MAIN, 0, 0.0).unwrap();
+    assert!(v.nextcloud.is_none());
+    assert_eq!(v.conf.nc_emblems, "all");
+    // Inside it: the parent column's row of it too.
+    m.run(MAIN, &format!("cd {}", h.join("docs").display()));
+    let (parent, _) = m.parent_rows(MAIN).unwrap();
+    let docs = parent.rows.iter().find(|r| r.name == "docs").unwrap();
+    assert_eq!(docs.nc, "conflict");
+}

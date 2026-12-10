@@ -28,6 +28,10 @@ pub struct ViewConf {
     pub close: String,
     /// `[modes] sharing`: blur | shown.
     pub sharing: String,
+    /// `[nextcloud] emblems` (all | problems | off) for every column's rows,
+    /// a synced folder's own row in its parent too (174).
+    #[serde(default)]
+    pub nc_emblems: String,
 }
 
 /// Everything small the window shows; the rows come apart (`Rows`).

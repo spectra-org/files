@@ -26,6 +26,7 @@ const places = [
         n: "Documents",
         k: "documents",
         sec: "places",
+        nc: "synced",
         d: true
     },
     {
@@ -38,6 +39,7 @@ const places = [
         n: "Pictures",
         k: "pictures",
         sec: "places",
+        nc: "conflict",
         d: true
     },
     {

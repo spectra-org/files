@@ -101,6 +101,7 @@ impl Manager {
                 window: cfg.window.window.as_str().into(),
                 close: cfg.window.close.as_str().into(),
                 sharing: cfg.modes.sharing.as_str().into(),
+                nc_emblems: cfg.nextcloud.emblems.as_str().into(),
             },
             pick: s.pick.as_ref().map(|p| {
                 let mut i = p.info(s.filter, &s.choices);
@@ -179,7 +180,20 @@ impl Manager {
                 rev: 0,
                 offset,
                 count: pt.items.len(),
-                rows: pt.items[offset..end].iter().map(|e| ov.row(e)).collect(),
+                // Only a synced folder itself carries its state here: the
+                // parent's other rows are not followed (`Nc::follow`).
+                rows: pt.items[offset..end]
+                    .iter()
+                    .map(|e| {
+                        let mut r = ov.row(e);
+                        if e.dir
+                            && let Some(s) = self.nc.root_state(&parent.join(&e.name))
+                        {
+                            r.nc = s.into();
+                        }
+                        r
+                    })
+                    .collect(),
                 groups: Vec::new(),
             },
             pt.cursor,

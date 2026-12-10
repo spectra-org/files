@@ -169,6 +169,7 @@ function tabs(list, tab) {
 
 // The Places popup: every shown row of Places by section, eject or
 // unmount on a device's row, Open Places at its foot.
+// A synced Nextcloud folder (174) shows its state at the end.
 //   rows: the service's `places --list` (an item's `place`: its kind, the
 //   design's icon)
 const sections = [["places", "Places"], ["nextcloud", "Nextcloud"], ["devices", "Devices"], ["network", "Network"]];
@@ -188,7 +189,8 @@ function places(rows) {
                 continue;
             }
             out.push(item("place:" + r.n, r.n, "", ["places " + M.quote(r.n)], Object.assign({
-                place: r.k
+                place: r.k,
+                sync: r.nc ?? ""
             }, r.out ? {
                 out: {
                     icon: r.out === "eject" ? "eject" : "link_off",

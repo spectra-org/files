@@ -9,7 +9,7 @@
 // window size, or null for another page.
 //   g: {root, link, keys, mouse, fake}; g.nc: FilesNc
 
-const pages = ["FilesNcEmblems", "FilesNcProblems", "FilesNcMenu", "FilesNcConflictMenu", "FilesNcToast", "FilesNcShare", "FilesNcShareShared", "FilesNcVersions", "FilesNcActivity", "FilesNcConflict", "FilesNcPlaces", "FilesNcServer"];
+const pages = ["FilesNcEmblems", "FilesNcHome", "FilesNcProblems", "FilesNcMenu", "FilesNcConflictMenu", "FilesNcToast", "FilesNcShare", "FilesNcShareShared", "FilesNcVersions", "FilesNcActivity", "FilesNcConflict", "FilesNcPlaces", "FilesNcServer"];
 
 const T = 1796895600;
 
@@ -37,6 +37,25 @@ function nc(emblems, more) {
     }, more ?? {});
 }
 
+// Home's folders as the service lists them: the synced ones (Documents,
+// Pictures) carry their pair's state on their own row.
+function home(fake) {
+    const r = (n, k, nc) => fake.row(n, "folder", 0, nc ? {
+            k: k,
+            nc: nc
+        } : {
+            k: k
+        });
+    return [r("Desktop", "desktop"), r("Documents", "documents", "conflict"), r("Downloads", "downloads"), r("Music", "music"), r("Pictures", "pictures", "synced"), r("Videos", "videos")];
+}
+
+// The view's settings with `[nextcloud] emblems`.
+function conf(fake, emblems) {
+    return Object.assign({}, fake.view("", {}).conf, {
+        nc_emblems: emblems
+    });
+}
+
 function docs(g, emblems, cursor, more) {
     const dir = g.root.tmp + "/Documents";
     const list = rows(g.fake);
@@ -48,8 +67,17 @@ function docs(g, emblems, cursor, more) {
                 cwd: dir
             }
         ],
-        nextcloud: nc(emblems)
+        nextcloud: nc(emblems),
+        conf: conf(g.fake, emblems)
     }, more ?? {}));
+    // The parent column: home, Documents' own row with its state.
+    const up = home(g.fake);
+    g.link.parent = {
+        offset: 0,
+        count: up.length,
+        rows: up
+    };
+    g.link.parentCursor = 1;
     // A fixed clock: "Synced 2 min ago".
     return dir;
 }
@@ -89,6 +117,23 @@ function setUp(name, g) {
     case "FilesNcEmblems":
         docs(g, "all", 6);
         return big;
+    case "FilesNcHome":
+        {
+            // Home, outside every pair: the synced folders' own rows.
+            const list = home(g.fake);
+            g.root.reset({});
+            const dir = g.root.tmp + "/alice";
+            g.root.show(dir, list, 1, {
+                tabs: [
+                    {
+                        name: "Home",
+                        cwd: dir
+                    }
+                ],
+                conf: conf(g.fake, "all")
+            });
+            return big;
+        }
     case "FilesNcProblems":
         docs(g, "problems", 7);
         return big;
@@ -227,20 +272,20 @@ function setUp(name, g) {
                     sec: sec,
                     sub: sub
                 }, more ?? {});
-            const list = [p("Home", "home", "places", "~"), p("Downloads", "downloads", "places", "~/Downloads"), p("Trash", "trash", "places", "3 items"), p("alice@cloud.example.org", "nextcloud", "nextcloud", "davs · connected", {
+            const list = [p("Home", "home", "places", "~"), p("Documents", "documents", "places", "~/Documents · synced", {
+                    nc: "synced"
+                }), p("Downloads", "downloads", "places", "~/Downloads"), p("Pictures", "pictures", "places", "~/Pictures · conflicts", {
+                    nc: "conflict"
+                }), p("Trash", "trash", "places", "3 items"), p("alice@cloud.example.org", "nextcloud", "nextcloud", "davs · connected", {
                     u: 0.38,
                     out: "unmount"
-                }), p("Documents", "ncfolder", "nextcloud", "~/Documents · synced", {
-                    nc: "synced"
                 }), p("Music", "ncfolder", "nextcloud", "~/Music · syncing", {
                     nc: "syncing"
-                }), p("Pictures", "ncfolder", "nextcloud", "~/Pictures · conflicts", {
-                    nc: "conflict"
                 }), p("Videos", "ncfolder", "nextcloud", "~/Videos · paused", {
                     nc: "paused"
                 }), p("File system", "root", "devices", "/"), p("nas", "server", "network", "sftp")];
             g.root.reset({});
-            g.root.show("places:", list, 3, {
+            g.root.show("places:", list, 5, {
                 places: true,
                 tabs: [
                     {

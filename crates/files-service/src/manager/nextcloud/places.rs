@@ -3,13 +3,30 @@
 //! Files' servers do; the app password comes from the shared account when
 //! GVfs asks, `nextcloud::secret`) and the synced folders with their state
 //! (each opens its local folder). Only while the sync service answers and
-//! has a signed-in account.
+//! has a signed-in account. A synced folder that is a place already (a user
+//! dir, a bookmark) is not listed again: that place carries its state.
 
 use spectra_files_core::model::Place;
 use spectra_files_core::uri::Uri;
+use spectra_nextcloud_core::model::{FolderState, PathState};
 
 use super::super::Manager;
 use crate::nextcloud::{pair_state_str, path_state_str};
+
+/// A synced folder's state (`words`' key) and its glyph's (`Place::nc`).
+fn states(f: &FolderState) -> (&'static str, &'static str) {
+    let state = if f.paused {
+        "paused"
+    } else {
+        pair_state_str(f.state)
+    };
+    let nc = match state {
+        "idle" => path_state_str(PathState::Synced),
+        "signin" => "error",
+        s => s,
+    };
+    (state, nc)
+}
 
 /// A synced folder's state in words (Places' caption).
 fn words(state: &str) -> &'static str {
@@ -80,20 +97,12 @@ impl Manager {
             ..Default::default()
         });
         for f in self.nc.folders() {
-            let state = if f.paused {
-                "paused"
-            } else {
-                pair_state_str(f.state)
-            };
-            let nc = match state {
-                "idle" => path_state_str(spectra_nextcloud_core::model::PathState::Synced),
-                "signin" => "error",
-                s => s,
-            };
             let path = std::path::Path::new(&f.id);
-            if !self.roots.allows(path) {
+            // A place already (`nc_mark_places` gave it the state).
+            if !self.roots.allows(path) || out.iter().any(|p| p.path == f.id) {
                 continue;
             }
+            let (state, nc) = states(f);
             out.push(Place {
                 section: "nextcloud".into(),
                 kind: "ncfolder".into(),
@@ -104,6 +113,26 @@ impl Manager {
                 nc: nc.into(),
                 ..Default::default()
             });
+        }
+    }
+
+    /// Places that are synced folders (`~/Documents` as a user dir) carry
+    /// the folder's state, with or without the NEXTCLOUD section.
+    pub(crate) fn nc_mark_places(&self, out: &mut [Place]) {
+        if !self.nc.up {
+            return;
+        }
+        for p in out.iter_mut().filter(|p| p.section == "places") {
+            let Some(f) = self.nc.folders().iter().find(|f| f.id == p.path) else {
+                continue;
+            };
+            let (state, nc) = states(f);
+            p.nc = nc.into();
+            p.detail = if p.detail.is_empty() {
+                words(state).into()
+            } else {
+                format!("{} · {}", p.detail, words(state))
+            };
         }
     }
 }
