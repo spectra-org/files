@@ -4,7 +4,7 @@ use spectra_files_core::model::{Ask, Phone};
 use spectra_files_core::protocol::MAIN;
 
 use super::*;
-use crate::places::phone::map;
+use crate::places::connect::map;
 use crate::places::{Device, MountCmd, MountEvent};
 use crate::tasks::Job;
 
@@ -19,7 +19,7 @@ fn phone(id: &str, name: &str) -> Phone {
 fn phone_mgr() -> (tempfile::TempDir, PathBuf, Manager) {
     let (t, h) = tree();
     let mut m = mgr(&h);
-    m.phone_socket = Some(t.path().join("s-phone"));
+    m.connect_socket = Some(t.path().join("s-connect"));
     (t, h, m)
 }
 
@@ -68,7 +68,7 @@ fn one_phone_gets_the_selection_as_a_task_without_folders() {
     };
     assert_eq!((device.as_str(), name.as_str()), ("a1", "Pixel 8"));
     assert_eq!(paths, &[h.join("notes.txt"), h.join("z.json")]);
-    assert!(socket.ends_with("s-phone"));
+    assert!(socket.ends_with("s-connect"));
     assert_eq!(j[0].title(), "Send 2 files to Pixel 8");
     assert_eq!(j[0].kind(), "phone");
     assert!(m.out.take().notices[0].1.text.contains("1 folder left out"));

@@ -3,15 +3,15 @@ use std::sync::atomic::Ordering;
 use std::sync::mpsc::{Receiver, channel};
 use std::time::Duration;
 
-use super::fake::{self, FakePhone};
+use super::fake::{self, FakeConnect};
 use super::*;
 use crate::places::Device;
 
 const T: Duration = Duration::from_secs(5);
 
-fn adapter(socket: PathBuf, retry: Duration) -> (PhoneMounts, Receiver<MountEvent>) {
+fn adapter(socket: PathBuf, retry: Duration) -> (ConnectMounts, Receiver<MountEvent>) {
     let (tx, rx) = channel();
-    let m = PhoneMounts::start(
+    let m = ConnectMounts::start(
         socket,
         Box::new(move |e| {
             let _ = tx.send(e);
@@ -44,8 +44,8 @@ fn devices(rx: &Receiver<MountEvent>, n: usize) -> Vec<Device> {
 fn places_mount_and_unmount_through_the_phone_app() {
     let t = tempfile::tempdir().unwrap();
     let mp = t.path().join("run/a1b2");
-    let phone = FakePhone::start(
-        t.path().join("s-phone"),
+    let phone = FakeConnect::start(
+        t.path().join("s-connect"),
         fake::state(vec![fake::device("a1b2", "Pixel 8", &mp)]),
     );
     let (mut m, rx) = adapter(phone.socket.clone(), RETRY);
@@ -98,8 +98,8 @@ fn places_mount_and_unmount_through_the_phone_app() {
 #[test]
 fn a_failed_mount_says_why() {
     let t = tempfile::tempdir().unwrap();
-    let phone = FakePhone::start(
-        t.path().join("s-phone"),
+    let phone = FakeConnect::start(
+        t.path().join("s-connect"),
         fake::state(vec![fake::device("b", "Broken", &t.path().join("b"))]),
     );
     let (mut m, rx) = adapter(phone.socket.clone(), RETRY);
@@ -118,7 +118,7 @@ fn a_failed_mount_says_why() {
 #[test]
 fn without_the_phone_app_nothing_shows_and_it_comes_later() {
     let t = tempfile::tempdir().unwrap();
-    let sock = t.path().join("s-phone");
+    let sock = t.path().join("s-connect");
     let (mut m, rx) = adapter(sock.clone(), Duration::from_millis(50));
     m.send(MountCmd::Mount {
         op: 3,
@@ -129,7 +129,7 @@ fn without_the_phone_app_nothing_shows_and_it_comes_later() {
         _ => None,
     });
     assert_eq!(done, Err(link::NOT_RUNNING.into()));
-    let phone = FakePhone::start(
+    let phone = FakeConnect::start(
         sock,
         fake::state(vec![fake::device("a1", "Pixel", &t.path().join("a1"))]),
     );
@@ -150,8 +150,8 @@ fn without_the_phone_app_nothing_shows_and_it_comes_later() {
 #[test]
 fn send_hands_each_file_over_and_counts_it() {
     let t = tempfile::tempdir().unwrap();
-    let phone = FakePhone::start(
-        t.path().join("s-phone"),
+    let phone = FakeConnect::start(
+        t.path().join("s-connect"),
         fake::state(vec![fake::device("a1", "Pixel", &t.path().join("a1"))]),
     );
     let a = t.path().join("IMG 1.jpg");

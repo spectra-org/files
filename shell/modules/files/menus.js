@@ -36,7 +36,7 @@ function files(c) {
         out.push(item("paste", "Paste here", "content_paste", ["paste"]));
     out.push(item("path", c.many ? "Copy paths" : "Copy path", "link", ["copy path"]));
     out.push(item("moveto", "Move to…", "drive_file_move", ["move_to"]), item("copyto", "Copy to…", "file_copy", ["copy_to"]));
-    // Phones in reach (Spectra Phone, shell decision 170 PF1): one item
+    // Phones in reach (Spectra Connect, shell decision 170 PF1): one item
     // each; one alone runs `g s`'s command. Not for a folder alone (only
     // files go to a phone).
     const ph = dir && !c.many ? [] : (c.phones ?? []);

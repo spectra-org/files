@@ -49,7 +49,7 @@ pub enum Job {
         title: String,
         token: Option<u64>,
     },
-    /// Files handed to a phone through the phone app (shell decision 170):
+    /// Files handed to a phone through the connect app (shell decision 170):
     /// `device` its id, `name` for the title.
     PhoneSend {
         socket: PathBuf,
@@ -294,7 +294,7 @@ impl Job {
                 device,
                 paths,
                 ..
-            } => crate::places::phone::send::run(&socket, &device, &paths, ctl)?,
+            } => crate::places::connect::send::run(&socket, &device, &paths, ctl)?,
             Job::Undo { entry, .. } => {
                 let mut done = Vec::new();
                 let r = undo::apply::run(&entry, ctl, trash, roots, &mut done);

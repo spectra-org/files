@@ -12,7 +12,7 @@ use super::{Device, MountCmd, MountEvent, Mounts};
 pub struct Router {
     pub gio: Box<dyn Mounts>,
     pub sudo: Box<dyn Mounts>,
-    /// The phone app's adapter (none without its socket).
+    /// The connect app's adapter (none without its socket).
     pub phone: Option<Box<dyn Mounts>>,
     /// Operations the sudo side runs (their replies go there).
     sudo_ops: HashSet<u64>,
@@ -68,7 +68,7 @@ impl Router {
         }
     }
 
-    pub fn with_phone(mut self, phone: Box<dyn Mounts>) -> Router {
+    pub fn with_connect(mut self, phone: Box<dyn Mounts>) -> Router {
         self.phone = Some(phone);
         self
     }
@@ -83,7 +83,7 @@ impl Mounts for Router {
         if let MountCmd::Unmount { id, .. }
         | MountCmd::Eject { id, .. }
         | MountCmd::Mount { id, .. } = &cmd
-            && id.starts_with(super::phone::PREFIX)
+            && id.starts_with(super::connect::PREFIX)
         {
             match &mut self.phone {
                 Some(p) => p.send(cmd),
@@ -153,7 +153,7 @@ mod tests {
         assert_eq!(s.take().len(), 3);
         assert_eq!(g.take().len(), 1);
         let p = FakeMounts::default();
-        let mut r = r.with_phone(Box::new(p.clone()));
+        let mut r = r.with_connect(Box::new(p.clone()));
         r.send(MountCmd::Mount {
             op: 4,
             id: "phone:a1:0".into(),

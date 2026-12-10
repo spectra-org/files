@@ -2,16 +2,16 @@
 //! and mounts; mount, unmount, eject, connect to a server; the questions a
 //! mount asks) with its adapters: `gio` (GIO's volume monitor and GVfs, on
 //! its own thread; the `gio` feature), `NoMounts` (without GIO),
-//! `FakeMounts` (tests) and `phone` (the phone app's socket, 170). Beside
+//! `FakeMounts` (tests) and `connect` (the connect app's socket, 170). Beside
 //! it what Places lists from files: XDG user dirs, GTK bookmarks,
 //! `~/.ssh/config` hosts, recent servers, how a GVfs FUSE path names its
 //! server (`remote`) and who owns a file there (`owners`).
 
+pub mod connect;
 pub mod dirs;
 #[cfg(feature = "gio")]
 pub mod gio;
 pub mod owners;
-pub mod phone;
 pub mod recent;
 pub mod remote;
 pub mod router;
@@ -152,7 +152,7 @@ pub enum MountEvent {
         result: Result<Option<PathBuf>, String>,
     },
     /// The phones files can be sent to now (the phone adapter's; empty
-    /// while spectra-phone does not answer).
+    /// while spectra-connect does not answer).
     Phones(Vec<spectra_files_core::model::Phone>),
     /// A folder's owners by file name (empty: the backend has none).
     Owners {
@@ -221,7 +221,7 @@ pub type Emit = Box<dyn Fn(MountEvent) + Send>;
 pub type MountsFactory = Box<dyn FnOnce(Box<dyn Fn(MountEvent) + Send>) -> Box<dyn Mounts> + Send>;
 
 /// The real adapters: GIO where built with it (else `NoMounts`), root
-/// connections, and the phone app's when its socket is known (`phone`).
+/// connections, and the connect app's when its socket is known (`connect`).
 pub fn system(phone: Option<PathBuf>) -> MountsFactory {
     Box::new(move |emit| {
         let join = router::Join::new(emit);
@@ -233,10 +233,10 @@ pub fn system(phone: Option<PathBuf>) -> MountsFactory {
         });
         let r = router::Router::new(gio, Box::new(sudo_mounts(join.side(router::Side::Sudo))));
         Box::new(match phone {
-            Some(socket) => r.with_phone(Box::new(phone::PhoneMounts::start(
+            Some(socket) => r.with_connect(Box::new(connect::ConnectMounts::start(
                 socket,
                 join.side(router::Side::Phone),
-                phone::RETRY,
+                connect::RETRY,
             ))),
             None => r,
         })

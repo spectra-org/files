@@ -43,7 +43,7 @@ fn main() -> std::process::ExitCode {
 }
 
 async fn serve() -> anyhow::Result<()> {
-    let phone = paths::phone_socket(&paths::env);
+    let phone = paths::connect_socket(&paths::env);
     service::serve(service::Opts {
         socket: cli::socket()?,
         source: Box::new(|| config::source(&paths::env)),

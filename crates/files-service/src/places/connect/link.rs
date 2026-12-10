@@ -1,7 +1,7 @@
-//! The connection to the phone app's socket, on the adapter's own thread:
+//! The connection to the connect app's socket, on the adapter's own thread:
 //! hello as a `host`, every `state` turned into Places' devices and the
 //! phones to send to, `mount` and `unmount` sent and their `done` turned
-//! into the operation's end. While spectra-phone does not answer, Files
+//! into the operation's end. While spectra-connect does not answer, Files
 //! shows no phone and tries again every `retry`; it never starts it.
 
 use std::collections::HashMap;
@@ -32,7 +32,7 @@ impl Cmd {
     }
 }
 
-pub const NOT_RUNNING: &str = "spectra-phone is not running";
+pub const NOT_RUNNING: &str = "spectra-connect is not running";
 
 /// Whether the adapter went away (the service stops).
 enum End {
@@ -97,7 +97,7 @@ async fn session(
                     match m {
                         wire::ServerMsg::Hello { version } if version != wire::VERSION => {
                             if !*warned {
-                                eprintln!("files: spectra-phone speaks protocol {version}, Files {}: no phone shown", wire::VERSION);
+                                eprintln!("files: spectra-connect speaks protocol {version}, Files {}: no phone shown", wire::VERSION);
                                 *warned = true;
                             }
                             break 'run End::Lost;
@@ -140,7 +140,7 @@ async fn session(
     for c in pending.into_values() {
         say(MountEvent::Done {
             op: c.op(),
-            result: Err("spectra-phone went away".into()),
+            result: Err("spectra-connect went away".into()),
         });
     }
     end
