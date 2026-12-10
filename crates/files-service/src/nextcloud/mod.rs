@@ -63,6 +63,10 @@ pub enum Want {
         next: bool,
     },
     SyncNow,
+    /// Pause (or resume) a pair.
+    Pause {
+        resume: bool,
+    },
     AddFolder,
     /// The account's WebDAV address (Places' account row).
     Browse,

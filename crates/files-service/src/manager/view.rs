@@ -124,6 +124,7 @@ impl Manager {
             redo: self.journal.labels().1,
             phones: self.phones.clone(),
             nextcloud: self.nc_view(&t.cwd),
+            nc_roots: self.nc_roots(&t.cwd),
         })
     }
 

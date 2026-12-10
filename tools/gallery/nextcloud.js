@@ -9,7 +9,7 @@
 // window size, or null for another page.
 //   g: {root, link, keys, mouse, fake}; g.nc: FilesNc
 
-const pages = ["FilesNcEmblems", "FilesNcHome", "FilesNcProblems", "FilesNcMenu", "FilesNcConflictMenu", "FilesNcToast", "FilesNcShare", "FilesNcShareShared", "FilesNcVersions", "FilesNcActivity", "FilesNcConflict", "FilesNcPlaces", "FilesNcServer"];
+const pages = ["FilesNcEmblems", "FilesNcHome", "FilesNcRootMenu", "FilesNcProblems", "FilesNcMenu", "FilesNcConflictMenu", "FilesNcToast", "FilesNcShare", "FilesNcShareShared", "FilesNcVersions", "FilesNcActivity", "FilesNcConflict", "FilesNcPlaces", "FilesNcServer"];
 
 const T = 1796895600;
 
@@ -132,6 +132,40 @@ function setUp(name, g) {
                 ],
                 conf: conf(g.fake, "all")
             });
+            return big;
+        }
+    case "FilesNcRootMenu":
+        {
+            // Home: Documents' own row (outside its pair) has the
+            // pair's Nextcloud menu (the view's `nc_roots`).
+            const list = home(g.fake);
+            g.root.reset({});
+            const dir = g.root.tmp + "/alice";
+            g.root.show(dir, list, 1, {
+                tabs: [
+                    {
+                        name: "Home",
+                        cwd: dir
+                    }
+                ],
+                conf: conf(g.fake, "all"),
+                nc_roots: [
+                    {
+                        name: "Documents",
+                        paused: false,
+                        activity: true
+                    },
+                    {
+                        name: "Pictures",
+                        paused: false,
+                        activity: true
+                    }
+                ]
+            });
+            g.mouse.hot = "current:1";
+            g.mouse.openMenu("files", 420, 120);
+            g.mouse.subOpen = g.mouse.menuItems.findIndex(i => i.sub !== undefined);
+            g.mouse.subCursor = 0;
             return big;
         }
     case "FilesNcProblems":

@@ -554,6 +554,40 @@ ShellRoot {
             },
             path: "/a"
         }).some(x => x.key === "nextcloud"), false);
+        // A synced folder's own row in its parent (~/Documents in home).
+        const rootMenu = (paused, many) => Mn.files({
+                row: {
+                    n: "Documents",
+                    d: true,
+                    nc: paused ? "paused" : "synced"
+                },
+                path: "/h/Documents",
+                many: many,
+                roots: [
+                    {
+                        name: "Documents",
+                        paused: paused,
+                        activity: true
+                    }
+                ]
+            });
+        const rootSub = rootMenu(false, false).find(x => x.key === "nextcloud").sub;
+        eq("a synced folder's own row: the pair's items", rootSub.map(x => x.key), ["ncbrowser", "ncshare", "ncoptions", "ncactivity", "ncpause", "ncsync"]);
+        eq("paused: Resume, no Sync now", rootMenu(true, false).find(x => x.key === "nextcloud").sub.map(x => x.key + " " + x.run[0]).slice(-1), ["ncresume nc_resume --hovered"]);
+        eq("the root's items are the service's commands", rootSub.every(x => x.run.every(c => doc.service.includes(K.nameOf(c)))), true);
+        eq("several selected: no root menu", rootMenu(false, true).some(x => x.key === "nextcloud"), false);
+        eq("another folder in home: none", Mn.files({
+            row: {
+                n: "Music",
+                d: true
+            },
+            path: "/h/Music",
+            roots: [
+                {
+                    name: "Documents"
+                }
+            ]
+        }).some(x => x.key === "nextcloud"), false);
         eq("versions: Enter opens a copy, r restores", [Nk.key({
                 kind: "versions",
                 versions: [

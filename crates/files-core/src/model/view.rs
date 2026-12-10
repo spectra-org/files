@@ -123,6 +123,9 @@ pub struct View {
     /// WebDAV (174), while the sync service answers.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub nextcloud: Option<super::NcView>,
+    /// The synced folders listed here by their own row (174): their menu.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub nc_roots: Vec<super::NcRoot>,
 }
 
 /// What "Move to…" or "Copy to…" carries (counts only: the paths stay in

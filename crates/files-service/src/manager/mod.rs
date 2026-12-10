@@ -221,6 +221,8 @@ pub const COMMANDS: &[&str] = &[
     "nc_versions",
     "nc_activity",
     "nc_sync",
+    "nc_pause",
+    "nc_resume",
     "nc_conflict",
     "nc_add_folder",
     "nc_close",

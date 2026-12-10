@@ -153,6 +153,14 @@ impl Manager {
                 self.nc_show_conflict(&sid, &rest, 0);
             }
             (Want::SyncNow, ServerMsg::Done { .. }) => self.notice(&sid, "info", "Syncing now"),
+            (Want::Pause { resume }, ServerMsg::Done { .. }) => {
+                let s = if resume {
+                    "Sync resumed"
+                } else {
+                    "Sync paused"
+                };
+                self.notice(&sid, "info", s);
+            }
             (Want::AddFolder, ServerMsg::Done { .. }) => {
                 self.notice(&sid, "info", "Added: it syncs from now on");
             }

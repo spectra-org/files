@@ -48,7 +48,8 @@ Singleton {
                 yanked: Files.view?.yanked_count ?? 0,
                 trash: Files.view?.trash ?? false,
                 phones: Files.view?.phones ?? [],
-                nc: Files.view?.nextcloud ?? null
+                nc: Files.view?.nextcloud ?? null,
+                roots: Files.view?.nc_roots ?? []
             });
         else
             items = Mn.empty({

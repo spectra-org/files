@@ -19,7 +19,8 @@ function item(key, text, icon, run, more) {
 
 // A file or folder (the selection when it is one of it).
 //   c: {row, path, many (several files), yanked (count), trash (the trash view),
-//       phones (the view's: [{id, name, kind}])}
+//       phones (the view's: [{id, name, kind}]), nc (the view's `nextcloud`),
+//       roots (the view's `nc_roots`)}
 function files(c) {
     if (c.trash)
         return trashed(c);
@@ -63,6 +64,14 @@ function files(c) {
             gap: true,
             sub: nextcloud(c)
         }));
+    } else if (!c.many && dir) {
+        // A synced folder's own row outside its pair (~/Documents in home).
+        const root = (c.roots ?? []).find(r => r.name === c.row?.n);
+        if (root)
+            out.push(item("nextcloud", "Nextcloud", "cloud", [], {
+                gap: true,
+                sub: nextcloudRoot(root)
+            }));
     }
     out.push(item("trash", "Move to trash", "delete", ["remove"], {
         gap: true
@@ -201,5 +210,22 @@ function nextcloud(c) {
         out.push(item("ncactivity", "Activity…", "timeline", ["nc_activity"]));
     if (!nc.server)
         out.push(item("ncsync", "Sync now", "sync", ["nc_sync"]));
+    return out;
+}
+
+// The submenu on a synced folder's own row in its parent (the view's
+// `nc_roots`): what applies to the whole pair, on the hovered row.
+//   root: {name, paused, activity}
+function nextcloudRoot(root) {
+    const out = [item("ncbrowser", "Open in browser", "open_in_new", ["nc_browser"]), item("ncshare", "Copy share link", "link", ["nc_share"]), item("ncoptions", "Share options…", "group_add", ["nc_share_options"])];
+    if (root.activity)
+        out.push(item("ncactivity", "Activity…", "timeline", ["nc_activity"]));
+    out.push(root.paused ? item("ncresume", "Resume sync", "play_arrow", ["nc_resume --hovered"], {
+        gap: true
+    }) : item("ncpause", "Pause sync", "pause", ["nc_pause --hovered"], {
+        gap: true
+    }));
+    if (!root.paused)
+        out.push(item("ncsync", "Sync now", "sync", ["nc_sync --hovered"]));
     return out;
 }

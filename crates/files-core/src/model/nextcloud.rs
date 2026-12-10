@@ -39,6 +39,19 @@ pub struct NcView {
     pub synced: Vec<(String, String)>,
 }
 
+/// A synced folder listed in the tab's folder (its own row, outside the
+/// pair: ~/Documents in home): the row's Nextcloud menu acts on that pair.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct NcRoot {
+    /// The row's name.
+    pub name: String,
+    #[serde(default)]
+    pub paused: bool,
+    /// The server has the activity app (else no "Activity…").
+    #[serde(default)]
+    pub activity: bool,
+}
+
 /// One share of a file, as Share options lists it.
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 pub struct NcShare {

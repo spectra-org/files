@@ -350,3 +350,52 @@ fn a_synced_folder_itself_carries_its_state_in_its_parent() {
     let docs = parent.rows.iter().find(|r| r.name == "docs").unwrap();
     assert_eq!(docs.nc, "conflict");
 }
+
+// ~/docs in home (outside every pair): the view names it, so its own row
+// gets the Nextcloud menu; the menu's commands act on that pair.
+#[test]
+fn a_synced_folders_own_row_has_its_menu_in_the_parent() {
+    let (_t, h, mut m) = setup();
+    let docs = h.join("docs").to_string_lossy().into_owned();
+    m.run(MAIN, "cd ~");
+    let v = m.view(MAIN, 0, 0.0).unwrap();
+    assert!(v.nextcloud.is_none());
+    assert_eq!(
+        v.nc_roots,
+        [spectra_files_core::model::NcRoot {
+            name: "docs".into(),
+            paused: false,
+            activity: false,
+        }]
+    );
+    hover(&mut m, "docs");
+    m.run(MAIN, "nc_browser");
+    m.run(MAIN, "nc_share");
+    let out = sent(&mut m);
+    assert!(out.iter().any(|c| matches!(c,
+        ClientMsg::InternalLink { target, .. } if target.path == docs)));
+    assert!(out.iter().any(|c| matches!(c,
+        ClientMsg::ShareLink { target, .. } if target.path == docs)));
+    m.run(MAIN, "nc_sync --hovered");
+    m.run(MAIN, "nc_pause --hovered");
+    m.run(MAIN, "nc_resume --hovered");
+    let out = sent(&mut m);
+    let me = Some(docs.clone());
+    assert!(
+        matches!(&out[..], [
+            ClientMsg::SyncNow { folder: a, .. },
+            ClientMsg::Pause { folder: b, .. },
+            ClientMsg::Resume { folder: c, .. },
+        ] if *a == me && *b == me && *c == me),
+        "{out:?}"
+    );
+    // Inside the pair: none listed; a file is no pair of its own
+    // (--hovered sends nothing); pause acts on the folder.
+    m.run(MAIN, &format!("cd {docs}"));
+    hover(&mut m, "b.md");
+    m.run(MAIN, "nc_sync --hovered");
+    assert!(sent(&mut m).is_empty());
+    assert!(m.view(MAIN, 0, 0.0).unwrap().nc_roots.is_empty());
+    m.run(MAIN, "nc_pause");
+    assert!(matches!(&sent(&mut m)[..], [ClientMsg::Pause { folder, .. }] if *folder == me));
+}

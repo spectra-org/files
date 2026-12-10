@@ -12,7 +12,7 @@ mod places;
 
 use std::path::{Path, PathBuf};
 
-use spectra_files_core::model::{Ask, NcView};
+use spectra_files_core::model::{Ask, NcRoot, NcView};
 use spectra_files_core::uri::Uri;
 use spectra_nextcloud_core::protocol::{ClientMsg, Target};
 
@@ -215,14 +215,26 @@ impl Manager {
                 self.nc_panels.remove(sid);
             }
             "nc_sync" => {
-                if !self.nc.up {
-                    self.notice(sid, "warn", "Nextcloud isn't running");
+                // Plain outside every pair: all of them.
+                let Some(folder) = self.nc_pair(sid, c, true) else {
                     return;
-                }
-                let cwd = self.tab(sid).map(|t| t.cwd.clone()).unwrap_or_default();
-                let folder = self.nc.place(&cwd).map(|p| p.folder.id.clone());
+                };
                 self.nc
                     .request(sid, Want::SyncNow, |seq| ClientMsg::SyncNow { seq, folder });
+            }
+            "nc_pause" | "nc_resume" => {
+                let Some(Some(id)) = self.nc_pair(sid, c, false) else {
+                    return;
+                };
+                let folder = Some(id);
+                let resume = name == "nc_resume";
+                self.nc.request(sid, Want::Pause { resume }, |seq| {
+                    if resume {
+                        ClientMsg::Resume { seq, folder }
+                    } else {
+                        ClientMsg::Pause { seq, folder }
+                    }
+                });
             }
             "nc_share" => {
                 let Some(i) = self.nc_hovered(sid) else {
@@ -260,6 +272,53 @@ impl Manager {
             "nc_add_folder" => self.nc_add_folder(sid),
             _ => {}
         }
+    }
+
+    /// The pair a pair command acts on: with `--hovered` the hovered row's
+    /// own synced folder (its row in the parent), else the tab's pair; outside
+    /// one `Some(None)` (every pair) when `all`, else says why. `None`: not
+    /// to run.
+    fn nc_pair(&mut self, sid: &str, c: &Cmd, all: bool) -> Option<Option<String>> {
+        if !self.nc.up {
+            self.notice(sid, "warn", "Nextcloud isn't running");
+            return None;
+        }
+        let t = self.tab(sid)?;
+        let id = if c.flag("hovered") {
+            let p = t.hovered_path()?;
+            self.nc.folders().iter().find(|f| Path::new(&f.id) == p)
+        } else {
+            self.nc.place(&t.cwd).map(|p| p.folder)
+        }
+        .map(|f| f.id.clone());
+        match id {
+            Some(id) => Some(Some(id)),
+            None if all && !c.flag("hovered") => Some(None),
+            None => {
+                self.notice(sid, "warn", "Not a synced Nextcloud folder");
+                None
+            }
+        }
+    }
+
+    /// The synced folders whose own rows are in `dir` (outside their pair).
+    pub fn nc_roots(&self, dir: &Path) -> Vec<NcRoot> {
+        if !self.nc.up {
+            return Vec::new();
+        }
+        let activity = self.nc.activity();
+        self.nc
+            .folders()
+            .iter()
+            .filter(|f| Path::new(&f.id).parent() == Some(dir))
+            .filter_map(|f| {
+                Some(NcRoot {
+                    name: Path::new(&f.id).file_name()?.to_string_lossy().into_owned(),
+                    paused: f.paused,
+                    activity,
+                })
+            })
+            .collect()
     }
 
     /// "Sync this folder…" on a folder on the server: asks where.
