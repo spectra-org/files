@@ -54,6 +54,9 @@ Singleton {
     signal clipboard(string text)
     signal settingsCame
     signal spotCame
+    // A Nextcloud overlay (174) and an address to open (the user pressed for it).
+    signal ncPanel(var panel)
+    signal url(string url)
     signal closed
 
     function send(obj: var): void {
@@ -131,6 +134,12 @@ Singleton {
                 break;
             case "notice":
                 root.noticed(msg);
+                break;
+            case "nextcloud":
+                root.ncPanel(msg);
+                break;
+            case "open_url":
+                root.url(msg.url ?? "");
                 break;
             case "clipboard":
                 root.clipboard(msg.text ?? "");

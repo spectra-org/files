@@ -55,6 +55,10 @@ pub struct Out {
     pub picks: bool,
     /// Answers to running tasks' questions (task id; None: Esc).
     pub replies: Vec<(u64, Option<crate::places::Secret>)>,
+    /// Nextcloud overlays to send (174).
+    pub nc_panels: Vec<(String, spectra_files_core::model::NcPanel)>,
+    /// Addresses the window opens in the browser (the user pressed for it).
+    pub urls: Vec<(String, String)>,
 }
 
 impl Out {

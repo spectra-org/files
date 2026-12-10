@@ -7,6 +7,7 @@ pub mod cli;
 pub mod fs;
 pub mod keymap;
 pub mod manager;
+pub mod nextcloud;
 pub mod notify;
 pub mod open;
 pub mod ops;

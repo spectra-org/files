@@ -4,6 +4,7 @@
 
 pub mod file;
 pub mod keymap;
+pub mod nextcloud;
 pub mod notify;
 pub mod open;
 pub mod places;
@@ -14,6 +15,7 @@ use serde::{Deserialize, Serialize};
 
 pub use file::{Source, load, source};
 pub use keymap::{KeyEntry, KeymapConfig, LayerKeys};
+pub use nextcloud::{Emblems, Nextcloud};
 pub use notify::Notify;
 pub use open::{OpenConfig, OpenRule, Opener, default_openers, default_rules};
 pub use places::{Bookmark, Places, Remote, Server, SshHosts};
@@ -194,6 +196,7 @@ pub struct Config {
     pub zoxide: Zoxide,
     pub sort: Sort,
     pub picker: Picker,
+    pub nextcloud: Nextcloud,
     /// Folder icons of your own: a folder name (`vendor`) or path
     /// (`~/Notes`) → a Material Symbols name (`inventory_2`, `edit_note`).
     pub icons: std::collections::BTreeMap<String, String>,
@@ -219,6 +222,7 @@ impl Default for Config {
             zoxide: Zoxide::default(),
             sort: Sort::default(),
             picker: Picker::default(),
+            nextcloud: Nextcloud::default(),
             icons: Default::default(),
         }
     }

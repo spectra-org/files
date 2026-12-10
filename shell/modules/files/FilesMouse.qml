@@ -22,6 +22,9 @@ Singleton {
     // The right-click menu: {kind: files | empty | places, x, y} or null.
     property var menu: null
     property int menuCursor: -1
+    // The open submenu (Nextcloud ▸, 174): its item's index, its cursor.
+    property int subOpen: -1
+    property int subCursor: -1
     property var band: null
     property var drag: null
 
@@ -44,10 +47,12 @@ Singleton {
                 many: Files.selectedCount > 1 && Files.isSelected(Files.cursor),
                 yanked: Files.view?.yanked_count ?? 0,
                 trash: Files.view?.trash ?? false,
-                phones: Files.view?.phones ?? []
+                phones: Files.view?.phones ?? [],
+                nc: Files.view?.nextcloud ?? null
             });
         else
             items = Mn.empty({
+                nc: Files.view?.nextcloud ?? null,
                 yanked: Files.view?.yanked_count ?? 0,
                 hidden: Files.view?.hidden ?? false,
                 trash: Files.view?.trash ?? false,
@@ -56,6 +61,13 @@ Singleton {
             });
         const keys = FilesLink.keymap.mgr ?? [];
         return items.map(x => Object.assign(x, {
+                hint: x.head || x.off ? "" : M.hint(keys, x.run)
+            }));
+    }
+    readonly property var subItems: {
+        const s = menuItems[subOpen]?.sub ?? [];
+        const keys = FilesLink.keymap.mgr ?? [];
+        return s.map(x => Object.assign(x, {
                 hint: x.head || x.off ? "" : M.hint(keys, x.run)
             }));
     }
@@ -84,6 +96,8 @@ Singleton {
         FilesLists.reset();
         if (FilesKeys.ask !== null)
             FilesKeys.answer(false, FilesKeys.ask.kind === "pick" ? FilesKeys.askCursor : "");
+        else if (FilesKeys.overlay === "nextcloud")
+            FilesNc.close();
         else
             FilesKeys.overlay = "";
         FilesKeys.pending = [];
@@ -236,9 +250,30 @@ Singleton {
             y: y
         };
         menuCursor = -1;
+        subOpen = -1;
+        subCursor = -1;
     }
     function closeMenu(): void {
         menu = null;
+        subOpen = -1;
+    }
+    // The pointer on a row: its submenu opens, another row closes it.
+    function subHover(i: int): void {
+        if (menuItems[i]?.sub !== undefined) {
+            if (subOpen !== i) {
+                subOpen = i;
+                subCursor = -1;
+            }
+        } else {
+            subOpen = -1;
+        }
+    }
+    function subRun(j: int): void {
+        const it = subItems[j];
+        if (!it || it.head || it.off)
+            return;
+        closeMenu();
+        FilesBar.run(it.run);
     }
     // An item runs its commands as its key would (help and the task list
     // are the window's); a section's name or an item not there yet does
@@ -247,6 +282,11 @@ Singleton {
         const it = menuItems[i];
         if (!it || it.head || it.off)
             return;
+        if (it.sub !== undefined) {
+            subOpen = i;
+            subCursor = 0;
+            return;
+        }
         closeMenu();
         if (it.mode)
             FilesBar.searchMode = it.mode;
@@ -268,14 +308,30 @@ Singleton {
             closeMenu();
             return true;
         }
-        if (k === "<Enter>") {
+        const f = K.find(FilesLink.keymap.list ?? [], [k]);
+        const run = f.exact?.run?.[0] ?? "";
+        // In a submenu: its rows move, Enter or l runs, h goes back.
+        if (subOpen >= 0 && subCursor >= 0) {
+            if (k === "<Enter>" || k === "l" || k === "<Right>") {
+                subRun(subCursor);
+            } else if (k === "h" || k === "<Left>") {
+                subCursor = -1;
+                subOpen = -1;
+            } else if (K.nameOf(run) === "arrow") {
+                subCursor = K.arrow(subCursor, subItems.length, K.argsOf(run).args[0] ?? "0", subItems.length);
+            } else {
+                closeMenu();
+                return false;
+            }
+            return true;
+        }
+        if (k === "<Enter>" || ((k === "l" || k === "<Right>") && menuItems[menuCursor]?.sub !== undefined)) {
             menuRun(menuCursor);
             return true;
         }
-        const f = K.find(FilesLink.keymap.list ?? [], [k]);
-        const run = f.exact?.run?.[0] ?? "";
         if (K.nameOf(run) === "arrow") {
             const step = K.argsOf(run).args[0] ?? "0";
+            subOpen = -1;
             menuCursor = menuCursor < 0 ? (step === "prev" || step === "bot" ? menuItems.length - 1 : 0) : K.arrow(menuCursor, menuItems.length, step, menuItems.length);
             return true;
         }

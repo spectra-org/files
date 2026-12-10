@@ -115,6 +115,10 @@ pub struct View {
     /// <name>"); empty without the connect app.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub phones: Vec<super::Phone>,
+    /// The folder is in a synced Nextcloud folder or on the account's
+    /// WebDAV (174), while the sync service answers.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub nextcloud: Option<super::NcView>,
 }
 
 /// What "Move to…" or "Copy to…" carries (counts only: the paths stay in

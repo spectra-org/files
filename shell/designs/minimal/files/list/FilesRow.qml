@@ -37,11 +37,13 @@ Item {
     property bool pressed: false
     property bool dropping: false
     property bool outButton: false
+    // `[nextcloud] emblems` where the row is (the current column only).
+    property string emblems: ""
 
     signal outClicked
 
     implicitHeight: FilesLook.row
-    readonly property real extras: (pin.visible ? pin.width + Look.space.sm : 0) + (saveChip.visible ? saveChip.width + Look.space.sm : 0) + (rootChip.visible ? rootChip.width + Look.space.sm : 0) + (hid.visible ? hid.width + Look.space.sm : 0) + (out.visible ? out.width + Look.space.sm : 0)
+    readonly property real extras: (pin.visible ? pin.width + Look.space.sm : 0) + (saveChip.visible ? saveChip.width + Look.space.sm : 0) + (rootChip.visible ? rootChip.width + Look.space.sm : 0) + (hid.visible ? hid.width + Look.space.sm : 0) + (out.visible ? out.width + Look.space.sm : 0) + (ncTail.visible ? ncTail.width + Look.space.sm : 0)
 
     Rectangle {
         anchors.fill: parent
@@ -84,12 +86,38 @@ Item {
         spacing: Look.space.sm
         opacity: root.row?.hid ? 0.5 : 1
 
-        Icon {
+        Item {
             anchors.verticalCenter: parent.verticalCenter
-            name: FilesLook.icon(root.row?.k ?? "file")
-            // Every folder in the one accent, whatever its own icon.
-            color: FilesLook.tint(root.row?.d ? "folder" : (root.row?.k ?? "file"))
-            filled: true
+            width: Look.icon.md
+            height: Look.icon.md
+            Icon {
+                anchors.centerIn: parent
+                name: FilesLook.icon(root.row?.k ?? "file")
+                // Every folder in the one accent, whatever its own icon.
+                color: FilesLook.tint(root.row?.d ? "folder" : (root.row?.k ?? "file"))
+                filled: true
+            }
+            // A Nextcloud state's badge on the icon (174, NF1), ringed in
+            // the row's own colour so it reads on any background.
+            Rectangle {
+                readonly property string ncState: FilesLook.ncBadge(root.row, root.emblems)
+                visible: ncState !== ""
+                x: parent.width - width + Look.space.xs
+                y: parent.height - height + Look.space.xs
+                width: Look.space.md + 2 * Look.stroke.ring
+                height: width
+                radius: width / 2
+                color: FilesLook.ncTint(ncState)
+                border.width: Look.stroke.ring
+                border.color: root.cursor ? Theme.primaryContainer : root.selected ? Theme.tertiaryContainer : root.current ? Theme.surfaceContainerHigh : Theme.surface
+                Icon {
+                    anchors.centerIn: parent
+                    name: FilesLook.ncGlyph(parent.ncState)
+                    size: Look.space.md - Look.stroke.ring
+                    filled: true
+                    color: Theme.surfaceContainerLowest
+                }
+            }
         }
         Label {
             id: name
@@ -183,6 +211,15 @@ Item {
             accessibleName: root.row?.out ?? ""
             contentColor: root.cursor ? Theme.onPrimaryContainer : Theme.onSurfaceVariant
             onClicked: root.outClicked()
+        }
+        // A synced Nextcloud folder in Places (NP1): its state at the end.
+        Icon {
+            id: ncTail
+            anchors.verticalCenter: parent.verticalCenter
+            visible: (root.row?.sec ?? "") === "nextcloud" && (root.row?.nc ?? "") !== ""
+            name: FilesLook.ncGlyph(root.row?.nc ?? "")
+            size: Look.icon.sm
+            color: root.cursor ? Theme.onPrimaryContainer : FilesLook.ncTint(root.row?.nc ?? "")
         }
         // A device's capacity in Places.
         Rectangle {

@@ -83,6 +83,8 @@ Singleton {
             return "help";
         if (overlay === "spot")
             return "spot";
+        if (overlay === "nextcloud")
+            return "nextcloud";
         if (overlay !== "")
             return "tasks";
         return "mgr";
@@ -224,6 +226,8 @@ Singleton {
         }
         if (FilesMouse.menuKey(k))
             return true;
+        if (layer === "nextcloud")
+            return FilesNc.key(k);
         const ed = editor;
         if (layer === "input" && ed && (ed.mode === "insert" || ed.mode === "replace") && pending.length === 0 && K.printable(k)) {
             Ed.type(ed, k === "<Space>" ? " " : k);

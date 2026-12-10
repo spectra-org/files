@@ -56,6 +56,10 @@ pub struct Opts {
     pub notifier: Option<Arc<dyn crate::notify::Notifier>>,
     /// A server's user and group names (None: over ssh).
     pub lookup: Option<Arc<dyn crate::places::owners::Lookup>>,
+    /// The Nextcloud sync service's socket and the shared accounts file
+    /// (174; tests: a fake service or none).
+    pub nextcloud: Option<PathBuf>,
+    pub accounts: Option<PathBuf>,
     pub shutdown: Pin<Box<dyn Future<Output = ()>>>,
 }
 
@@ -144,6 +148,7 @@ pub async fn serve(mut o: Opts) -> anyhow::Result<()> {
         core = core.with_lookup(l);
     }
     core.notifier = o.notifier.take();
+    let mut core = core.with_nextcloud(o.nextcloud.take(), o.accounts.take());
     let me = spectra_files_core::launch::Build::running();
     let hello = line(&ServerMsg::Hello {
         version: VERSION,

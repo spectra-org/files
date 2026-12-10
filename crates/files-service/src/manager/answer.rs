@@ -114,6 +114,8 @@ pub enum Then {
         task: u64,
         token: u64,
     },
+    /// An input of the Nextcloud menu (174).
+    Nextcloud(super::nextcloud::Asked),
 }
 
 pub(super) fn overwrite(id: u64, path: &Path) -> Ask {
@@ -278,6 +280,7 @@ impl Manager {
             Then::TrashEmpty => self.trash_emptied(),
             // Answered above, sessions or not.
             Then::TaskPassword { .. } => {}
+            Then::Nextcloud(a) => self.nc_answered(&sid, a, value),
             Then::Search { via, args } => self.search_start(&sid, via, value, args),
             Then::Jump { base } => self.jump_to(&sid, base, value),
             Then::SaveRename { from } => self.save_renamed(&sid, &from, value),

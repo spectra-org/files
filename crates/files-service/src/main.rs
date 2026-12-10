@@ -61,6 +61,8 @@ async fn serve() -> anyhow::Result<()> {
         places_env: Some(places_env()?),
         notifier: Some(Arc::new(spectra_files::notify::DbusNotifier::default())),
         lookup: None,
+        nextcloud: service::core::nextcloud_socket(),
+        accounts: service::core::accounts_file(),
     })
     .await
 }

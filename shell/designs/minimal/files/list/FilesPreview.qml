@@ -40,6 +40,20 @@ Rectangle {
     readonly property string kind: hovered === null ? "none" : hovered?.sv ? "save" : shut ? "hidden" : qtReads ? "image" : mine?.kind ?? "wait"
     readonly property string picture: shut ? "" : qtReads ? path : (mine?.image ?? "")
     readonly property var meta: mine?.meta ?? []
+    // The view's `nextcloud` (174): the hovered file's state and where it is
+    // on the server, at the pane's foot.
+    property var nextcloud: null
+    readonly property var ncFacts: {
+        const nc = nextcloud;
+        const h = hovered;
+        if (!nc || !h || (h.n ?? "").indexOf("/") >= 0)
+            return [];
+        const where = ["On the server", nc.remote.replace(/\/$/, "") + "/" + h.n];
+        if (nc.server)
+            return [["Nextcloud", h.nc ? "A synced folder" : "On the server only"], where];
+        const words = FilesLook.ncWords(h.nc ?? "");
+        return words === "" ? [] : [["Nextcloud", words + (h.ncs ? " · shared" : "")], where];
+    }
 
     // A highlight class's Theme role.
     function tint(c: string): color {
@@ -69,10 +83,20 @@ Rectangle {
     color: Theme.surface
     clip: true
 
+    FilesFacts {
+        id: ncBox
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.bottom: parent.bottom
+        anchors.margins: FilesLook.cardPad + Look.space.xs
+        visible: root.ncFacts.length > 0
+        facts: root.ncFacts
+    }
     Item {
         id: body
         anchors.fill: parent
         anchors.margins: FilesLook.cardPad
+        anchors.bottomMargin: FilesLook.cardPad + (ncBox.visible ? ncBox.height + Look.space.sm : 0)
 
         // During a share: nothing of the file, one calm placeholder (the
         // calendar's).

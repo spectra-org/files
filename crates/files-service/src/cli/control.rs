@@ -167,3 +167,45 @@ pub async fn quit() -> anyhow::Result<()> {
     l.send(&ClientMsg::Quit).await?;
     Ok(())
 }
+
+/// `open <path>`: the main session shows it (`show`: a folder opened, a
+/// file hovered in its folder, a Nextcloud conflict's overlay), waiting up
+/// to 5 s for a service that is just starting.
+pub async fn show(path: &std::path::Path) -> anyhow::Result<()> {
+    let sock = super::socket()?;
+    let mut tries = 0;
+    let mut l = loop {
+        match connect("cli", None).await {
+            Ok(l) => break l,
+            Err(e) if tries >= 50 => return Err(e),
+            Err(_) => {
+                tries += 1;
+                spectra_rt::time::sleep(Duration::from_millis(100)).await;
+            }
+        }
+    };
+    l.within(WAIT, |m: ServerMsg| {
+        matches!(m, ServerMsg::View(_)).then_some(())
+    })
+    .await
+    .with_context(|| format!("no files service on {}", sock.display()))?;
+    let seq = u64::MAX / 2;
+    let quoted = format!(
+        "\"{}\"",
+        path.to_string_lossy()
+            .replace('\\', "\\\\")
+            .replace('"', "\\\"")
+    );
+    l.send(&ClientMsg::Run {
+        seq,
+        run: vec![format!("show {quoted}")],
+    })
+    .await?;
+    l.within(WAIT, |m: ServerMsg| match m {
+        ServerMsg::View(v) if v.ack >= seq => Some(()),
+        _ => None,
+    })
+    .await
+    .context("the service did not answer")?;
+    Ok(())
+}

@@ -2832,6 +2832,7 @@
     "sudo",
     "reveal",
     "drop",
+    "show",
     "move_to",
     "copy_to",
     "terminal",
@@ -2849,7 +2850,17 @@
     "undo",
     "redo",
     "goto",
-    "phone_send"
+    "phone_send",
+    "nc_share",
+    "nc_share_options",
+    "nc_internal_link",
+    "nc_browser",
+    "nc_versions",
+    "nc_activity",
+    "nc_sync",
+    "nc_conflict",
+    "nc_add_folder",
+    "nc_close"
   ],
   "window": {
     "cmp": [

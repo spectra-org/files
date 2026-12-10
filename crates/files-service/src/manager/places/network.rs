@@ -37,7 +37,13 @@ impl Manager {
 
     pub(super) fn network_places(&self, out: &mut Vec<Place>, gtk: Vec<(String, String)>) {
         let mut connected: Vec<String> = Vec::new();
-        for d in self.devices.iter().filter(|d| d.network) {
+        // The Nextcloud account's mount is its NEXTCLOUD row's (174).
+        let nc = self.cfg.places.nextcloud && self.nc.signed_in();
+        for d in self
+            .devices
+            .iter()
+            .filter(|d| d.network && !(nc && self.nc_is_account(&d.uri)))
+        {
             let mut p = device_place(d);
             let u = Uri::parse(&d.uri);
             let scheme = u

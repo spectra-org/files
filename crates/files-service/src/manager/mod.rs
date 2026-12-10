@@ -18,6 +18,7 @@ mod folders;
 mod goto;
 pub mod mounts;
 mod nav;
+pub mod nextcloud;
 mod out;
 mod phone;
 pub mod pick;
@@ -119,6 +120,12 @@ pub struct Manager {
     pub phones: Vec<spectra_files_core::model::Phone>,
     /// The connect app's socket (`phone_send`'s tasks connect to it).
     pub connect_socket: Option<PathBuf>,
+    /// The Nextcloud sync service as last heard (174).
+    pub nc: crate::nextcloud::Nc,
+    /// A Nextcloud overlay open, per session.
+    pub nc_panels: HashMap<String, nextcloud::PanelCtx>,
+    /// A conflict `show` asked for before the sync service's state came.
+    pub nc_waiting_show: Option<(String, PathBuf)>,
 }
 
 /// The commands the service runs (the parity test checks the keymap
@@ -174,6 +181,9 @@ pub const COMMANDS: &[&str] = &[
     // on a folder.
     "reveal",
     "drop",
+    // `spectra-files open <path>` (the shell's Nextcloud popout, 174): a
+    // folder opened, a file hovered in its folder, a conflict's overlay.
+    "show",
     // The header's toolbar (156): "Move to…" and "Copy to…", a terminal
     // here, the settings page.
     "move_to",
@@ -203,6 +213,17 @@ pub const COMMANDS: &[&str] = &[
     "goto",
     // "Send to <phone>" (shell decision 170, PF1).
     "phone_send",
+    // The Nextcloud menu (174): no default keys, a keymap may bind them.
+    "nc_share",
+    "nc_share_options",
+    "nc_internal_link",
+    "nc_browser",
+    "nc_versions",
+    "nc_activity",
+    "nc_sync",
+    "nc_conflict",
+    "nc_add_folder",
+    "nc_close",
 ];
 
 /// What does nothing in Places (no files there).
@@ -265,6 +286,9 @@ impl Manager {
             sorts: Default::default(),
             phones: Vec::new(),
             connect_socket: None,
+            nc: Default::default(),
+            nc_panels: HashMap::new(),
+            nc_waiting_show: None,
         };
         let start = m.home.clone();
         m.open_session(spectra_files_core::protocol::MAIN, &start, None);
@@ -338,8 +362,8 @@ impl Manager {
             "places" | "connect" | "mount" | "unmount" | "eject" | "reconnect" | "sudo" => {
                 self.mount_cmd(sid, &name, &c)
             }
-            "arrow" | "leave" | "enter" | "back" | "forward" | "cd" | "reveal" | "follow"
-            | "hidden" | "sort" | "linemode" | "filter" | "find" | "find_arrow" => {
+            "arrow" | "leave" | "enter" | "back" | "forward" | "cd" | "reveal" | "show"
+            | "follow" | "hidden" | "sort" | "linemode" | "filter" | "find" | "find_arrow" => {
                 self.nav(sid, &name, &c)
             }
             "toggle" | "toggle_all" | "visual_mode" | "escape" => self.select(sid, &name, &c),
@@ -368,6 +392,7 @@ impl Manager {
             "undo" => self.undo_cmd(sid, false),
             "redo" => self.undo_cmd(sid, true),
             "phone_send" => self.phone_send(sid, &c),
+            n if n.starts_with("nc_") && COMMANDS.contains(&n) => self.nc_cmd(sid, n, &c),
             "noop" => {}
             n if COMMANDS.contains(&n) => self.act(sid, n, &c),
             other => self.notice(sid, "warn", format!("{other}: not supported")),

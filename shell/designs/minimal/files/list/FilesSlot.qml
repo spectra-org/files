@@ -48,6 +48,7 @@ Item {
         yanked: slot.column.yankedAt(slot.ri)
         cut: slot.column.cut
         linemode: slot.column.linemode
+        emblems: slot.column.lead ? (Files.view?.nextcloud?.emblems ?? "") : ""
         hot: FilesMouse.hot === slot.key
         pressed: area.pressed
         dropping: drop.containsDrag || (FilesMouse.drag?.over ?? "") === slot.path && slot.path !== ""
