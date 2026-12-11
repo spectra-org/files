@@ -25,13 +25,13 @@ serde_json = "1.0.154"
 spectra-files-core = { path = "../files-core" }
 # The shared Nextcloud account (174): its server, user and where its app
 # password is (read when GVfs asks for Places' account row, never kept).
-spectra-accounts = { git = "https://github.com/spectra-org/kit", tag = "v0.3.0" }
+spectra-accounts = { git = "https://github.com/spectra-org/kit", rev = "a347029c0818996a74c281dfdd1eeda58e329407" }
 # The Nextcloud sync service's socket protocol (174): emblems, the menu, Places.
-spectra-nextcloud-core = { git = "file:///home/jesse/Projects/Private/spectra-org/nextcloud", branch = "try" }
-spectra-qsapp = { git = "https://github.com/spectra-org/kit", tag = "v0.3.0" }
-spectra-secret = { git = "https://github.com/spectra-org/kit", tag = "v0.3.0" }
-spectra-rt = { git = "https://github.com/spectra-org/kit", tag = "v0.3.0" }
-spectra-servicekit = { git = "https://github.com/spectra-org/kit", tag = "v0.3.0" }
+spectra-nextcloud-core = { git = "https://github.com/spectra-org/nextcloud", rev = "2801797e0469f54780dcfa42da15a4343578a70e" }
+spectra-qsapp = { git = "https://github.com/spectra-org/kit", rev = "a347029c0818996a74c281dfdd1eeda58e329407" }
+spectra-secret = { git = "https://github.com/spectra-org/kit", rev = "a347029c0818996a74c281dfdd1eeda58e329407" }
+spectra-rt = { git = "https://github.com/spectra-org/kit", rev = "a347029c0818996a74c281dfdd1eeda58e329407" }
+spectra-servicekit = { git = "https://github.com/spectra-org/kit", rev = "a347029c0818996a74c281dfdd1eeda58e329407" }
 syntect = { version = "5.3.0", default-features = false, features = [
   "default-syntaxes",
   "parsing",
