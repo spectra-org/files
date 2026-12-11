@@ -62,14 +62,14 @@ Singleton {
             });
         const keys = FilesLink.keymap.mgr ?? [];
         return items.map(x => Object.assign(x, {
-                hint: x.head || x.off ? "" : M.hint(keys, x.run)
+                hint: x.head || x.off || x.disabled ? "" : M.hint(keys, x.run)
             }));
     }
     readonly property var subItems: {
         const s = menuItems[subOpen]?.sub ?? [];
         const keys = FilesLink.keymap.mgr ?? [];
         return s.map(x => Object.assign(x, {
-                hint: x.head || x.off ? "" : M.hint(keys, x.run)
+                hint: x.head || x.off || x.disabled ? "" : M.hint(keys, x.run)
             }));
     }
 
@@ -271,7 +271,7 @@ Singleton {
     }
     function subRun(j: int): void {
         const it = subItems[j];
-        if (!it || it.head || it.off)
+        if (!it || it.head || it.off || it.disabled)
             return;
         closeMenu();
         FilesBar.run(it.run);
@@ -281,7 +281,7 @@ Singleton {
     // nothing. `out`: the button at its end (eject).
     function menuRun(i: int): void {
         const it = menuItems[i];
-        if (!it || it.head || it.off)
+        if (!it || it.head || it.off || it.disabled)
             return;
         if (it.sub !== undefined) {
             subOpen = i;

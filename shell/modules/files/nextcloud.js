@@ -103,62 +103,29 @@ function key(panel, k, cursor, side, step) {
     };
 }
 
-// The header's chip in a synced folder: where it is on the server, or
-// with `emblems = "problems"` (NF3) how the folder is ("Synced 2 min ago ·
-// 2 conflicts"); a failed folder its reason. {icon, text, state}; null: none (on the server the
-// server's chip says it).
-//   nc: the view's `nextcloud`; now: Unix seconds
-function chip(nc, now) {
-    if (!nc || nc.server)
+// The header's chip in a synced folder: only problems (179), never
+// "Synced" (the badges say that): a failed folder (its reason when the
+// service gave one), signing in, conflicts. None with the official client
+// (HC3: badges only) or on the server (the server's chip says it).
+// {icon, text, state}; null: none.
+//   nc: the view's `nextcloud`
+function chip(nc) {
+    if (!nc || nc.server || nc.client)
         return null;
-    const conflicts = nc.conflicts > 0 ? " · " + nc.conflicts + " conflict" + (nc.conflicts === 1 ? "" : "s") : "";
-    // A failed folder says why (the service's reason) with every emblems setting.
-    if (nc.state === "error" && (nc.reason ?? "") !== "")
+    const n = nc.conflicts ?? 0;
+    const conflicts = n > 0 ? n + " conflict" + (n === 1 ? "" : "s") : "";
+    const and = conflicts === "" ? "" : " · " + conflicts;
+    if (nc.state === "error" || nc.state === "signin")
         return {
             icon: "cloud_off",
-            text: nc.reason + conflicts,
+            text: nc.state === "signin" ? "Sign in to Nextcloud" : (nc.reason ?? "") !== "" ? nc.reason + and : "Sync error" + and,
             state: "error"
         };
-    if (nc.emblems !== "problems")
-        return {
-            icon: "cloud",
-            text: "Nextcloud · " + nc.remote + conflicts,
-            state: ""
-        };
-    const ago = s => {
-        const m = Math.floor(Math.max(0, now - s) / 60);
-        return m < 1 ? "just now" : m < 60 ? m + " min ago" : m < 1440 ? Math.floor(m / 60) + " h ago" : Math.floor(m / 1440) + " d ago";
-    };
-    switch (nc.state) {
-    case "syncing":
+    if (n > 0)
         return {
             icon: "cloud_sync",
-            text: "Syncing…" + conflicts,
-            state: "syncing"
+            text: conflicts,
+            state: "conflict"
         };
-    case "pending":
-        return {
-            icon: "cloud_upload",
-            text: "Changes waiting" + conflicts,
-            state: "pending"
-        };
-    case "error":
-    case "signin":
-        return {
-            icon: "cloud_off",
-            text: nc.state === "signin" ? "Sign in to Nextcloud" : "Sync error",
-            state: "error"
-        };
-    case "paused":
-        return {
-            icon: "pause_circle",
-            text: "Sync paused" + conflicts,
-            state: "paused"
-        };
-    }
-    return {
-        icon: "cloud_done",
-        text: (nc.last_sync ? "Synced " + ago(nc.last_sync) : "Synced") + conflicts,
-        state: nc.conflicts > 0 ? "conflict" : "synced"
-    };
+    return null;
 }

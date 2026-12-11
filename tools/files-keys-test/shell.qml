@@ -620,17 +620,50 @@ ShellRoot {
                 }
             ]
         }, "c", 0, "mine", "").copy, "https://x/s/1");
-        eq("the header chip, all and problems", [Nk.chip({
+        eq("the header chip: only problems, none with the official client", [Nk.chip({
                 emblems: "problems",
                 state: "idle",
                 last_sync: 1000,
                 conflicts: 0,
                 remote: "/D"
-            }, 1000 + 120).text, Nk.chip({
+            }), Nk.chip({
                 emblems: "all",
                 remote: "/D",
                 conflicts: 2
-            }, 0).text], ["Synced 2 min ago", "Nextcloud · /D · 2 conflicts"]);
+            }).text, Nk.chip({
+                state: "error",
+                reason: "Server unreachable",
+                conflicts: 1
+            }).text, Nk.chip({
+                client: true,
+                state: "error"
+            })], [null, "2 conflicts", "Server unreachable · 1 conflict", null]);
+        const ncc = {
+            client: true,
+            menu_for: "a.txt",
+            menu: [
+                {
+                    command: "SHARE",
+                    text: "Share options"
+                },
+                {
+                    command: "DISABLED",
+                    text: "Resharing this file is not allowed",
+                    disabled: true
+                }
+            ]
+        };
+        const cm = r => Mn.files({
+                row: {
+                    n: r
+                },
+                nc: ncc
+            }).find(x => x.key === "nextcloud").sub;
+        eq("the official client's menu verbatim (179 OM1)", cm("a.txt").map(x => [x.text, x.icon, x.run[0] ?? "", x.disabled]), [["Share options", "", "nc_client SHARE", false], ["Resharing this file is not allowed", "", "", true]]);
+        eq("its menu not come yet: one dimmed line", cm("b.txt").map(x => x.disabled), [true]);
+        eq("no Sync now with the official client", Mn.empty({
+            nc: ncc
+        }).some(x => x.key === "ncsync"), false);
         eq("a device's menu", Mn.places({
             row: {
                 n: "S",

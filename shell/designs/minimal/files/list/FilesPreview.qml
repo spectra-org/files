@@ -52,6 +52,9 @@ Rectangle {
         if (nc.server)
             return [["Nextcloud", h.nc ? "A synced folder" : "On the server only"], where];
         const words = FilesLook.ncWords(h.nc ?? "");
+        // The official client (179): its state; it says nothing of the server.
+        if (nc.client)
+            return words === "" ? [] : [["Nextcloud", words + (h.ncs ? " · shared" : "")], ["Synced by", "The Nextcloud desktop client"]];
         return words === "" ? [] : [["Nextcloud", words + (h.ncs ? " · shared" : "")], where];
     }
 

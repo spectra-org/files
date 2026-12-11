@@ -51,7 +51,12 @@ function files(c) {
     out.push(item("spot", "Details", "info", ["spot"]));
     // In a synced Nextcloud folder or on the account (174): its submenu;
     // a conflict leads with Resolve conflict….
-    if (c.nc && !c.many) {
+    if (c.nc?.client && !c.many) {
+        out.push(item("nextcloud", "Nextcloud", "cloud", [], {
+            gap: true,
+            sub: clientMenu(c)
+        }));
+    } else if (c.nc && !c.many) {
         if (c.row?.nc === "conflict" && !(c.row?.d ?? false)) {
             out.unshift(Object.assign(item("nchead", "Nextcloud", "", []), {
                 head: true
@@ -134,7 +139,7 @@ function empty(c) {
         out.push(item("ncadd", "Sync this folder…", "sync", ["nc_add_folder"], {
             gap: true
         }));
-    else if (c.nc && !c.nc.server)
+    else if (c.nc && !c.nc.server && !c.nc.client)
         out.push(item("ncsync", "Sync now", "sync", ["nc_sync"], {
             gap: true
         }));
@@ -228,4 +233,19 @@ function nextcloudRoot(root) {
     if (!root.paused)
         out.push(item("ncsync", "Sync now", "sync", ["nc_sync --hovered"]));
     return out;
+}
+
+// The official desktop client's own menu for the hovered row (179 OM1):
+// its items verbatim, text only; a disabled one dimmed. Each sends its
+// command back to the client (`nc_client`), which opens its own dialog.
+//   c: {row, nc (the view's `nextcloud`: menu, menu_for)}
+function clientMenu(c) {
+    const nc = c.nc ?? {};
+    if ((nc.menu_for ?? "") === "" || nc.menu_for !== c.row?.n)
+        return [item("ncwait", "Asking the Nextcloud client…", "", [], {
+                disabled: true
+            })];
+    return (nc.menu ?? []).map((m, i) => item("ncc" + i, m.text, "", m.disabled ? [] : ["nc_client " + m.command], {
+            disabled: m.disabled === true
+        }));
 }

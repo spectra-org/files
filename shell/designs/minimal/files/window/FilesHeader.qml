@@ -40,15 +40,8 @@ Item {
     property bool places: false
     property bool trash: false
     property var remote: null
-    // The view's `nextcloud` (174) and the clock its chip counts from.
+    // The view's `nextcloud` (174): its chip shows only problems.
     property var nextcloud: null
-    property real now: Date.now() / 1000
-    Timer {
-        interval: 30000
-        running: root.nextcloud !== null
-        repeat: true
-        onTriggered: root.now = Date.now() / 1000
-    }
     property bool canBack: false
     property bool canForward: false
     property int tasks: 0
@@ -181,7 +174,7 @@ Item {
         // how it is (`emblems = "problems"`).
         Rectangle {
             id: ncChip
-            readonly property var c: Nc.chip(root.nextcloud, root.now)
+            readonly property var c: Nc.chip(root.nextcloud)
             anchors.verticalCenter: parent.verticalCenter
             visible: c !== null && !root.narrow
             height: Look.control.sm

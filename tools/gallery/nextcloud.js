@@ -9,7 +9,7 @@
 // window size, or null for another page.
 //   g: {root, link, keys, mouse, fake}; g.nc: FilesNc
 
-const pages = ["FilesNcEmblems", "FilesNcHome", "FilesNcRootMenu", "FilesNcProblems", "FilesNcFailed", "FilesNcMenu", "FilesNcConflictMenu", "FilesNcToast", "FilesNcShare", "FilesNcShareShared", "FilesNcVersions", "FilesNcActivity", "FilesNcConflict", "FilesNcPlaces", "FilesNcServer"];
+const pages = ["FilesNcEmblems", "FilesNcHome", "FilesNcRootMenu", "FilesNcProblems", "FilesNcFailed", "FilesNcMenu", "FilesNcConflictMenu", "FilesNcToast", "FilesNcShare", "FilesNcShareShared", "FilesNcVersions", "FilesNcActivity", "FilesNcConflict", "FilesNcPlaces", "FilesNcServer", "FilesNcClient", "FilesNcClientMenu"];
 
 const T = 1796895600;
 
@@ -56,9 +56,9 @@ function conf(fake, emblems) {
     });
 }
 
-function docs(g, emblems, cursor, more) {
+function docs(g, emblems, cursor, more, list) {
     const dir = g.root.tmp + "/Documents";
-    const list = rows(g.fake);
+    list = list ?? rows(g.fake);
     g.root.reset({});
     g.root.show(dir, list, cursor, Object.assign({
         tabs: [
@@ -180,6 +180,28 @@ function setUp(name, g) {
             })
         });
         return big;
+    case "FilesNcClient":
+    case "FilesNcClientMenu":
+        {
+            // The official desktop client (179): its statuses as badges, no
+            // chip (HC3), and its menu verbatim (OM1).
+            docs(g, "all", 6, {
+                nextcloud: client()
+            }, clientRows(g.fake));
+            const up = home(g.fake);
+            up[1].nc = "synced";
+            up[4].nc = "";
+            g.link.parent = Object.assign({}, g.link.parent, {
+                rows: up
+            });
+            if (name === "FilesNcClientMenu") {
+                g.mouse.hot = "current:6";
+                g.mouse.openMenu("files", 420, 250);
+                g.mouse.subOpen = g.mouse.menuItems.findIndex(i => i.sub !== undefined);
+                g.mouse.subCursor = 0;
+            }
+            return big;
+        }
     case "FilesNcMenu":
         docs(g, "all", 6);
         g.mouse.hot = "current:6";
@@ -402,4 +424,37 @@ function setUp(name, g) {
         }
     }
     return null;
+}
+
+// The official client's view (179): no pair, no server path; the menu it
+// sent for report-2026.odt (VFS on, so the last two appear).
+function client() {
+    const items = [["SHARE", "Share options"], ["ACTIVITY", "Activity"], ["COPY_PRIVATE_LINK", "Copy internal link"], ["OPEN_PRIVATE_LINK", "Open in browser"], ["LOCK_FILE", "Lock file"], ["EDIT", "Edit"], ["MAKE_AVAILABLE_LOCALLY", "Make always available locally"], ["MAKE_ONLINE_ONLY", "Free up local space"]];
+    return {
+        folder: "Documents",
+        remote: "",
+        state: "synced",
+        emblems: "all",
+        client: true,
+        menu_for: "report-2026.odt",
+        menu: items.map(([c, t]) => ({
+                    command: c,
+                    text: t
+                }))
+    };
+}
+
+// The rows as the client says them: no pending or conflict state (a
+// conflict copy is an error), what it leaves out is plain.
+function clientRows(fake) {
+    const map = {
+        conflict: "error",
+        pending: "syncing"
+    };
+    return rows(fake).map(r => Object.assign(r, {
+            nc: map[r.nc] ?? r.nc
+        })).concat([fake.row("~lock.report-2026.odt#", "text", 100, {
+            nc: "ignored",
+            m: T - 60
+        })]);
 }

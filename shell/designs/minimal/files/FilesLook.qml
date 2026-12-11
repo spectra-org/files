@@ -130,15 +130,16 @@ Singleton {
                 pending: "Changed, not synced yet",
                 conflict: "Conflict",
                 error: "Error",
-                paused: "Paused"
+                paused: "Paused",
+                ignored: "Not synced (ignored)"
             })[state] ?? "";
     }
     // The badge a row shows under `[nextcloud] emblems` (all | problems |
     // off): shared wins over synced; "problems" leaves synced and paused
-    // rows plain.
+    // rows plain; what the official client ignores is always plain (179).
     function ncBadge(row: var, emblems: string): string {
         const s = row?.nc ?? "";
-        if (s === "" || emblems === "off" || emblems === "")
+        if (s === "" || s === "ignored" || emblems === "off" || emblems === "")
             return "";
         const shared = row?.ncs === true;
         if (s === "synced" || (s === "paused" && emblems === "problems"))

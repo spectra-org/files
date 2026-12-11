@@ -64,7 +64,7 @@ Column {
             }
             Item {
                 id: row
-                readonly property bool off: (entry.it.off ?? "") !== ""
+                readonly property bool off: (entry.it.off ?? "") !== "" || entry.it.disabled === true
                 readonly property bool lit: !off && (area.containsMouse || root.cursor === entry.index)
                 readonly property color fg: entry.it.danger ? Theme.error : off ? Theme.outline : Theme.onSurface
                 readonly property string glyph: entry.it.place ? FilesLook.icon(entry.it.place) : entry.it.icon
