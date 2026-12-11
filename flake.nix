@@ -22,9 +22,9 @@
             inputs.nixpkgs.follows = "nixpkgs";
         };
         # The other Spectra repos, at their tags (tools/workspace overrides them).
-        # Between releases: the kit's master commit, as in the Cargo dependencies.
+        # Between releases: the kit's master branch, as in the Cargo dependencies.
         kit = {
-            url = "git+https://github.com/spectra-org/kit?rev=a347029c0818996a74c281dfdd1eeda58e329407";
+            url = "git+https://github.com/spectra-org/kit?ref=master";
             inputs = {
                 nixpkgs.follows = "nixpkgs";
                 flake-parts.follows = "flake-parts";
@@ -34,9 +34,9 @@
                 treefmt-nix.follows = "treefmt-nix";
             };
         };
-        # Between releases: the nextcloud repo's master commit, as in Cargo.toml.
+        # Between releases: the nextcloud repo's master branch, as in Cargo.toml.
         nextcloud = {
-            url = "git+https://github.com/spectra-org/nextcloud?rev=2801797e0469f54780dcfa42da15a4343578a70e";
+            url = "git+https://github.com/spectra-org/nextcloud?ref=master";
             inputs = {
                 nixpkgs.follows = "nixpkgs";
                 flake-parts.follows = "flake-parts";
