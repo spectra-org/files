@@ -40,6 +40,16 @@ pub struct NcView {
     /// its local folder (`/Documents` → `~/Documents`).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub synced: Vec<(String, String)>,
+    /// The official desktop client syncs this folder (179), not Spectra's
+    /// service: no chip and no overlays; its own menu (`menu`).
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub client: bool,
+    /// The client's menu for the hovered row, verbatim (OM1).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub menu: Vec<NcItem>,
+    /// The hovered row's name `menu` is for (empty: none yet).
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub menu_for: String,
 }
 
 /// A synced folder listed in the tab's folder (its own row, outside the
@@ -154,4 +164,16 @@ pub struct NcPanel {
     pub activity: Vec<NcActivity>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub conflict: Option<NcConflict>,
+}
+
+/// One item of the official client's menu (its `MENU_ITEM`, 179 OM1):
+/// running it sends `command` back to the client, which opens its own
+/// dialogs.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct NcItem {
+    pub command: String,
+    /// The client's words, verbatim.
+    pub text: String,
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub disabled: bool,
 }

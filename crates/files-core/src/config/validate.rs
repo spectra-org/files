@@ -31,6 +31,12 @@ impl Config {
                 }
             }
         }
+        let c = &self.nextcloud.client;
+        if c.is_empty() || c.contains('/') || c == "." || c == ".." {
+            bail!(
+                "files: nextcloud.client must be a folder name (the client's, e.g. \"Nextcloud\")"
+            );
+        }
         if !(1..=600).contains(&self.remote.poll_secs) {
             bail!("files: remote.poll_secs must be 1-600");
         }

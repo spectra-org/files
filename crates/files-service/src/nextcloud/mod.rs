@@ -1,11 +1,14 @@
-//! The Nextcloud sync service as Files sees it (174): its socket
-//! (`link`, the adapter), what it last said (`Nc`: the folder pairs, the
-//! per-path states of the folders on screen, the account), and the shared
-//! account's app password for GVfs (`secret`). Pure and sync except
-//! `link` and `secret`; the manager asks it where a path is and which
-//! state a row has. Nothing at all while the service does not answer.
+//! Nextcloud sync as Files sees it. Spectra's sync service (174): its
+//! socket (`link`, the adapter), what it last said (`Nc`: the folder pairs,
+//! the per-path states of the folders on screen, the account), and the
+//! shared account's app password for GVfs (`secret`). The official desktop
+//! client (179) is the second adapter (`client`); `port` is what both
+//! answer. Pure and sync except the links and `secret`. Nothing at all
+//! while neither answers.
 
+pub mod client;
 pub mod link;
+pub mod port;
 pub mod secret;
 
 use std::collections::HashMap;

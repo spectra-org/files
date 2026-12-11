@@ -161,3 +161,14 @@ fn pickers_remember_per_app_by_default() {
     assert_eq!(c.picker.remember, PickRemember::Shared);
     assert!(parse_files_toml("[picker]\nremember = \"always\"\n").is_err());
 }
+
+#[test]
+fn the_official_clients_name_is_a_folder_name() {
+    assert_eq!(Config::default().nextcloud.client, "Nextcloud");
+    let c = parse_files_toml("[nextcloud]\nclient = \"MyCloud\"\n").unwrap();
+    assert_eq!(c.nextcloud.client, "MyCloud");
+    for bad in ["\"\"", "\"a/b\"", "\"..\""] {
+        let c = parse_files_toml(&format!("[nextcloud]\nclient = {bad}\n"));
+        assert!(c.is_err() || c.unwrap().validate().is_err(), "{bad}");
+    }
+}

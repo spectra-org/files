@@ -136,6 +136,9 @@ impl Manager {
                 activity: self.nc.activity(),
                 server: false,
                 synced: Vec::new(),
+                client: false,
+                menu: Vec::new(),
+                menu_for: String::new(),
             });
         }
         let remote = self.nc_server_path(dir)?;
