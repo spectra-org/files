@@ -1544,7 +1544,7 @@ source = "git+file:///home/jesse/Projects/Private/spectra-org/kit?branch=try#198
 [[package]]
 name = "spectra-nextcloud-core"
 version = "0.1.0"
-source = "git+file:///home/jesse/Projects/Private/spectra-org/nextcloud?branch=try#dd22e7f9c613b00b68aaeca23cddad40dcb4f779"
+source = "git+file:///home/jesse/Projects/Private/spectra-org/nextcloud?branch=try#3d26b200ff8b7342e9a7f32c26303ec38008380e"
 dependencies = [
  "anyhow",
  "schemars",
