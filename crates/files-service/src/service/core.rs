@@ -20,6 +20,7 @@ use crate::watch::Watch;
 mod flush;
 mod history;
 mod mounts;
+mod nc_client;
 mod nextcloud;
 mod notes;
 mod picks;
@@ -78,6 +79,8 @@ pub enum In {
     Kept(String),
     /// The Nextcloud sync service's link (174).
     Nc(crate::nextcloud::Event),
+    /// The official Nextcloud desktop client's link (179).
+    NcClient(crate::nextcloud::client::Event),
     /// The shared Nextcloud account's user and app password for a mount's
     /// ask (`None`: none here).
     NcSecret {
@@ -277,6 +280,7 @@ impl Core {
             In::Keyring { op, ask, found } => self.keyring_answer(op, ask, found),
             In::Kept(text) => self.m.notice(MAIN, "error", text),
             In::Nc(ev) => self.nc_event(ev),
+            In::NcClient(ev) => self.ncc_event(ev),
             In::NcSecret { op, ask, found } => self.nc_secret(op, ask, found),
             In::Wake => {}
             In::Tick => {

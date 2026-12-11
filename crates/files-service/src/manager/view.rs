@@ -123,7 +123,7 @@ impl Manager {
             undo: self.journal.labels().0,
             redo: self.journal.labels().1,
             phones: self.phones.clone(),
-            nextcloud: self.nc_view(&t.cwd),
+            nextcloud: self.nc_view(&t.cwd).or_else(|| self.ncc_view(t)),
             nc_roots: self.nc_roots(&t.cwd),
         })
     }
@@ -188,7 +188,9 @@ impl Manager {
                     .map(|e| {
                         let mut r = ov.row(e);
                         if e.dir
-                            && let Some(s) = self.nc.root_state(&parent.join(&e.name))
+                            && let Some(s) = self
+                                .sync()
+                                .and_then(|p| p.root_state(&parent.join(&e.name)))
                         {
                             r.nc = s.into();
                         }

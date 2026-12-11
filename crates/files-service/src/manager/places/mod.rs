@@ -244,6 +244,7 @@ impl Manager {
             out.push(device_place(d));
         }
         self.nc_mark_places(&mut out);
+        self.ncc_mark_places(&mut out);
         self.nc_places(&mut out);
         self.network_places(&mut out, gtk_remote);
 

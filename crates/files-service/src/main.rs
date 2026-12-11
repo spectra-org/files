@@ -63,6 +63,9 @@ async fn serve() -> anyhow::Result<()> {
         lookup: None,
         nextcloud: service::core::nextcloud_socket(),
         accounts: service::core::accounts_file(),
+        nc_runtime: std::env::var_os("XDG_RUNTIME_DIR")
+            .filter(|v| !v.is_empty())
+            .map(PathBuf::from),
     })
     .await
 }

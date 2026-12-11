@@ -151,11 +151,11 @@ async fn fake(
     }
 }
 
-fn row<'a>(rows: &'a [Row], name: &str) -> &'a Row {
+pub(super) fn row<'a>(rows: &'a [Row], name: &str) -> &'a Row {
     rows.iter().find(|r| r.name == name).expect(name)
 }
 
-async fn rows_where(w: &mut Link, f: impl Fn(&[Row]) -> bool) -> Vec<Row> {
+pub(super) async fn rows_where(w: &mut Link, f: impl Fn(&[Row]) -> bool) -> Vec<Row> {
     w.within(T, |m: ServerMsg| match m {
         ServerMsg::Rows { which, rows } if which == "current" && f(&rows.rows) => Some(rows.rows),
         _ => None,

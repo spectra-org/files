@@ -122,6 +122,8 @@ pub struct Manager {
     pub connect_socket: Option<PathBuf>,
     /// The Nextcloud sync service as last heard (174).
     pub nc: crate::nextcloud::Nc,
+    /// The official Nextcloud desktop client as last heard (179).
+    pub ncc: crate::nextcloud::client::Client,
     /// A Nextcloud overlay open, per session.
     pub nc_panels: HashMap<String, nextcloud::PanelCtx>,
     /// A conflict `show` asked for before the sync service's state came.
@@ -226,6 +228,8 @@ pub const COMMANDS: &[&str] = &[
     "nc_conflict",
     "nc_add_folder",
     "nc_close",
+    // The official client's menu items (179 OM1): `nc_client <COMMAND>`.
+    "nc_client",
 ];
 
 /// What does nothing in Places (no files there).
@@ -289,6 +293,7 @@ impl Manager {
             phones: Vec::new(),
             connect_socket: None,
             nc: Default::default(),
+            ncc: Default::default(),
             nc_panels: HashMap::new(),
             nc_waiting_show: None,
         };

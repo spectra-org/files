@@ -2862,7 +2862,8 @@
     "nc_resume",
     "nc_conflict",
     "nc_add_folder",
-    "nc_close"
+    "nc_close",
+    "nc_client"
   ],
   "window": {
     "cmp": [

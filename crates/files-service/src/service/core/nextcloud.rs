@@ -15,6 +15,8 @@ use crate::places::{MountCmd, PasswordAsk, Reply, Secret};
 pub struct NcIo {
     pub link: Link,
     pub accounts: Option<PathBuf>,
+    /// The official desktop client (179).
+    pub client: crate::nextcloud::client::link::Link,
 }
 
 impl NcIo {
@@ -22,13 +24,20 @@ impl NcIo {
         NcIo {
             link: Link::none(),
             accounts: None,
+            client: crate::nextcloud::client::link::Link::none(),
         }
     }
 }
 
 impl Core {
     /// Connects to the sync service's socket (when it is there).
-    pub fn with_nextcloud(mut self, socket: Option<PathBuf>, accounts: Option<PathBuf>) -> Core {
+    pub fn with_nextcloud(
+        mut self,
+        socket: Option<PathBuf>,
+        accounts: Option<PathBuf>,
+        runtime: Option<PathBuf>,
+    ) -> Core {
+        self = self.with_nc_client(runtime);
         if let (Some(sock), Some(tx)) = (socket, self.io.tx.clone()) {
             self.nc.link = crate::nextcloud::link::spawn(sock, move |ev| {
                 let _ = tx.send(In::Nc(ev));
@@ -68,6 +77,7 @@ impl Core {
             .map(|s| s.tab().cwd.clone())
             .collect();
         self.m.nc.follow(&dirs);
+        self.ncc_out();
         for m in std::mem::take(&mut self.m.nc.outbox) {
             self.nc.link.send(m);
         }

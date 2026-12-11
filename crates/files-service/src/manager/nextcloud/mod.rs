@@ -7,6 +7,7 @@
 //! running").
 
 mod answers;
+mod client;
 mod panels;
 mod places;
 
@@ -163,7 +164,7 @@ impl Manager {
         if r.name.contains('/') {
             return;
         }
-        if let Some((s, shared)) = self.nc.state_of(dir, &r.name) {
+        if let Some((s, shared)) = self.sync().and_then(|p| p.state_of(dir, &r.name)) {
             r.nc = s;
             r.nc_shared = shared;
             return;
@@ -219,6 +220,7 @@ impl Manager {
     /// One of `COMMANDS`.
     pub(crate) fn nc_cmd(&mut self, sid: &str, name: &str, c: &Cmd) {
         match name {
+            "nc_client" => self.ncc_run(sid, c),
             "nc_close" => {
                 self.nc_panels.remove(sid);
             }

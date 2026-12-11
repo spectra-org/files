@@ -60,6 +60,9 @@ pub struct Opts {
     /// (174; tests: a fake service or none).
     pub nextcloud: Option<PathBuf>,
     pub accounts: Option<PathBuf>,
+    /// The runtime dir the official Nextcloud client's socket is in
+    /// (179; tests: a temp dir with a fake client, or none).
+    pub nc_runtime: Option<PathBuf>,
     pub shutdown: Pin<Box<dyn Future<Output = ()>>>,
 }
 
@@ -148,7 +151,7 @@ pub async fn serve(mut o: Opts) -> anyhow::Result<()> {
         core = core.with_lookup(l);
     }
     core.notifier = o.notifier.take();
-    let mut core = core.with_nextcloud(o.nextcloud.take(), o.accounts.take());
+    let mut core = core.with_nextcloud(o.nextcloud.take(), o.accounts.take(), o.nc_runtime.take());
     let me = spectra_files_core::launch::Build::running();
     let hello = line(&ServerMsg::Hello {
         version: VERSION,
