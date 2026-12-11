@@ -200,6 +200,10 @@ Item {
                 }
                 Label {
                     anchors.verticalCenter: parent.verticalCenter
+                    // A failed folder's reason is a sentence: capped, the
+                    // whole of it in Places' caption and the window.
+                    width: Math.min(implicitWidth, root.width / 3)
+                    elide: Text.ElideRight
                     role: "label"
                     color: Theme.onSecondaryContainer
                     text: ncChip.c?.text ?? ""

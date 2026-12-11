@@ -41,6 +41,15 @@ fn words(state: &str) -> &'static str {
     }
 }
 
+/// A synced folder's caption: its state in words; a failed one says why
+/// (the service's reason).
+fn caption(f: &FolderState, state: &str) -> String {
+    match (state, &f.reason) {
+        ("error", Some(r)) => r.clone(),
+        _ => words(state).into(),
+    }
+}
+
 impl Manager {
     /// Whether a GVfs mount is the account's WebDAV (shown in NEXTCLOUD,
     /// not under Network).
@@ -107,7 +116,7 @@ impl Manager {
                 section: "nextcloud".into(),
                 kind: "ncfolder".into(),
                 name: f.name.clone(),
-                detail: format!("{} · {}", f.local, words(state)),
+                detail: format!("{} · {}", f.local, caption(f, state)),
                 path: f.id.clone(),
                 mounted: true,
                 nc: nc.into(),
@@ -129,9 +138,9 @@ impl Manager {
             let (state, nc) = states(f);
             p.nc = nc.into();
             p.detail = if p.detail.is_empty() {
-                words(state).into()
+                caption(f, state)
             } else {
-                format!("{} · {}", p.detail, words(state))
+                format!("{} · {}", p.detail, caption(f, state))
             };
         }
     }

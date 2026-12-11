@@ -126,6 +126,11 @@ impl Manager {
                     pair_state_str(f.state).into()
                 },
                 last_sync: f.last_sync,
+                reason: if f.paused {
+                    String::new()
+                } else {
+                    f.reason.clone().unwrap_or_default()
+                },
                 conflicts: f.conflicts.len(),
                 emblems,
                 activity: self.nc.activity(),

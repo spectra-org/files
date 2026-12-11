@@ -399,3 +399,29 @@ fn a_synced_folders_own_row_has_its_menu_in_the_parent() {
     m.run(MAIN, "nc_pause");
     assert!(matches!(&sent(&mut m)[..], [ClientMsg::Pause { folder, .. }] if *folder == me));
 }
+
+// A failed synced folder says why in Places' caption (the service's
+// reason), not just "error".
+#[test]
+fn a_failed_folder_says_why_in_places() {
+    let (_t, h, mut m) = setup();
+    let music = h.join("Sync/music");
+    std::fs::create_dir_all(&music).unwrap();
+    let reason = "Another sync client is using this folder. Quit the Nextcloud desktop client, then Try again";
+    m.nc.state.as_mut().unwrap().folders.push(FolderState {
+        id: music.to_string_lossy().into_owned(),
+        name: "music".into(),
+        local: "~/Sync/music".into(),
+        remote: "/Music".into(),
+        state: PairState::Error,
+        error: Some("other_client".into()),
+        reason: Some(reason.into()),
+        ..Default::default()
+    });
+    let rows = places_of(&mut m);
+    assert!(rows.contains(&("nextcloud".into(), "music".into(), "error".into())));
+    let p = m.place_named("music").unwrap();
+    assert_eq!(p.detail, format!("~/Sync/music · {reason}"));
+    // Inside it, the header's chip gets the same words.
+    assert_eq!(m.nc_view(&music).unwrap().reason, reason);
+}

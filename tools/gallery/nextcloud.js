@@ -9,7 +9,7 @@
 // window size, or null for another page.
 //   g: {root, link, keys, mouse, fake}; g.nc: FilesNc
 
-const pages = ["FilesNcEmblems", "FilesNcHome", "FilesNcRootMenu", "FilesNcProblems", "FilesNcMenu", "FilesNcConflictMenu", "FilesNcToast", "FilesNcShare", "FilesNcShareShared", "FilesNcVersions", "FilesNcActivity", "FilesNcConflict", "FilesNcPlaces", "FilesNcServer"];
+const pages = ["FilesNcEmblems", "FilesNcHome", "FilesNcRootMenu", "FilesNcProblems", "FilesNcFailed", "FilesNcMenu", "FilesNcConflictMenu", "FilesNcToast", "FilesNcShare", "FilesNcShareShared", "FilesNcVersions", "FilesNcActivity", "FilesNcConflict", "FilesNcPlaces", "FilesNcServer"];
 
 const T = 1796895600;
 
@@ -170,6 +170,15 @@ function setUp(name, g) {
         }
     case "FilesNcProblems":
         docs(g, "problems", 7);
+        return big;
+    case "FilesNcFailed":
+        // A failed synced folder: the chip says why (the service's reason).
+        docs(g, "all", 7, {
+            nextcloud: nc("all", {
+                state: "error",
+                reason: "The server can't deliver one file: Pertam-12345d60133.vx2 (it may be missing on the server)"
+            })
+        });
         return big;
     case "FilesNcMenu":
         docs(g, "all", 6);

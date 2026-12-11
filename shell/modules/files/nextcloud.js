@@ -105,13 +105,20 @@ function key(panel, k, cursor, side, step) {
 
 // The header's chip in a synced folder: where it is on the server, or
 // with `emblems = "problems"` (NF3) how the folder is ("Synced 2 min ago ·
-// 2 conflicts"). {icon, text, state}; null: none (on the server the
+// 2 conflicts"); a failed folder its reason. {icon, text, state}; null: none (on the server the
 // server's chip says it).
 //   nc: the view's `nextcloud`; now: Unix seconds
 function chip(nc, now) {
     if (!nc || nc.server)
         return null;
     const conflicts = nc.conflicts > 0 ? " · " + nc.conflicts + " conflict" + (nc.conflicts === 1 ? "" : "s") : "";
+    // A failed folder says why (the service's reason) with every emblems setting.
+    if (nc.state === "error" && (nc.reason ?? "") !== "")
+        return {
+            icon: "cloud_off",
+            text: nc.reason + conflicts,
+            state: "error"
+        };
     if (nc.emblems !== "problems")
         return {
             icon: "cloud",
