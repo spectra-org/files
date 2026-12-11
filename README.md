@@ -11,7 +11,7 @@ A file manager for Linux that works like [yazi](https://github.com/sxyazi/yazi):
 | Devices | drives and phones: mount, unmount, eject, LUKS |
 | Phones | with [Spectra Connect](https://github.com/spectra-org/connect) (KDE Connect): send files (`g s`, the right-click menu), its storage in Places |
 | Servers | sftp, smb, WebDAV and ftp through GVfs; root over ssh and sudo |
-| Nextcloud | with Spectra's Nextcloud sync service: sync states on the icons, share links, versions, activity, conflicts; your account in Places |
+| Nextcloud | with Spectra's Nextcloud sync service: sync states on the icons, share links, versions, activity, conflicts; your account in Places. Without it, the official Nextcloud desktop client's states and menu, as in Dolphin and Nautilus |
 | File dialogs | Open and Save for any app that uses the FileChooser portal |
 
 ## Install
@@ -34,6 +34,10 @@ services.gvfs.enable = true;
 Then `spectra-files app`, or bind it in Hyprland: `hl.bind("SUPER + E", hl.dsp.exec_cmd("spectra-files app toggle"))`.
 
 Settings go under `programs.spectra.files.settings` or in `~/.config/spectra/files.toml`. Every setting: https://spectra-org.github.io/apps/files. Everything it does, the CLI and how it works inside: `docs/details.md`.
+
+## Files on another desktop
+
+Files needs nothing of Spectra's shell. On KDE Plasma (or GNOME) with home-manager, `programs.spectra.files.enable = true;` is all: with the official Nextcloud desktop client running, Files shows its sync states on the icons and its menu under "Nextcloud ▸" (the actions open the client's own windows), as Dolphin and Nautilus do. A branded client: `nextcloud.client = "<its name>"`. Spectra's own sync service ([nextcloud](https://github.com/spectra-org/nextcloud)) and [Connect](https://github.com/spectra-org/connect) are optional extras; while Spectra's sync service runs, Files uses it instead of the client.
 
 ## Licence
 
