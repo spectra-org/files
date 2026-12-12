@@ -425,3 +425,21 @@ fn a_failed_folder_says_why_in_places() {
     // Inside it, the header's chip gets the same words.
     assert_eq!(m.nc_view(&music).unwrap().reason, reason);
 }
+
+// A synced folder in Places says nothing next to its path: the badge says
+// it; other states keep their words.
+#[test]
+fn a_synced_folder_in_places_has_no_synced_word() {
+    let (_t, h, mut m) = setup();
+    let music = h.join("Sync/music");
+    std::fs::create_dir_all(&music).unwrap();
+    m.nc.state.as_mut().unwrap().folders.push(FolderState {
+        id: music.to_string_lossy().into_owned(),
+        name: "music".into(),
+        local: "~/Sync/music".into(),
+        remote: "/Music".into(),
+        ..Default::default()
+    });
+    let _ = places_of(&mut m);
+    assert_eq!(m.place_named("music").unwrap().detail, "~/Sync/music");
+}

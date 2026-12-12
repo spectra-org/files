@@ -28,10 +28,11 @@ fn states(f: &FolderState) -> (&'static str, &'static str) {
     (state, nc)
 }
 
-/// A synced folder's state in words (Places' caption).
+/// A synced folder's state in words (Places' caption); synced says
+/// nothing, its badge does.
 fn words(state: &str) -> &'static str {
     match state {
-        "idle" => "synced",
+        "idle" => "",
         "paused" => "paused",
         "pending" => "changes waiting",
         "syncing" => "syncing",
@@ -47,6 +48,15 @@ fn caption(f: &FolderState, state: &str) -> String {
     match (state, &f.reason) {
         ("error", Some(r)) => r.clone(),
         _ => words(state).into(),
+    }
+}
+
+/// `detail` with the caption after a ` · `, or alone; nothing to add: as is.
+fn with_caption(detail: &str, caption: String) -> String {
+    match (detail.is_empty(), caption.is_empty()) {
+        (_, true) => detail.into(),
+        (true, false) => caption,
+        (false, false) => format!("{detail} · {caption}"),
     }
 }
 
@@ -116,7 +126,7 @@ impl Manager {
                 section: "nextcloud".into(),
                 kind: "ncfolder".into(),
                 name: f.name.clone(),
-                detail: format!("{} · {}", f.local, caption(f, state)),
+                detail: with_caption(&f.local, caption(f, state)),
                 path: f.id.clone(),
                 mounted: true,
                 nc: nc.into(),
@@ -137,11 +147,7 @@ impl Manager {
             };
             let (state, nc) = states(f);
             p.nc = nc.into();
-            p.detail = if p.detail.is_empty() {
-                caption(f, state)
-            } else {
-                format!("{} · {}", p.detail, caption(f, state))
-            };
+            p.detail = with_caption(&p.detail, caption(f, state));
         }
     }
 }
