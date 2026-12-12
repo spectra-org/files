@@ -13,6 +13,7 @@ import "pick.js" as Pick
 import "archives.js" as Archives
 import "phone.js" as Phone
 import "nextcloud.js" as Nextcloud
+import "ncskip.js" as NcSkip
 
 // The files window off-screen with fake data (render.sh): one page per
 // state of mockup FilesApp (153, FM1), each written as a PNG.
@@ -23,7 +24,7 @@ ShellRoot {
     readonly property string style: Quickshell.env("GALLERY_STYLE") || "filled"
     readonly property string tmp: Quickshell.env("GALLERY_TMP") || "/tmp"
     readonly property string cwd: tmp + "/Pictures/Holiday 2026"
-    readonly property var all: ["FilesWindow", "FilesVisual", "FilesTasks", "FilesRename", "FilesHelp", "FilesImage", "FilesWhich", "FilesConfirm", "FilesPlaces", "FilesConnect", "FilesPassword", "FilesHostKey", "FilesRemote", "FilesPins", "FilesRoot", "FilesSudo", "FilesShare", "FilesIcons", "FilesHover", "FilesMenu", "FilesDrag"].concat(Toolbar.pages, Phase2.pages, Search.pages, Groups.pages, ["FilesPicker"], Pick.pages, Archives.pages, Phone.pages, Nextcloud.pages)
+    readonly property var all: ["FilesWindow", "FilesVisual", "FilesTasks", "FilesRename", "FilesHelp", "FilesImage", "FilesWhich", "FilesConfirm", "FilesPlaces", "FilesConnect", "FilesPassword", "FilesHostKey", "FilesRemote", "FilesPins", "FilesRoot", "FilesSudo", "FilesShare", "FilesIcons", "FilesHover", "FilesMenu", "FilesDrag"].concat(Toolbar.pages, Phase2.pages, Search.pages, Groups.pages, ["FilesPicker"], Pick.pages, Archives.pages, Phone.pages, Nextcloud.pages, NcSkip.pages)
     readonly property var pages: {
         const want = (Quickshell.env("GALLERY_PAGES") || "").split(",").filter(p => p !== "");
         // FilesStates: every state page.
@@ -105,7 +106,7 @@ ShellRoot {
             fake: Fake,
             nc: FilesNc
         };
-        const paged = Toolbar.setUp(name, g) ?? Phase2.setUp(name, g) ?? Search.setUp(name, g) ?? Groups.setUp(name, g) ?? Pick.setUp(name, g) ?? Archives.setUp(name, g) ?? Phone.setUp(name, g) ?? Nextcloud.setUp(name, g);
+        const paged = Toolbar.setUp(name, g) ?? Phase2.setUp(name, g) ?? Search.setUp(name, g) ?? Groups.setUp(name, g) ?? Pick.setUp(name, g) ?? Archives.setUp(name, g) ?? Phone.setUp(name, g) ?? Nextcloud.setUp(name, g) ?? NcSkip.setUp(name, g);
         if (paged !== null)
             return paged;
         const small = Qt.size(680, 440);

@@ -548,6 +548,24 @@ ShellRoot {
                 server: true
             }
         }).find(x => x.key === "nextcloud").sub.map(x => x.key), ["ncadd", "ncshare", "ncoptions", "nclink", "ncbrowser"]);
+        // A subfolder out of sync and back (180, FM1 and NS1).
+        const skipSub = (n, nc) => Mn.files({
+                row: {
+                    n: n,
+                    d: true,
+                    nc: nc
+                },
+                path: "/p/" + n,
+                yanked: 0,
+                nc: Object.assign({}, ncv, {
+                    config_skips: ["Raw"]
+                })
+            }).find(x => x.key === "nextcloud").sub;
+        const fm1 = skipSub("Screenshots", "synced");
+        eq("FM1: a subfolder leads with Don't sync this folder…", fm1.slice(0, 2).map(x => [x.key, x.gap]), [["ncskip", false], ["ncshare", true]]);
+        eq("NS1: a skipped folder's copy", skipSub("Wallpapers", "skipped").map(x => [x.key, x.off ?? ""]), [["ncunskip", ""], ["ncbrowser", ""]]);
+        eq("NS1: a config skip is off", skipSub("Raw", "skipped")[0].off, "Set in the config");
+        eq("the skip items run the service's commands", fm1.concat(skipSub("Wallpapers", "skipped")).every(x => x.run.every(c => doc.service.includes(K.nameOf(c)))), true);
         eq("no Nextcloud outside a synced folder", Mn.files({
             row: {
                 n: "a"

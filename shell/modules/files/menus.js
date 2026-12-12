@@ -205,10 +205,27 @@ function groups(gs) {
 function nextcloud(c) {
     const nc = c.nc ?? {};
     const dir = c.row?.d ?? false;
+    const browser = item("ncbrowser", "Open in browser", "open_in_new", ["nc_browser"]);
+    // A skipped folder's copy here (180, NS1), or inside one: nothing
+    // syncs there; one set in the config can't be synced again from here.
+    const config = (nc.config_skips ?? []).includes(c.row?.n);
+    if (c.row?.nc === "skipped")
+        return [item("ncunskip", config ? "Sync again" : "Sync this folder again…", "cloud_download", ["nc_unskip_folder"], {
+                off: config ? "Set in the config" : ""
+            }), Object.assign(browser, {
+                gap: true
+            })];
+    if (nc.skipped)
+        return [browser];
     const out = [];
     if (nc.server && dir)
         out.push(item("ncadd", "Sync this folder…", "sync", ["nc_add_folder"]));
-    out.push(item("ncshare", "Copy share link", "link", ["nc_share"]), item("ncoptions", "Share options…", "group_add", ["nc_share_options"]), item("nclink", "Copy internal link", "tag", ["nc_internal_link"]), item("ncbrowser", "Open in browser", "open_in_new", ["nc_browser"]));
+    // FM1: a subfolder out of sync (its copy here to the trash, 180).
+    if (!nc.server && dir && (c.row?.nc ?? "") !== "")
+        out.push(item("ncskip", "Don't sync this folder…", "cloud_off", ["nc_skip_folder"]));
+    out.push(item("ncshare", "Copy share link", "link", ["nc_share"], {
+        gap: out.length > 0
+    }), item("ncoptions", "Share options…", "group_add", ["nc_share_options"]), item("nclink", "Copy internal link", "tag", ["nc_internal_link"]), browser);
     if (!dir && !nc.server)
         out.push(item("ncversions", "Versions…", "history", ["nc_versions"]));
     if (nc.activity)

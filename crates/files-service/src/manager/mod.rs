@@ -227,6 +227,9 @@ pub const COMMANDS: &[&str] = &[
     "nc_resume",
     "nc_conflict",
     "nc_add_folder",
+    // A subfolder out of sync and back (180, FM1 and NS1).
+    "nc_skip_folder",
+    "nc_unskip_folder",
     "nc_close",
     // The official client's menu items (179 OM1): `nc_client <COMMAND>`.
     "nc_client",

@@ -102,7 +102,8 @@ Singleton {
                 conflict: "priority_high",
                 error: "close",
                 shared: "share",
-                paused: "pause"
+                paused: "pause",
+                skipped: "cloud_off"
             })[state] ?? "";
     }
     function ncTint(state: string): color {
@@ -131,7 +132,8 @@ Singleton {
                 conflict: "Conflict",
                 error: "Error",
                 paused: "Paused",
-                ignored: "Not synced (ignored)"
+                ignored: "Not synced (ignored)",
+                skipped: "Not synced: the copy here is yours"
             })[state] ?? "";
     }
     // The badge a row shows under `[nextcloud] emblems` (all | problems |

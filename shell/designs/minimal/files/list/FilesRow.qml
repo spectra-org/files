@@ -41,10 +41,13 @@ Item {
     // Places) shows its state at the end instead.
     property string emblems: ""
 
+    // A skipped Nextcloud folder (180, NS1): grey, "not synced" at the end.
+    readonly property bool skipped: (root.row?.sec ?? "") === "" && root.row?.nc === "skipped"
+
     signal outClicked
 
     implicitHeight: FilesLook.row
-    readonly property real extras: (pin.visible ? pin.width + Look.space.sm : 0) + (saveChip.visible ? saveChip.width + Look.space.sm : 0) + (rootChip.visible ? rootChip.width + Look.space.sm : 0) + (hid.visible ? hid.width + Look.space.sm : 0) + (out.visible ? out.width + Look.space.sm : 0) + (ncTail.visible ? ncTail.width + Look.space.sm : 0)
+    readonly property real extras: (pin.visible ? pin.width + Look.space.sm : 0) + (saveChip.visible ? saveChip.width + Look.space.sm : 0) + (rootChip.visible ? rootChip.width + Look.space.sm : 0) + (hid.visible ? hid.width + Look.space.sm : 0) + (out.visible ? out.width + Look.space.sm : 0) + (ncTail.visible ? ncTail.width + Look.space.sm : 0) + (ncSkip.visible ? ncSkip.width + Look.space.sm : 0)
 
     Rectangle {
         anchors.fill: parent
@@ -95,7 +98,7 @@ Item {
                 anchors.centerIn: parent
                 name: FilesLook.icon(root.row?.k ?? "file")
                 // Every folder in the one accent, whatever its own icon.
-                color: FilesLook.tint(root.row?.d ? "folder" : (root.row?.k ?? "file"))
+                color: root.skipped ? Theme.outline : FilesLook.tint(root.row?.d ? "folder" : (root.row?.k ?? "file"))
                 filled: true
             }
             // A Nextcloud state's badge on the icon (174, NF1), ringed in
@@ -212,6 +215,26 @@ Item {
             accessibleName: root.row?.out ?? ""
             contentColor: root.cursor ? Theme.onPrimaryContainer : Theme.onSurfaceVariant
             onClicked: root.outClicked()
+        }
+        // A skipped Nextcloud folder's copy here (180, NS1): "not synced".
+        Row {
+            id: ncSkip
+            anchors.verticalCenter: parent.verticalCenter
+            visible: root.skipped
+            spacing: Look.space.xs
+            Icon {
+                anchors.verticalCenter: parent.verticalCenter
+                name: "cloud_off"
+                size: Look.icon.sm
+                color: skipLabel.color
+            }
+            Label {
+                id: skipLabel
+                anchors.verticalCenter: parent.verticalCenter
+                role: "caption"
+                text: "not synced"
+                color: root.cursor ? Theme.onPrimaryContainer : Theme.outline
+            }
         }
         // A synced Nextcloud folder in Places (NP1), under NEXTCLOUD or a
         // place that is one (~/Documents): its state at the end.

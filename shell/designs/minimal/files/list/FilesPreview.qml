@@ -51,7 +51,7 @@ Rectangle {
         const where = ["On the server", nc.remote.replace(/\/$/, "") + "/" + h.n];
         if (nc.server)
             return [["Nextcloud", h.nc ? "A synced folder" : "On the server only"], where];
-        const words = FilesLook.ncWords(h.nc ?? "");
+        const words = (nc.config_skips ?? []).includes(h.n) && h.nc === "skipped" ? "Not synced: set in nextcloud.toml" : FilesLook.ncWords(h.nc ?? "");
         // The official client (179): its state; it says nothing of the server.
         if (nc.client)
             return words === "" ? [] : [["Nextcloud", words + (h.ncs ? " · shared" : "")], ["Synced by", "The Nextcloud desktop client"]];

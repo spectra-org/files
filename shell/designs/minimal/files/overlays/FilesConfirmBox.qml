@@ -25,17 +25,24 @@ FilesOverlay {
     iconColor: ask?.danger ? Theme.error : Theme.primary
     title: ask?.title ?? ""
     keys: pick ? [["j k", "move"], ["Enter", ask?.icon === "smartphone" ? "send" : "open", "<Enter>"], ["Esc", "cancel", "<Esc>"]] : [["n", "cancel", "n"], ["y", ask?.icon === "save_as" ? "save over" : ask?.danger ? "delete" : "yes", "y"]]
-    height: FilesLook.bar + (ask?.body ? Look.control.sm : 0) + Math.min(lines.length, maxLines) * Look.control.sm + Look.space.sm + Look.control.md
+    height: FilesLook.bar + bodyLabel.height + Math.min(lines.length, maxLines) * Look.control.sm + Look.space.sm + Look.control.md
 
-    Label {
+    // A long body wraps; one line keeps the row height.
+    Item {
         id: bodyLabel
         visible: (root.ask?.body ?? "") !== ""
         x: Look.space.lg
-        height: visible ? Look.control.sm : 0
-        verticalAlignment: Text.AlignVCenter
-        role: "bodySmall"
-        color: Theme.onSurfaceVariant
-        text: root.ask?.body ?? ""
+        width: parent.width - 2 * Look.space.lg
+        height: visible ? Math.max(Look.control.sm, bodyText.implicitHeight + Look.space.sm) : 0
+        Label {
+            id: bodyText
+            anchors.verticalCenter: parent.verticalCenter
+            width: parent.width
+            wrapMode: Text.WordWrap
+            role: "bodySmall"
+            color: Theme.onSurfaceVariant
+            text: root.ask?.body ?? ""
+        }
     }
     StyledListView {
         id: list

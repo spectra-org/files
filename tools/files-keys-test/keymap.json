@@ -2862,6 +2862,8 @@
     "nc_resume",
     "nc_conflict",
     "nc_add_folder",
+    "nc_skip_folder",
+    "nc_unskip_folder",
     "nc_close",
     "nc_client"
   ],
