@@ -152,7 +152,9 @@ impl Manager {
             let fresh: Vec<String> = list
                 .iter()
                 // A phone is mounted only when asked for, once per folder: no news.
-                .filter(|d| !d.network && !d.root && d.path.is_some())
+                // Internal drives (fstab's /mnt/data) are mounted at boot and
+                // show up late at every start: only removable ones are news.
+                .filter(|d| !d.network && !d.root && d.removable && d.path.is_some())
                 .filter(|d| !d.id.starts_with(crate::places::connect::PREFIX))
                 .filter(|d| {
                     !self

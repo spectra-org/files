@@ -22,6 +22,19 @@ fn usb(mounted: bool, free: u64) -> Device {
     }
 }
 
+/// An internal drive mounted from fstab (`/mnt/games`): never news.
+fn fixed() -> Device {
+    Device {
+        id: "vol:games".into(),
+        name: "games".into(),
+        kind: "drive".into(),
+        path: Some(PathBuf::from("/mnt/games")),
+        size: 1_000_000_000_000,
+        can_unmount: true,
+        ..Default::default()
+    }
+}
+
 /// A window's rows of Places once they show `want`.
 async fn places_rows(
     w: &mut Link,
@@ -88,7 +101,8 @@ async fn drives_reach_the_window_and_notify() {
         assert!(t0.elapsed() < Duration::from_secs(1), "within a second");
 
         // Mounted again while the window looked away: notified each time.
-        emit(MountEvent::Devices(vec![usb(true, 1)]));
+        // An internal drive showing up mounted (fstab, late at start): no news.
+        emit(MountEvent::Devices(vec![usb(true, 1), fixed()]));
         let rows = places_rows(&mut w, |r| r.iter().any(|x| x.name == "KINGSTON")).await;
         // U on it: safe to remove once the port says it is done.
         let i = rows.iter().position(|x| x.name == "KINGSTON").unwrap();
