@@ -51,6 +51,14 @@ pub struct NcView {
     /// The hovered row's name `menu` is for (empty: none yet).
     #[serde(default, skip_serializing_if = "String::is_empty")]
     pub menu_for: String,
+    /// Folders listed here that the config's `skip` leaves out (180): their
+    /// "Sync this folder again…" is off ("Set in nextcloud.toml").
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub config_skips: Vec<String>,
+    /// The tab's folder is a skipped one (180) or inside one: its files
+    /// are not synced.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub skipped: bool,
 }
 
 /// A synced folder listed in the tab's folder (its own row, outside the

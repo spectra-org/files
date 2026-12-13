@@ -15,7 +15,9 @@ use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 
 use spectra_files_core::config::Emblems;
-use spectra_nextcloud_core::model::{FolderState, NextcloudState, PairState, PathState};
+use spectra_nextcloud_core::model::{
+    FolderState, NextcloudState, PairState, PathState, SkippedFolder,
+};
 use spectra_nextcloud_core::protocol::{ClientMsg, ServerMsg};
 
 /// What the link says to the core.
@@ -73,6 +75,21 @@ pub enum Want {
     AddFolder,
     /// The account's WebDAV address (Places' account row).
     Browse,
+    /// What skipping a folder does here, for its confirmation (180).
+    SkipPreview {
+        folder: String,
+        path: String,
+        remote: String,
+    },
+    SkipFolder,
+    /// A skipped folder's size on the server (its parent's `subfolders`),
+    /// for "Sync this folder again…"'s confirmation.
+    UnskipSize {
+        folder: String,
+        path: String,
+        remote: String,
+    },
+    UnskipFolder,
 }
 
 #[derive(Default)]
@@ -194,6 +211,15 @@ impl Nc {
         })
     }
 
+    /// The skipped folder (180) `p` is or is inside, with whether it is
+    /// `p` itself.
+    pub fn skipped_at<'a>(&self, p: &Place<'a>) -> Option<(&'a SkippedFolder, bool)> {
+        p.folder.skipped_folders.iter().find_map(|s| {
+            let at = Path::new(s.path.trim_matches('/'));
+            p.rel.starts_with(at).then(|| (s, p.rel == at))
+        })
+    }
+
     /// A pair's own folder's state as a row shows it (`None`: `path` is no
     /// pair's folder).
     pub fn root_state(&self, path: &Path) -> Option<&'static str> {
@@ -217,7 +243,17 @@ impl Nc {
         if let Some(s) = self.root_state(&dir.join(name)) {
             return Some((s.into(), false));
         }
-        self.place(dir)?;
+        let p = self.place(dir)?;
+        if self.skipped_at(&p).is_some() {
+            return None;
+        }
+        let child = Place {
+            rel: p.rel.join(name),
+            ..p
+        };
+        if self.skipped_at(&child).is_some() {
+            return Some(("skipped".into(), false));
+        }
         let (s, shared) = self
             .dirs
             .get(dir)

@@ -25,6 +25,7 @@ fn words(kind: &str) -> &str {
         "no_account" => "No Nextcloud account",
         "trash" => "Could not move it to the trash",
         "rename" => "Could not rename the copy",
+        "in_config" => "Set in nextcloud.toml: change it there",
         _ => "Nextcloud: something went wrong",
     }
 }
@@ -38,7 +39,9 @@ impl Manager {
             | ServerMsg::Shares { seq, .. }
             | ServerMsg::Versions { seq, .. }
             | ServerMsg::Activity { seq, .. }
-            | ServerMsg::File { seq, .. } => *seq,
+            | ServerMsg::File { seq, .. }
+            | ServerMsg::SkipPreview { seq, .. }
+            | ServerMsg::Subfolders { seq, .. } => *seq,
             _ => return,
         };
         let Some(Waiting { sid, what }) = self.nc.waiting.remove(&seq) else {
@@ -160,6 +163,15 @@ impl Manager {
                     "Sync paused"
                 };
                 self.notice(&sid, "info", s);
+            }
+            (
+                w @ (Want::SkipPreview { .. }
+                | Want::SkipFolder
+                | Want::UnskipSize { .. }
+                | Want::UnskipFolder),
+                m,
+            ) => {
+                self.nc_skip_answer(&sid, w, m);
             }
             (Want::AddFolder, ServerMsg::Done { .. }) => {
                 self.notice(&sid, "info", "Added: it syncs from now on");

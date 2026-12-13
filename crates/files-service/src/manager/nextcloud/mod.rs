@@ -10,6 +10,7 @@ mod answers;
 mod client;
 mod panels;
 mod places;
+mod skip;
 
 use std::path::{Path, PathBuf};
 
@@ -36,6 +37,13 @@ pub enum Asked {
     /// "Sync this folder…": where (`remote` on the server).
     AddFolder {
         remote: String,
+    },
+    /// "Don't sync this folder…" (`unskip`: "Sync this folder again…")
+    /// confirmed: the pair's id and the path in it.
+    Skip {
+        folder: String,
+        path: String,
+        unskip: bool,
     },
 }
 
@@ -118,7 +126,11 @@ impl Manager {
         let emblems = self.cfg.nextcloud.emblems.as_str().to_string();
         if let Some(p) = self.nc.place(dir) {
             let f = p.folder;
+            let skipped = self.nc.skipped_at(&p).is_some();
+            let config_skips = skip::config_skips(f, &p.rel);
             return Some(NcView {
+                skipped,
+                config_skips,
                 folder: f.name.clone(),
                 remote: p.remote,
                 state: if f.paused {
@@ -283,6 +295,8 @@ impl Manager {
             "nc_activity" => self.nc_activity_cmd(sid),
             "nc_conflict" => self.nc_conflict_cmd(sid, c),
             "nc_add_folder" => self.nc_add_folder(sid),
+            "nc_skip_folder" => self.nc_skip_folder(sid),
+            "nc_unskip_folder" => self.nc_unskip_folder(sid),
             _ => {}
         }
     }
@@ -387,6 +401,11 @@ impl Manager {
     pub(crate) fn nc_answered(&mut self, sid: &str, asked: Asked, value: &str) {
         let v = value.trim().to_string();
         match asked {
+            Asked::Skip {
+                folder,
+                path,
+                unskip,
+            } => self.nc_skip_confirmed(sid, folder, path, unskip),
             Asked::AddFolder { remote } => {
                 let local = (!v.is_empty()).then_some(v);
                 self.nc

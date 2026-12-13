@@ -73,7 +73,8 @@ pub struct Row {
     /// Inside a synced Nextcloud folder (174): `synced`, `pending`,
     /// `syncing`, `error`, `conflict` (a folder: the worst inside it), or
     /// `paused` (a synced folder itself), or `ignored` (left out by the
-    /// official client, 179); empty elsewhere.
+    /// official client, 179), or `skipped` (a subfolder that doesn't sync,
+    /// 180: its copy here); empty elsewhere and inside a skipped folder.
     #[serde(rename = "nc", default, skip_serializing_if = "String::is_empty")]
     pub nc: String,
     /// Shared from the server (a link or people), beside `nc`.
