@@ -10,7 +10,8 @@ Scope {
     FilesWindow {
         picker: true
         open: true
-        screen: Quickshell.screens.find(s => s.name === FilesPicker.screen) ?? Quickshell.screens[0]
+        // Without Hyprland the desktop picks the output.
+        screen: Quickshell.env("HYPRLAND_INSTANCE_SIGNATURE") ? (Quickshell.screens.find(s => s.name === FilesPicker.screen) ?? Quickshell.screens[0]) : null
     }
     Connections {
         target: FilesLink
