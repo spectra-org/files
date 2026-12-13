@@ -41,6 +41,9 @@ ShellRoot {
     }
 
     function reset(o: var): void {
+        host.ownControls = false;
+        host.frameless = false;
+        host.maximized = false;
         FilesLink.live = false;
         FilesLink.keymap = keymap;
         FilesLink.rows = {
@@ -104,7 +107,8 @@ ShellRoot {
             keys: FilesKeys,
             mouse: FilesMouse,
             fake: Fake,
-            nc: FilesNc
+            nc: FilesNc,
+            host: host
         };
         const paged = Toolbar.setUp(name, g) ?? Phase2.setUp(name, g) ?? Search.setUp(name, g) ?? Groups.setUp(name, g) ?? Pick.setUp(name, g) ?? Archives.setUp(name, g) ?? Phone.setUp(name, g) ?? Nextcloud.setUp(name, g) ?? NcSkip.setUp(name, g);
         if (paged !== null)
@@ -438,7 +442,12 @@ ShellRoot {
             Qt.callLater(root.next);
         })
     }
+    // The window the pages draw in; a page sets how the desktop frames it
+    // (179 WC1: AppWindow's `ownControls`, `frameless`).
     FloatingWindow {
+        id: host
+        property bool ownControls: false
+        property bool frameless: false
         implicitWidth: 1600
         implicitHeight: 900
         color: Theme.surface

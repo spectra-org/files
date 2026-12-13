@@ -102,6 +102,7 @@ impl Manager {
                 close: cfg.window.close.as_str().into(),
                 sharing: cfg.modes.sharing.as_str().into(),
                 nc_emblems: cfg.nextcloud.emblems.as_str().into(),
+                decorations: cfg.window.decorations.as_str().into(),
             },
             pick: s.pick.as_ref().map(|p| {
                 let mut i = p.info(s.filter, &s.choices);

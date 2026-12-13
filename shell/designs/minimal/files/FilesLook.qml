@@ -37,6 +37,10 @@ Singleton {
     readonly property int searchWidth: 220
     readonly property int menuWidth: 280
     readonly property int narrow: 880
+    // Without the desktop's title bar (179 WC1) the path (crumbs and the
+    // click beside them, the path bar) stops here so the header keeps a
+    // stretch that moves the window.
+    readonly property int pathMax: 560
     readonly property int tipDelay: 500
 
     readonly property var icons: ({

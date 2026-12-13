@@ -9,6 +9,7 @@ let
     path = o.req { type = t.str; description = "`~/…` or an absolute path."; };
   }; };
   d.Close = t.enum [ "hide" "quit" ];
+  d.Decorations = t.enum [ "auto" "app" "system" "none" ];
   d.Emblems = t.enum [ "all" "problems" "off" ];
   d.FolderSort = t.submodule { options = {
     by = o.opt { type = d.SortBy; description = "How the list is sorted (yazi's `sort_by`)."; rust = null; };
@@ -121,6 +122,7 @@ let
   }; };
   d.WindowConfig = t.submodule { options = {
     close = o.opt { type = d.Close; description = "Closing hides the window (the process stays) or ends the app."; rust = "hide"; };
+    decorations = o.opt { type = d.Decorations; description = "The window's title bar and buttons (179 WC1): `auto` draws the\nwindow's own minimize, maximize and close in its header on a\nfloating desktop (KDE, GNOME) and nothing on a tiling one (Hyprland,\nsway, niri, river); `app` always the window's own buttons (no\ndesktop title bar); `system` the desktop's title bar; `none`\nneither (the header still moves the window, the edges resize)."; rust = "auto"; };
     window = o.opt { type = d.WindowPlace; description = "How the window is placed: opened at its size so Hyprland floats and\ncentres it, left to Hyprland (tiled), or to the user's rules."; rust = "float"; };
   }; };
   d.WindowPlace = t.enum [ "float" "tile" "rules" ];
@@ -145,7 +147,7 @@ in
   sort = o.opt { type = d.Sort; description = "`[sort]`: sorts per folder; a folder without one sorts as `[mgr]` says."; rust = { folder = [ { by = "btime"; dir_first = false; groups = "date"; linemode = "btime"; path = "download"; reverse = true; subfolders = false; } ]; remember = "state"; }; };
   tasks = o.opt { type = d.Tasks; description = "`[tasks]`: how many file operations run at once (yazi's `file_workers`)."; rust = { file_workers = 3; }; };
   terminal = o.opt { type = (t.listOf t.str); description = "The terminal that runs blocking openers (`block = true`, e.g.\n`$EDITOR`): its argv, the command follows."; rust = [ "xdg-terminal-exec" ]; };
-  window = o.opt { type = d.WindowConfig; description = "`[window]`: the window, its own Quickshell process like the music app."; rust = { close = "hide"; window = "float"; }; };
+  window = o.opt { type = d.WindowConfig; description = "`[window]`: the window, its own Quickshell process like the music app."; rust = { close = "hide"; decorations = "auto"; window = "float"; }; };
   yazi_config = o.opt { type = d.YaziConfig; description = "Whether yazi's own config (`~/.config/yazi`) is read too: `off`\nonly so far (`read` comes later)."; rust = "off"; };
   zoxide = o.opt { type = d.Zoxide; description = "`[zoxide]`: yazi's zoxide plugin's setup (`Z` reads zoxide's list)."; rust = { update_db = true; }; };
 }

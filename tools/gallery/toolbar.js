@@ -3,11 +3,11 @@
 // The gallery's pages of the header's toolbar (156, MS1; mockup
 // FilesMouse): the main view with the View menu, the Places popup, a
 // selection's chips, New, the settings page, "Move to…" and the 800 px
-// window, the path bar (164: as it opens, narrow with an error, the cd
+// window, the window's own controls (179 WC1), the path bar (164: as it opens, narrow with an error, the cd
 // prompt's keys). setUp returns the window size, or null for another page.
 //   g: {root, files, link, keys, mouse, bar, fake}
 
-const pages = ["FilesToolbar", "FilesPlacesPop", "FilesChips", "FilesNew", "FilesSettings", "FilesCarry", "FilesNarrow", "FilesUndo", "FilesUndoMore", "FilesPathBar", "FilesPathBarNarrow", "FilesCdPaste", "FilesFieldSelect"];
+const pages = ["FilesToolbar", "FilesPlacesPop", "FilesChips", "FilesNew", "FilesSettings", "FilesCarry", "FilesNarrow", "FilesUndo", "FilesUndoMore", "FilesPathBar", "FilesPathBarNarrow", "FilesCdPaste", "FilesFieldSelect", "FilesWindowControls", "FilesWindowMax"];
 
 const places = [
     {
@@ -111,6 +111,15 @@ function setUp(name, g) {
         tabs: [g.fake.view(g.root.cwd).tabs[0], g.fake.view(g.root.cwd).tabs[2]]
     };
     switch (name) {
+    // Without the desktop's title bar (179 WC1): the window's own buttons
+    // at the header's end, the path capped; maximized: the restore icon.
+    case "FilesWindowControls":
+    case "FilesWindowMax":
+        g.root.reset(two);
+        g.host.ownControls = true;
+        g.host.frameless = true;
+        g.host.maximized = name === "FilesWindowMax";
+        return Qt.size(1200, 720);
     case "FilesToolbar":
         g.root.reset(two);
         g.mouse.openMenu("view", 1184, 44);

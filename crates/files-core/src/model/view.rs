@@ -32,6 +32,9 @@ pub struct ViewConf {
     /// a synced folder's own row in its parent too (174).
     #[serde(default)]
     pub nc_emblems: String,
+    /// `[window] decorations`: auto | app | system | none (179).
+    #[serde(default)]
+    pub decorations: String,
 }
 
 /// Everything small the window shows; the rows come apart (`Rows`).

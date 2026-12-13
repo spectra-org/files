@@ -41,6 +41,8 @@ Files needs nothing of Spectra's shell. On KDE Plasma (or GNOME) with home-manag
 
 The window there is the desktop's to place (the kit's AppWindow without Hyprland): it opens where the desktop puts new windows, at the size it was left at, maximized if it was closed maximized (`$XDG_STATE_HOME/spectra/files/window.json`, `"desktop"`); opening it again while it is open brings it to the current virtual desktop. `[window] window` (float, tile, rules) is for Hyprland only.
 
+Its title bar (WC1): on KDE, GNOME and other floating desktops the window asks for none and has its own minimize, maximize and close at the header's right end (close red on hover); the header's empty space moves the window (a double click maximizes), the edges resize, and the path stops at 560 px so that space stays. On Hyprland, sway, niri and river nothing changes. `[window] decorations = "auto" | "app" | "system" | "none"`: auto (default) as said, app always the window's own buttons, system the desktop's title bar, none neither. Without the title bar KWin's window menu is still Alt+F3.
+
 ## Licence
 
 GPL-3.0-only (`LICENSE`). Shared code comes from the [kit](https://github.com/spectra-org/kit); yazi's default keymap is vendored under its MIT licence (`CREDITS.md`).

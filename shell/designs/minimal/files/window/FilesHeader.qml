@@ -13,7 +13,9 @@ import "../../../../modules/files/nextcloud.js" as Nc
 // place), the folder (its parents dimmed, ~ for home; each folder a click
 // away, FilesCrumb), the tabs
 // (two or more, as yazi; × on the current and the hovered one), the
-// search field and New, View, Tasks (a badge while tasks run) and ⋯.
+// search field and New, View, Tasks (a badge while tasks run) and ⋯;
+// without the desktop's title bar (179 WC1) the window's minimize,
+// maximize and close after them, and the empty space moves the window.
 // Every button runs the command its key runs; its tooltip says the key.
 // Narrow: the crumbs shorten to … / folder, search and the tabs become
 // buttons.
@@ -48,7 +50,9 @@ Item {
     property bool narrow: false
     property bool editing: false
     readonly property real fieldX: lead.x + placesButton.x + placesButton.width + Look.space.sm
-    readonly property real fieldWidth: lead.x + lead.width - fieldX
+    // Without the desktop's title bar the path stops at pathMax (WC1).
+    readonly property real pathEnd: drag.active ? Math.min(lead.width, fieldX - lead.x + FilesLook.pathMax) : lead.width
+    readonly property real fieldWidth: lead.x + pathEnd - fieldX
 
     // On a server: the path inside the GVfs mount folder.
     readonly property string shownPath: {
@@ -82,6 +86,13 @@ Item {
     function open(kind: string, item: var, right: bool): void {
         const p = item.mapToItem(null, right ? item.width : 0, item.height + Look.space.xs);
         FilesBar.open(kind, p.x, p.y, right);
+    }
+
+    // The empty space moves the window when the desktop draws no title
+    // bar (179 WC1); on Hyprland it does nothing.
+    WindowDragArea {
+        id: drag
+        anchors.fill: parent
     }
 
     Row {
@@ -243,7 +254,7 @@ Item {
         // Beside the crumbs: a click opens the path bar.
         MouseArea {
             anchors.verticalCenter: parent.verticalCenter
-            width: Math.max(0, lead.width - x)
+            width: Math.max(0, root.pathEnd - x)
             height: Look.control.md
             visible: !root.editing
             cursorShape: Qt.IBeamCursor
@@ -348,6 +359,9 @@ Item {
             on: root.menu === "more"
             tip: "More"
             onClicked: root.open("more", moreButton, true)
+        }
+        WindowControls {
+            anchors.verticalCenter: parent.verticalCenter
         }
     }
 }

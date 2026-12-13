@@ -75,6 +75,15 @@ str_enum!(
     Close { Hide => "hide", Quit => "quit" } default Hide
 );
 str_enum!(
+    /// The window's title bar and buttons (179 WC1): `auto` draws the
+    /// window's own minimize, maximize and close in its header on a
+    /// floating desktop (KDE, GNOME) and nothing on a tiling one (Hyprland,
+    /// sway, niri, river); `app` always the window's own buttons (no
+    /// desktop title bar); `system` the desktop's title bar; `none`
+    /// neither (the header still moves the window, the edges resize).
+    Decorations { Auto => "auto", App => "app", System => "system", None => "none" } default Auto
+);
+str_enum!(
     /// Date groups (157): a label row before each day, week, month or
     /// year while the list is sorted by a time.
     Groups { Off => "off", Date => "date" } default Off
@@ -166,6 +175,7 @@ pub struct Modes {
 pub struct WindowConfig {
     pub window: WindowPlace,
     pub close: Close,
+    pub decorations: Decorations,
 }
 
 #[derive(Deserialize, Serialize, Debug, Clone, PartialEq, schemars::JsonSchema)]

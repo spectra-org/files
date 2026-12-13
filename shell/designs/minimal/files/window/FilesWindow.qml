@@ -21,6 +21,7 @@ AppWindow {
     memory: Paths.stateDir + (picker ? "/files/pick-" + FilesPicker.kind + ".json" : "/files/window.json")
     readonly property size wanted: picker ? FilesLook.pickSize : FilesLook.floatSize
     escCloses: false
+    decorations: FilesApp.decorations
     preferred: Qt.size(Math.round(Math.min(wanted.width, (screen?.width ?? wanted.width) * FilesLook.floatShare)), Math.round(Math.min(wanted.height, (screen?.height ?? wanted.height) * FilesLook.floatShare)))
     minimum: FilesLook.windowMin
     // The service tells finished tasks as notifications only when the
