@@ -1483,7 +1483,7 @@ dependencies = [
 [[package]]
 name = "spectra-accounts"
 version = "0.3.0"
-source = "git+https://github.com/spectra-org/kit?branch=master#31d4a818e0f7fab9f1dc2e55f90cb7f5a378d895"
+source = "git+https://github.com/spectra-org/kit?branch=master#ded75929b067c7e098cc3c96a75e0224c30580be"
 dependencies = [
  "serde",
  "serde_json",
@@ -1494,7 +1494,7 @@ dependencies = [
 [[package]]
 name = "spectra-build"
 version = "0.3.0"
-source = "git+https://github.com/spectra-org/kit?branch=master#31d4a818e0f7fab9f1dc2e55f90cb7f5a378d895"
+source = "git+https://github.com/spectra-org/kit?branch=master#ded75929b067c7e098cc3c96a75e0224c30580be"
 
 [[package]]
 name = "spectra-connect-core"
@@ -1566,7 +1566,7 @@ dependencies = [
 [[package]]
 name = "spectra-macros"
 version = "0.3.0"
-source = "git+https://github.com/spectra-org/kit?branch=master#31d4a818e0f7fab9f1dc2e55f90cb7f5a378d895"
+source = "git+https://github.com/spectra-org/kit?branch=master#ded75929b067c7e098cc3c96a75e0224c30580be"
 
 [[package]]
 name = "spectra-nextcloud-core"
@@ -1585,7 +1585,7 @@ dependencies = [
 [[package]]
 name = "spectra-qsapp"
 version = "0.3.0"
-source = "git+https://github.com/spectra-org/kit?branch=master#31d4a818e0f7fab9f1dc2e55f90cb7f5a378d895"
+source = "git+https://github.com/spectra-org/kit?branch=master#ded75929b067c7e098cc3c96a75e0224c30580be"
 dependencies = [
  "anyhow",
  "rustix",
@@ -1597,7 +1597,7 @@ dependencies = [
 [[package]]
 name = "spectra-rt"
 version = "0.3.0"
-source = "git+https://github.com/spectra-org/kit?branch=master#31d4a818e0f7fab9f1dc2e55f90cb7f5a378d895"
+source = "git+https://github.com/spectra-org/kit?branch=master#ded75929b067c7e098cc3c96a75e0224c30580be"
 dependencies = [
  "event-listener",
  "parking",
@@ -1608,7 +1608,7 @@ dependencies = [
 [[package]]
 name = "spectra-secret"
 version = "0.3.0"
-source = "git+https://github.com/spectra-org/kit?branch=master#31d4a818e0f7fab9f1dc2e55f90cb7f5a378d895"
+source = "git+https://github.com/spectra-org/kit?branch=master#ded75929b067c7e098cc3c96a75e0224c30580be"
 dependencies = [
  "oo7",
  "spectra-rt",
@@ -1618,7 +1618,7 @@ dependencies = [
 [[package]]
 name = "spectra-servicekit"
 version = "0.3.0"
-source = "git+https://github.com/spectra-org/kit?branch=master#31d4a818e0f7fab9f1dc2e55f90cb7f5a378d895"
+source = "git+https://github.com/spectra-org/kit?branch=master#ded75929b067c7e098cc3c96a75e0224c30580be"
 dependencies = [
  "anyhow",
  "async-signal",
