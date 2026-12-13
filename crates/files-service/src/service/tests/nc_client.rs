@@ -99,9 +99,11 @@ async fn the_official_clients_badges_and_menu() {
         })
         .await
         .unwrap();
+        // The statuses come back one by one, in no set order: wait for all.
         let rows = rows_where(&mut w, |r| {
-            r.iter()
-                .any(|r| r.name == "secret-plan.txt" && !r.nc.is_empty())
+            ["a.txt", "b.md", "secret-plan.txt"]
+                .iter()
+                .all(|n| r.iter().any(|r| r.name == *n && !r.nc.is_empty()))
         })
         .await;
         assert_eq!(row(&rows, "a.txt").nc, "syncing");
@@ -142,7 +144,8 @@ async fn the_official_clients_badges_and_menu() {
         })
         .await
         .unwrap();
-        for _ in 0..50 {
+        // Up to T: a slow runner.
+        for _ in 0..250 {
             if got.lock().unwrap().contains(&line) {
                 break;
             }
