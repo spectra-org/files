@@ -120,6 +120,8 @@ pub struct Manager {
     pub phones: Vec<spectra_files_core::model::Phone>,
     /// The connect app's socket (`phone_send`'s tasks connect to it).
     pub connect_socket: Option<PathBuf>,
+    /// Where `phone_send`'s tasks look for kdeconnectd without the app (179).
+    pub kde_bus: crate::places::connect::kde::Bus,
     /// The Nextcloud sync service as last heard (174).
     pub nc: crate::nextcloud::Nc,
     /// The official Nextcloud desktop client as last heard (179).
@@ -295,6 +297,7 @@ impl Manager {
             sorts: Default::default(),
             phones: Vec::new(),
             connect_socket: None,
+            kde_bus: Default::default(),
             nc: Default::default(),
             ncc: Default::default(),
             nc_panels: HashMap::new(),

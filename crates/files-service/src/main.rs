@@ -43,6 +43,7 @@ fn main() -> std::process::ExitCode {
 }
 
 async fn serve() -> anyhow::Result<()> {
+    use spectra_files::places::connect::kde::Bus;
     let phone = paths::connect_socket(&paths::env);
     service::serve(service::Opts {
         socket: cli::socket()?,
@@ -54,8 +55,9 @@ async fn serve() -> anyhow::Result<()> {
         watch: true,
         share: spectra_files::share::Env::from_process(),
         shutdown: spectra_servicekit::signal::shutdown()?,
-        mounts: Some(spectra_files::places::system(phone.clone())),
+        mounts: Some(spectra_files::places::system(phone.clone(), Bus::Session)),
         phone,
+        kdeconnect: Bus::Session,
         secrets: Some(Arc::new(spectra_secret::Keyring::session("Spectra files"))),
         state: paths::state_dir(&paths::env),
         places_env: Some(places_env()?),

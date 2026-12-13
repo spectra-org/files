@@ -9,7 +9,7 @@ A file manager for Linux that works like [yazi](https://github.com/sxyazi/yazi):
 | Archives | "Extract here" as yazi: zip, 7z, rar, tar and its compressions, …; encrypted ones ask their password |
 | Search | names (fd), contents (ripgrep), jumps (zoxide) |
 | Devices | drives and phones: mount, unmount, eject, LUKS |
-| Phones | with [Spectra Connect](https://github.com/spectra-org/connect) (KDE Connect): send files (`g s`, the right-click menu), its storage in Places |
+| Phones | through KDE Connect ([Spectra Connect](https://github.com/spectra-org/connect), else kdeconnectd itself): send files (`g s`, the right-click menu), its storage in Places |
 | Servers | sftp, smb, WebDAV and ftp through GVfs; root over ssh and sudo |
 | Nextcloud | with Spectra's Nextcloud sync service: sync states on the icons, share links, versions, activity, conflicts; your account in Places. Without it, the official Nextcloud desktop client's states and menu, as in Dolphin and Nautilus |
 | File dialogs | Open and Save for any app that uses the FileChooser portal |
@@ -37,7 +37,7 @@ Settings go under `programs.spectra.files.settings` or in `~/.config/spectra/fil
 
 ## Files on another desktop
 
-Files needs nothing of Spectra's shell. On KDE Plasma (or GNOME) with home-manager, `programs.spectra.files.enable = true;` is all: with the official Nextcloud desktop client running, Files shows its sync states on the icons and its menu under "Nextcloud ▸" (the actions open the client's own windows), as Dolphin and Nautilus do. A branded client: `nextcloud.client = "<its name>"`. Spectra's own sync service ([nextcloud](https://github.com/spectra-org/nextcloud)) and [Connect](https://github.com/spectra-org/connect) are optional extras; while Spectra's sync service runs, Files uses it instead of the client.
+Files needs nothing of Spectra's shell. On KDE Plasma (or GNOME) with home-manager, `programs.spectra.files.enable = true;` is all: with the official Nextcloud desktop client running, Files shows its sync states on the icons and its menu under "Nextcloud ▸" (the actions open the client's own windows), as Dolphin and Nautilus do. A branded client: `nextcloud.client = "<its name>"`. With KDE Connect running (Plasma starts kdeconnectd), Files lists the phones in reach in Places (their storage opens there) and sends files to them ("Send to <phone>", `g s`). Spectra's own sync service ([nextcloud](https://github.com/spectra-org/nextcloud)) and [Connect](https://github.com/spectra-org/connect) are optional extras; while one runs, Files uses it instead (Connect adds SMS and its own window).
 
 ## Licence
 

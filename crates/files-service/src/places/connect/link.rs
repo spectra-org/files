@@ -14,7 +14,7 @@ use spectra_rt::sync::mpsc::UnboundedReceiver;
 use spectra_rt::time::Instant;
 use spectra_servicekit::link::Link;
 
-use super::{map, wire};
+use super::{kde, map, wire};
 use crate::places::{Emit, MountEvent};
 
 /// From the adapter: an operation on phone `phone` (`n`: the row's folder).
@@ -25,14 +25,15 @@ pub enum Cmd {
 }
 
 impl Cmd {
-    fn op(&self) -> u64 {
+    pub fn op(&self) -> u64 {
         match self {
             Cmd::Mount { op, .. } | Cmd::Unmount { op, .. } => *op,
         }
     }
 }
 
-pub const NOT_RUNNING: &str = "spectra-connect is not running";
+/// Neither the connect app nor kdeconnectd answers.
+pub const NOT_RUNNING: &str = "neither spectra-connect nor kdeconnectd is running";
 
 /// Whether the adapter went away (the service stops).
 enum End {
@@ -40,27 +41,74 @@ enum End {
     Stop,
 }
 
+/// What Places and "Send to" were last told: a state comes on every
+/// battery tick, only changes go on.
+#[derive(Default)]
+pub struct Shown {
+    shown: bool,
+    last: (
+        Vec<crate::places::Device>,
+        Vec<spectra_files_core::model::Phone>,
+    ),
+}
+
+impl Shown {
+    pub fn show(&mut self, state: &[wire::Device], say: &impl Fn(MountEvent)) {
+        let now = (map::devices(state), map::phones(state));
+        if !self.shown || now != self.last {
+            say(MountEvent::Devices(now.0.clone()));
+            say(MountEvent::Phones(now.1.clone()));
+            self.last = now;
+        }
+        self.shown = true;
+    }
+
+    fn clear(&mut self, say: &impl Fn(MountEvent)) {
+        if self.shown {
+            say(MountEvent::Devices(Vec::new()));
+            say(MountEvent::Phones(Vec::new()));
+            self.shown = false;
+        }
+    }
+}
+
+/// The connect app while it answers; else kdeconnectd on `bus` while it
+/// runs (179); else no phone, and both are looked for again every `retry`.
 pub async fn run(
     socket: PathBuf,
+    bus: kde::Bus,
     mut rx: UnboundedReceiver<Cmd>,
     emit: Arc<Mutex<Emit>>,
     retry: Duration,
 ) {
     let say = |ev: MountEvent| (emit.lock().unwrap())(ev);
-    let mut shown = false;
+    let mut shown = Shown::default();
     let mut warned = false;
+    // One connection to the bus, kept: each look is one NameHasOwner.
+    let mut kdc = None;
     loop {
-        if let Ok(link) = Link::connect(&socket).await {
+        let mut link = Link::connect(&socket).await.ok();
+        if link.is_none() {
+            if kdc.is_none() {
+                kdc = bus.connect().await;
+            }
+            if let Some(k) = kdc.as_ref()
+                && k.running().await
+            {
+                match kde::session(k, &socket, &mut rx, &say, &mut shown, retry).await {
+                    kde::Ended::Stop => return,
+                    kde::Ended::Gone => {}
+                    kde::Ended::Socket(l) => link = Some(*l),
+                }
+            }
+        }
+        if let Some(link) = link {
             match session(link, &mut rx, &say, &mut shown, &mut warned).await {
                 End::Stop => return,
                 End::Lost => {}
             }
         }
-        if shown {
-            say(MountEvent::Devices(Vec::new()));
-            say(MountEvent::Phones(Vec::new()));
-            shown = false;
-        }
+        shown.clear(&say);
         let until = Instant::now() + retry;
         loop {
             spectra_rt::select! {
@@ -78,13 +126,12 @@ async fn session(
     mut link: Link,
     rx: &mut UnboundedReceiver<Cmd>,
     say: &impl Fn(MountEvent),
-    shown: &mut bool,
+    shown: &mut Shown,
     warned: &mut bool,
 ) -> End {
     let mut pending: HashMap<u64, Cmd> = HashMap::new();
     let mut state: Vec<wire::Device> = Vec::new();
     let mut seq = 0u64;
-    let mut last = (Vec::new(), Vec::new());
     let end = 'run: {
         if link.send(&wire::ClientMsg::hello()).await.is_err() {
             break 'run End::Lost;
@@ -104,14 +151,7 @@ async fn session(
                         }
                         wire::ServerMsg::State { state: s } => {
                             state = s.devices;
-                            // A state comes on every battery tick: only changes go on.
-                            let now = (map::devices(&state), map::phones(&state));
-                            if !*shown || now != last {
-                                say(MountEvent::Devices(now.0.clone()));
-                                say(MountEvent::Phones(now.1.clone()));
-                                last = now;
-                            }
-                            *shown = true;
+                            shown.show(&state, say);
                         }
                         wire::ServerMsg::Done { seq, error } => {
                             if let Some(c) = pending.remove(&seq) {
@@ -148,7 +188,7 @@ async fn session(
 
 /// An operation's end: a mount opens the row's folder (the state with the
 /// storage came before the `done`).
-fn ended(c: &Cmd, state: &[wire::Device], error: String) -> Result<Option<PathBuf>, String> {
+pub fn ended(c: &Cmd, state: &[wire::Device], error: String) -> Result<Option<PathBuf>, String> {
     if !error.is_empty() {
         return Err(error);
     }

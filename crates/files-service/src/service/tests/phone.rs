@@ -30,6 +30,7 @@ async fn a_window_sends_to_the_phone_and_a_host_never_sees_it() {
                 )
                 .with_connect(Box::new(ConnectMounts::start(
                     s2,
+                    Default::default(),
                     join.side(Side::Phone),
                     RETRY,
                 ))),

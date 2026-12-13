@@ -1,5 +1,44 @@
 {
   "nodes": {
+    "connect": {
+      "inputs": {
+        "crane": [
+          "crane"
+        ],
+        "flake-parts": [
+          "flake-parts"
+        ],
+        "git-hooks": [
+          "git-hooks"
+        ],
+        "import-tree": [
+          "import-tree"
+        ],
+        "kit": [
+          "kit"
+        ],
+        "nixpkgs": [
+          "nixpkgs"
+        ],
+        "treefmt-nix": [
+          "treefmt-nix"
+        ]
+      },
+      "locked": {
+        "lastModified": 1797034646,
+        "narHash": "sha256-UPQwH3/ngE9rL+W7unbmg2WO6PbwyvQnkdTWFKkUerI=",
+        "ref": "master",
+        "rev": "3984e9a0ba62562c2910f9e8cc4f919dda08eb01",
+        "revCount": 30,
+        "type": "git",
+        "url": "https://github.com/spectra-org/connect"
+      },
+      "original": {
+        "ref": "master",
+        "type": "git",
+        "url": "https://github.com/spectra-org/connect"
+      }
+    },
     "crane": {
       "locked": {
         "lastModified": 1794962885,
@@ -141,9 +180,9 @@
         "url": "https://github.com/spectra-org/nextcloud"
       },
       "original": {
+        "ref": "master",
         "type": "git",
-        "url": "https://github.com/spectra-org/nextcloud",
-        "ref": "master"
+        "url": "https://github.com/spectra-org/nextcloud"
       }
     },
     "nixpkgs": {
@@ -164,6 +203,7 @@
     },
     "root": {
       "inputs": {
+        "connect": "connect",
         "crane": "crane",
         "flake-parts": "flake-parts",
         "git-hooks": "git-hooks",

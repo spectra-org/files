@@ -49,10 +49,11 @@ pub enum Job {
         title: String,
         token: Option<u64>,
     },
-    /// Files handed to a phone through the connect app (shell decision 170):
+    /// Files handed to a phone through the connect app or kdeconnectd (shell decisions 170, 179):
     /// `device` its id, `name` for the title.
     PhoneSend {
         socket: PathBuf,
+        bus: crate::places::connect::kde::Bus,
         device: String,
         name: String,
         paths: Vec<PathBuf>,
@@ -291,10 +292,11 @@ impl Job {
             }
             Job::PhoneSend {
                 socket,
+                bus,
                 device,
                 paths,
                 ..
-            } => crate::places::connect::send::run(&socket, &device, &paths, ctl)?,
+            } => crate::places::connect::send::run(&socket, &bus, &device, &paths, ctl)?,
             Job::Undo { entry, .. } => {
                 let mut done = Vec::new();
                 let r = undo::apply::run(&entry, ctl, trash, roots, &mut done);

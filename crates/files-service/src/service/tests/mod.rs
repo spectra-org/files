@@ -40,6 +40,7 @@ fn opts(d: &Path, h: &Path, spawner: FakeSpawner) -> Opts {
         notifier: None,
         lookup: None,
         phone: None,
+        kdeconnect: Default::default(),
         nextcloud: None,
         accounts: None,
         nc_runtime: None,

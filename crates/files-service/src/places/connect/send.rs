@@ -8,7 +8,7 @@ use std::os::unix::net::UnixStream;
 use std::path::{Path, PathBuf};
 use std::time::Duration;
 
-use super::wire;
+use super::{kde, wire};
 use crate::ops::Ctl;
 
 /// How long one file may take to be taken (kdeconnectd answers at once).
@@ -19,10 +19,29 @@ pub fn url(p: &Path) -> String {
     format!("file://{}", crate::trash::encode_path(p))
 }
 
-/// Sends `paths` to phone `device`; counts each one kdeconnectd took.
-pub fn run(socket: &Path, device: &str, paths: &[PathBuf], ctl: &Ctl) -> Result<(), String> {
+/// Sends `paths` to phone `device` through the connect app, else straight
+/// to kdeconnectd on `bus` (179); counts each one kdeconnectd took.
+pub fn run(
+    socket: &Path,
+    bus: &kde::Bus,
+    device: &str,
+    paths: &[PathBuf],
+    ctl: &Ctl,
+) -> Result<(), String> {
+    match UnixStream::connect(socket) {
+        Ok(s) => via_app(s, device, paths, ctl)?,
+        Err(_) => spectra_rt::block_on(kde::share(bus, device, paths, ctl))?,
+    }
+    ctl.log.lock().unwrap().push(format!(
+        "KDE Connect took {} file{}; it does not say when the phone has them",
+        paths.len(),
+        if paths.len() == 1 { "" } else { "s" }
+    ));
+    Ok(())
+}
+
+fn via_app(s: UnixStream, device: &str, paths: &[PathBuf], ctl: &Ctl) -> Result<(), String> {
     let gone = |e: std::io::Error| format!("spectra-connect: {e}");
-    let s = UnixStream::connect(socket).map_err(|_| super::link::NOT_RUNNING.to_string())?;
     s.set_read_timeout(Some(WAIT)).map_err(gone)?;
     let mut w = s.try_clone().map_err(gone)?;
     let mut lines = BufReader::new(s).lines();
@@ -57,15 +76,10 @@ pub fn run(socket: &Path, device: &str, paths: &[PathBuf], ctl: &Ctl) -> Result<
         }
         ctl.files.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
     }
-    ctl.log.lock().unwrap().push(format!(
-        "KDE Connect took {} file{}; it does not say when the phone has them",
-        paths.len(),
-        if paths.len() == 1 { "" } else { "s" }
-    ));
     Ok(())
 }
 
-fn name(p: &Path) -> String {
+pub fn name(p: &Path) -> String {
     p.file_name()
         .map(|n| n.to_string_lossy().into_owned())
         .unwrap_or_default()

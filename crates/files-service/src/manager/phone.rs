@@ -86,6 +86,7 @@ impl Manager {
         };
         self.out.jobs.push(Job::PhoneSend {
             socket,
+            bus: self.kde_bus.clone(),
             device: phone.id,
             name: phone.name,
             paths,

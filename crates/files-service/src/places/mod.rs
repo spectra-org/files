@@ -222,7 +222,7 @@ pub type MountsFactory = Box<dyn FnOnce(Box<dyn Fn(MountEvent) + Send>) -> Box<d
 
 /// The real adapters: GIO where built with it (else `NoMounts`), root
 /// connections, and the connect app's when its socket is known (`connect`).
-pub fn system(phone: Option<PathBuf>) -> MountsFactory {
+pub fn system(phone: Option<PathBuf>, bus: connect::kde::Bus) -> MountsFactory {
     Box::new(move |emit| {
         let join = router::Join::new(emit);
         #[cfg(feature = "gio")]
@@ -235,6 +235,7 @@ pub fn system(phone: Option<PathBuf>) -> MountsFactory {
         Box::new(match phone {
             Some(socket) => r.with_connect(Box::new(connect::ConnectMounts::start(
                 socket,
+                bus,
                 join.side(router::Side::Phone),
                 connect::RETRY,
             ))),

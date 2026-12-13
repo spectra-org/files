@@ -1,12 +1,14 @@
 //! Phones in Places and "Send to <phone>" (shell decision 170, PF1): the
 //! `Mounts` adapter for the connect app (`spectra-connect`), reached only over
-//! its socket as a `host` (never kdeconnectd's D-Bus). Its devices are a
+//! its socket as a `host`, or kdeconnectd itself while that does not answer
+//! (`kde`, 179). Its devices are a
 //! phone's storage folders (ids `phone:<id>:<n>`, `map`); mounting asks
 //! the connect app's `mount` (kdeconnectd's SFTP plugin with sshfs).
 //! `Phones` events name the phones files can be sent to (`send`, a task).
 
 #[cfg(test)]
 pub mod fake;
+pub mod kde;
 pub mod link;
 pub mod map;
 pub mod send;
@@ -31,13 +33,14 @@ pub struct ConnectMounts {
 
 impl ConnectMounts {
     /// Connects to `socket` on its own thread (ends with the adapter).
-    pub fn start(socket: PathBuf, emit: Emit, retry: Duration) -> ConnectMounts {
+    /// `bus`: where kdeconnectd is looked for while the connect app does not answer.
+    pub fn start(socket: PathBuf, bus: kde::Bus, emit: Emit, retry: Duration) -> ConnectMounts {
         let (tx, rx) = unbounded_channel();
         let emit = Arc::new(Mutex::new(emit));
         let e = emit.clone();
         std::thread::Builder::new()
             .name("files-connect".into())
-            .spawn(move || spectra_rt::block_on(link::run(socket, rx, e, retry)))
+            .spawn(move || spectra_rt::block_on(link::run(socket, bus, rx, e, retry)))
             .expect("a thread for the phone link");
         ConnectMounts { tx, emit }
     }
@@ -73,5 +76,7 @@ impl Mounts for ConnectMounts {
     }
 }
 
+#[cfg(test)]
+mod kde_tests;
 #[cfg(test)]
 mod tests;

@@ -47,6 +47,19 @@
                 kit.follows = "kit";
             };
         };
+        # Between releases: the connect repo's master branch (spectra-kdeconnect, 179).
+        connect = {
+            url = "git+https://github.com/spectra-org/connect?ref=master";
+            inputs = {
+                nixpkgs.follows = "nixpkgs";
+                flake-parts.follows = "flake-parts";
+                import-tree.follows = "import-tree";
+                crane.follows = "crane";
+                git-hooks.follows = "git-hooks";
+                treefmt-nix.follows = "treefmt-nix";
+                kit.follows = "kit";
+            };
+        };
     };
 
     # One flake-parts module per concern under nix/flake/.

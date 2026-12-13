@@ -1497,6 +1497,19 @@ version = "0.3.0"
 source = "git+https://github.com/spectra-org/kit?branch=master#7c5c5a715a7df1f0583c284368d730db609d4278"
 
 [[package]]
+name = "spectra-connect-core"
+version = "0.1.0"
+source = "git+https://github.com/spectra-org/connect?branch=master#3984e9a0ba62562c2910f9e8cc4f919dda08eb01"
+dependencies = [
+ "anyhow",
+ "schemars",
+ "serde",
+ "serde_json",
+ "spectra-servicekit",
+ "toml",
+]
+
+[[package]]
 name = "spectra-files"
 version = "0.2.0"
 dependencies = [
@@ -1512,6 +1525,7 @@ dependencies = [
  "serde_json",
  "spectra-accounts",
  "spectra-files-core",
+ "spectra-kdeconnect",
  "spectra-nextcloud-core",
  "spectra-qsapp",
  "spectra-rt",
@@ -1534,6 +1548,19 @@ dependencies = [
  "spectra-servicekit",
  "tempfile",
  "toml",
+]
+
+[[package]]
+name = "spectra-kdeconnect"
+version = "0.1.0"
+source = "git+https://github.com/spectra-org/connect?branch=master#3984e9a0ba62562c2910f9e8cc4f919dda08eb01"
+dependencies = [
+ "serde",
+ "serde_json",
+ "spectra-connect-core",
+ "spectra-rt",
+ "tempfile",
+ "zbus",
 ]
 
 [[package]]

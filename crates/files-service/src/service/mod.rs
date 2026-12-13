@@ -47,6 +47,9 @@ pub struct Opts {
     pub mounts: Option<crate::places::MountsFactory>,
     /// The connect app's socket ("Send to <phone>" tasks; None: no phones).
     pub phone: Option<PathBuf>,
+    /// Where kdeconnectd is looked for while the connect app does not answer
+    /// (179; tests: `Off` or a private bus, never the session bus).
+    pub kdeconnect: crate::places::connect::kde::Bus,
     /// The keyring for "remember forever" (tests: a `FakeStore` or none).
     pub secrets: Option<Arc<dyn spectra_secret::SecretStore>>,
     /// Files' state dir (recent servers); where Places reads XDG files.
@@ -127,6 +130,7 @@ pub async fn serve(mut o: Opts) -> anyhow::Result<()> {
     core.m.roots = o.roots.clone();
     core.m.trash = o.trash.take();
     core.m.connect_socket = o.phone.take();
+    core.m.kde_bus = o.kdeconnect.clone();
     // Bulk edits' lists beside the socket (the runtime dir: this user only).
     core.m.tmp = {
         let mut d = o.socket.as_os_str().to_owned();

@@ -62,6 +62,7 @@ fn one_phone_gets_the_selection_as_a_task_without_folders() {
         name,
         paths,
         socket,
+        ..
     } = &j[0]
     else {
         panic!("a phone task: {j:?}");

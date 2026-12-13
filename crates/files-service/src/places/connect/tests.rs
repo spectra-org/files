@@ -13,6 +13,7 @@ fn adapter(socket: PathBuf, retry: Duration) -> (ConnectMounts, Receiver<MountEv
     let (tx, rx) = channel();
     let m = ConnectMounts::start(
         socket,
+        kde::Bus::Off,
         Box::new(move |e| {
             let _ = tx.send(e);
         }),
@@ -157,17 +158,24 @@ fn send_hands_each_file_over_and_counts_it() {
     let a = t.path().join("IMG 1.jpg");
     let b = t.path().join("refuse.pdf");
     let ctl = crate::ops::Ctl::default();
-    send::run(&phone.socket, "a1", std::slice::from_ref(&a), &ctl).unwrap();
+    send::run(
+        &phone.socket,
+        &kde::Bus::Off,
+        "a1",
+        std::slice::from_ref(&a),
+        &ctl,
+    )
+    .unwrap();
     assert_eq!(ctl.files.load(Ordering::Relaxed), 1);
     assert!(ctl.log.lock().unwrap()[0].contains("does not say when the phone has them"));
     let url = phone.got()[0]["url"].as_str().unwrap().to_string();
     assert_eq!(url, format!("file://{}/IMG%201.jpg", t.path().display()));
 
     let ctl = crate::ops::Ctl::default();
-    let e = send::run(&phone.socket, "a1", &[a, b], &ctl).unwrap_err();
+    let e = send::run(&phone.socket, &kde::Bus::Off, "a1", &[a, b], &ctl).unwrap_err();
     assert_eq!(e, "refuse.pdf: kdeconnectd refused it");
     assert_eq!(ctl.files.load(Ordering::Relaxed), 1);
 
-    let gone = send::run(&t.path().join("none"), "a1", &[], &ctl).unwrap_err();
+    let gone = send::run(&t.path().join("none"), &kde::Bus::Off, "a1", &[], &ctl).unwrap_err();
     assert_eq!(gone, link::NOT_RUNNING);
 }
