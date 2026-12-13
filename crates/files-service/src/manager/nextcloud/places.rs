@@ -43,10 +43,11 @@ fn words(state: &str) -> &'static str {
 }
 
 /// A synced folder's caption: its state in words; a failed one says why
-/// (the service's reason).
+/// (the service's reason), a held-up run its warning.
 fn caption(f: &FolderState, state: &str) -> String {
-    match (state, &f.reason) {
-        ("error", Some(r)) => r.clone(),
+    match (state, &f.reason, &f.warning) {
+        ("error", Some(r), _) => r.clone(),
+        ("syncing", _, Some(w)) => format!("syncing · {}", w.reason),
         _ => words(state).into(),
     }
 }

@@ -443,3 +443,29 @@ fn a_synced_folder_in_places_has_no_synced_word() {
     let _ = places_of(&mut m);
     assert_eq!(m.place_named("music").unwrap().detail, "~/Sync/music");
 }
+
+// A run held up by the desktop client: a warning in the caption and the
+// chip's words, not a failure.
+#[test]
+fn a_held_up_run_warns_in_places() {
+    let (_t, h, mut m) = setup();
+    let music = h.join("Sync/music");
+    std::fs::create_dir_all(&music).unwrap();
+    let reason = "Another sync client is using this folder. Quit the Nextcloud desktop client";
+    m.nc.state.as_mut().unwrap().folders.push(FolderState {
+        id: music.to_string_lossy().into_owned(),
+        name: "music".into(),
+        local: "~/Sync/music".into(),
+        remote: "/Music".into(),
+        state: PairState::Syncing,
+        warning: Some(spectra_nextcloud_core::model::Warning {
+            kind: "other_client".into(),
+            reason: reason.into(),
+        }),
+        ..Default::default()
+    });
+    let _ = places_of(&mut m);
+    let p = m.place_named("music").unwrap();
+    assert_eq!(p.detail, format!("~/Sync/music · syncing · {reason}"));
+    assert_eq!(m.nc_view(&music).unwrap().reason, reason);
+}

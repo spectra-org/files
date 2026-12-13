@@ -130,7 +130,10 @@ impl Manager {
                 reason: if f.paused {
                     String::new()
                 } else {
-                    f.reason.clone().unwrap_or_default()
+                    f.reason
+                        .clone()
+                        .or_else(|| f.warning.as_ref().map(|w| w.reason.clone()))
+                        .unwrap_or_default()
                 },
                 conflicts: f.conflicts.len(),
                 emblems,

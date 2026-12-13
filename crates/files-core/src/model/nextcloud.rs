@@ -18,7 +18,8 @@ pub struct NcView {
     /// `conflict`, `error`, `signin`).
     #[serde(default, skip_serializing_if = "String::is_empty")]
     pub state: String,
-    /// A failed folder's reason in plain words (the service's).
+    /// A failed folder's reason, or a held-up run's warning, in plain words
+    /// (the service's).
     #[serde(default, skip_serializing_if = "String::is_empty")]
     pub reason: String,
     /// The end of its last good run (Unix seconds).

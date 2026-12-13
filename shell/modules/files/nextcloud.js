@@ -121,6 +121,14 @@ function chip(nc) {
             text: nc.state === "signin" ? "Sign in to Nextcloud" : (nc.reason ?? "") !== "" ? nc.reason + and : "Sync error" + and,
             state: "error"
         };
+    // A run held up by something the user can fix (the desktop client): a
+    // warning in yellow, not a failure.
+    if (nc.state === "syncing" && (nc.reason ?? "") !== "")
+        return {
+            icon: "cloud_sync",
+            text: "Syncing · " + nc.reason + and,
+            state: "conflict"
+        };
     if (n > 0)
         return {
             icon: "cloud_sync",
