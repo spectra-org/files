@@ -337,7 +337,7 @@ function setUp(name, g) {
                     sec: sec,
                     sub: sub
                 }, more ?? {});
-            const list = [p("Home", "home", "places", "~"), p("Documents", "documents", "places", "~/Documents · synced", {
+            const list = [p("Home", "home", "places", "~"), p("Documents", "documents", "places", "~/Documents", {
                     nc: "synced"
                 }), p("Downloads", "downloads", "places", "~/Downloads"), p("Pictures", "pictures", "places", "~/Pictures · conflicts", {
                     nc: "conflict"
