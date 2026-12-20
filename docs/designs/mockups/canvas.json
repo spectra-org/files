@@ -1,23 +1,29 @@
 {
-  "v": 3,
-  "attachments": {},
-  "boards": {
-    "FilesConfirm.dc.html": {
-      "x": 0,
-      "y": 0,
-      "w": 1540,
-      "h": 3360,
-      "page": "files",
-      "title": "The confirm box with buttons: today (key hints), CF1 the card with Cancel and the action (recommended), CF2 a centred dialog, CF3 a danger header, CF4 a bar over the status line; permanent delete and trash"
-    }
-  },
-  "order": [
-    "FilesConfirm.dc.html"
-  ],
-  "pages": [
-    {
-      "id": "files",
-      "name": "Files"
-    }
-  ]
+    "v": 3,
+    "attachments": {},
+    "boards": {
+        "FilesConfirm.dc.html": {
+            "x": 0,
+            "y": 0,
+            "w": 1540,
+            "h": 3360,
+            "page": "files",
+            "title": "The confirm box with buttons: today (key hints), CF1 the card with Cancel and the action (recommended), CF2 a centred dialog, CF3 a danger header, CF4 a bar over the status line; permanent delete and trash"
+        },
+        "FilesYankMarks.dc.html": {
+            "x": 1620,
+            "y": 0,
+            "w": 1540,
+            "h": 2420,
+            "page": "files",
+            "title": "What y and x marked: today yazi's stripe (now shown), YM1 tinted row and badge (recommended), YM2 a status chip saying what p does, YM3 both with cut files dimmed"
+        }
+    },
+    "order": ["FilesConfirm.dc.html", "FilesYankMarks.dc.html"],
+    "pages": [
+        {
+            "id": "files",
+            "name": "Files"
+        }
+    ]
 }

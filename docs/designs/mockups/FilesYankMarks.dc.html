@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Files: what is yanked or cut</title>
+<!-- Static HTML: open it in any browser (the script at the end builds every window).
+     How rows marked by y (copy) and x (cut, "to move") show. Today (fixed): yazi's 4 px mark at the row's
+     left edge, green yanked, red cut, and a status chip "2 yanked". Real scale (the gallery's 680 x 440
+     window). Catppuccin Macchiato as Spectra's Theme roles; sizes from Look.qml only (space 4/8/12/16/24/32,
+     rows 32, icons 16/20/24, type caption 11, label 12, body 13). Made-up files. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400,0..1,0&amp;family=Rubik:wght@300;400;500&amp;display=block">
+<style>
+@font-face{font-family:'Material Symbols Rounded';src:local('Material Symbols Rounded'),url('../../../shell/assets/fonts/MaterialSymbolsRounded.ttf')}
+@font-face{font-family:Rubik;src:local('Rubik'),url('../../../shell/assets/fonts/Rubik.ttf')}
+:root{--surface:#181926;--cont:#1e2030;--contHigh:#363a4f;--contHighest:#494d64;--on:#cad3f5;--onVar:#a5adcb;--outline:#6e738d;
+  --pri:#8aadf4;--onPri:#181926;--priCont:#424f72;--terCont:#4a3f5e;--ter:#c6a0f6;--green:#a6da95;--red:#ed8796}
+*{box-sizing:border-box}
+body{margin:0;background:#24273a;font-family:Rubik,sans-serif;color:var(--on);padding:28px 0 60px}
+.ms{font-family:'Material Symbols Rounded';font-weight:400;font-style:normal;line-height:1;white-space:nowrap;font-feature-settings:'liga';font-variation-settings:'FILL' 1;display:inline-block;font-size:20px;flex:none}
+.board{width:1480px;margin:0 auto;padding:0 28px}
+h1{margin:0 0 8px;font-size:24px;font-weight:500}
+p{margin:0;font-size:14px;line-height:1.5;color:var(--onVar);max-width:1240px}
+b{font-weight:500;color:var(--on)}
+.variant{margin-top:40px}
+.variant h2{margin:0 0 6px;font-size:20px;font-weight:500}
+.tag{display:inline-block;background:var(--pri);color:var(--onPri);border-radius:8px;padding:2px 10px;margin-right:10px;font-size:16px}
+.tag.rec{background:#a6da95}.tag.now{background:var(--outline)}
+.note{background:var(--cont);border-radius:12px;padding:10px 14px;font-size:13px;line-height:1.45;color:var(--onVar);max-width:1400px;margin:8px 0 14px}
+.row{display:flex;gap:40px}
+.cap{font-size:12px;color:var(--onVar);margin-bottom:6px}
+.w{position:relative;width:680px;height:440px;background:var(--surface);border-radius:17px;overflow:hidden;font-size:13px}
+.hd{height:48px;display:flex;align-items:center;gap:20px;padding:0 16px;color:var(--outline)}
+.hd .path{color:var(--on);font-weight:500;font-size:15px}
+.list{position:absolute;left:16px;top:48px;width:400px;height:342px;background:var(--cont);border-radius:17px;padding:8px}
+.r{position:relative;height:32px;display:flex;align-items:center;gap:8px;padding:0 12px 0 8px;border-radius:1000px}
+.r .ms{color:var(--outline);font-variation-settings:'FILL' 0}
+.r.dir{font-weight:500}.r.dir .ms{color:var(--pri);font-variation-settings:'FILL' 1}
+.r .name{flex:1}
+.r.cur{background:var(--priCont)}
+.mark{position:absolute;left:-6px;top:8px;width:4px;height:16px;border-radius:2px}
+.badge{font-size:16px!important}
+.pv{position:absolute;left:430px;top:48px;width:234px;height:342px;background:var(--cont);border-radius:17px}
+.st{position:absolute;left:16px;bottom:10px;right:16px;height:24px;display:flex;align-items:center;gap:8px;font-size:12px;color:var(--onVar)}
+.mode{background:var(--pri);color:var(--onPri);border-radius:1000px;padding:3px 10px;font-weight:500;font-size:11px}
+.chip{display:inline-flex;align-items:center;gap:4px;background:var(--contHigh);border-radius:1000px;padding:3px 10px}
+.chip .ms{font-size:16px}
+.key{display:inline-flex;align-items:center;justify-content:center;min-width:16px;height:16px;padding:0 4px;border-radius:5px;background:var(--contHighest);color:var(--on);font:500 11px Rubik,sans-serif}
+</style>
+</head>
+<body>
+<div class="board">
+  <h1>Files: what y (copy) and x (cut) marked</h1>
+  <p>After <b>y</b> or <b>x</b> the files stay marked until pasted (<b>p</b>) or dropped (<b>Y</b> / <b>X</b>). The mark never showed before this branch: the list put its rows at x 0, so yazi's mark sat outside the column and was cut off (fixed). Now it shows as yazi has it, a 4 px stripe. If that is too quiet: YM1 to YM3. Each: two files cut (left), two yanked (right); the cursor on another file.</p>
+  <div id="variants"></div>
+</div>
+<script>
+const files = [['folder','edits',1],['folder','raw',1],['image','beach-sunset.jpg'],['image','cliffs.jpg'],['image','harbour.jpg'],['image','lighthouse.jpg'],['picture_as_pdf','map.pdf'],['description','notes.md'],['description','packing-list.txt']];
+const marked = [5, 6], cursor = 3;
+function win(v, cut) {
+  const col = cut ? 'var(--red)' : 'var(--green)';
+  const rows = files.map(([i, n, d], k) => {
+    const m = marked.includes(k);
+    return `<div class="r ${d?'dir':''} ${k===cursor?'cur':''}" style="${m ? v.row(col) : ''}">
+      ${m && v.stripe ? `<span class="mark" style="background:${col}"></span>` : ''}
+      <span class="ms">${i}</span><span class="name" style="${m && v.dim ? v.dim(col) : ''}">${n}</span>
+      ${m && v.badge ? `<span class="ms badge" style="color:${col}">${cut ? 'content_cut' : 'content_copy'}</span>` : ''}</div>`;
+  }).join('');
+  return `<div class="w"><div class="hd"><span class="ms">arrow_back</span><span class="ms">arrow_forward</span><span class="ms">arrow_upward</span><span class="path">…/ Holiday 2026</span></div>
+    <div class="list">${rows}</div><div class="pv"></div>
+    <div class="st"><span class="mode">NOR</span><b>cliffs.jpg</b>${v.chip(cut, col)}</div></div>`;
+}
+const plainChip = (cut, col) => `<span class="chip"><span class="ms" style="color:${col}">${cut?'content_cut':'content_copy'}</span>2 ${cut?'cut':'yanked'}</span>`;
+const V = [
+  {tag:'Today', cls:'now', name:'yazi\'s stripe (fixed on this branch)', note:'A 4 px stripe in the column\'s left padding, green yanked, red cut; the status chip "2 yanked" / "2 cut" (a click drops them). Easy to miss on a big screen.',
+   stripe:1, row:() => '', chip:plainChip},
+  {tag:'YM1', cls:'rec', name:'Tinted row and a badge (recommended)', note:'The stripe stays; the row gets a faint wash of its colour (8%) and a small copy / cut icon at its end, where the linemode goes. Reads at a glance, stays quieter than a selection (which is a full tertiary container with a check).',
+   stripe:1, badge:1, row:c => `background:color-mix(in srgb,${c} 10%,transparent)`, chip:plainChip},
+  {tag:'YM2', cls:'', name:'A status chip that says what p does', note:'Rows as today; the chip becomes the reminder: "2 to move · p puts them here" (cut) or "2 to copy · p" (yanked), in the mark\'s colour. Helps most after changing folders, where the marked rows are not in view.',
+   stripe:1, row:() => '', chip:(cut, col) => `<span class="chip" style="background:color-mix(in srgb,${col} 18%,var(--contHigh))"><span class="ms" style="color:${col}">${cut?'content_cut':'content_copy'}</span>2 to ${cut?'move':'copy'} · <span class="key">p</span> ${cut?'puts them here':'pastes here'}</span>`},
+  {tag:'YM3', cls:'', name:'Both, and cut files dimmed', note:'YM1\'s badge and YM2\'s chip; cut files\' names are dimmed (as Nautilus and Dolphin show a cut), yanked ones keep their colour. The loudest; dimming can read as "hidden".',
+   stripe:1, badge:1, row:c => `background:color-mix(in srgb,${c} 10%,transparent)`, dim:c => c.includes('red') ? 'opacity:.55' : '',
+   chip:(cut, col) => `<span class="chip" style="background:color-mix(in srgb,${col} 18%,var(--contHigh))"><span class="ms" style="color:${col}">${cut?'content_cut':'content_copy'}</span>2 to ${cut?'move':'copy'} · <span class="key">p</span> ${cut?'puts them here':'pastes here'}</span>`},
+];
+document.getElementById('variants').innerHTML = V.map(v => `<div class="variant"><h2><span class="tag ${v.cls}">${v.tag}</span>${v.name}</h2><div class="note">${v.note}</div>
+  <div class="row"><div><div class="cap">x: cut (to move)</div>${win(v, true)}</div><div><div class="cap">y: yanked (to copy)</div>${win(v, false)}</div></div></div>`).join('');
+</script>
+</body>
+</html>
