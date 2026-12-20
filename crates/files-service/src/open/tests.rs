@@ -14,6 +14,13 @@ fn globs() {
     assert!(!glob_match("text/*", "image/png"));
     assert!(glob_match("*.MD", "notes.md"));
     assert!(glob_match("a?c", "abc"));
+    // Browsers send case-insensitive suffixes as classes.
+    assert!(glob_match("*.[iI][cC][sS]", "Termine.ICS"));
+    assert!(glob_match("*.[a-c]", "x.b"));
+    assert!(!glob_match("*.[!a-c]", "x.b"));
+    assert!(glob_match("*.[!a-c]", "x.d"));
+    assert!(glob_match("a[", "a["));
+    assert!(!glob_match("*.[iI][cC][sS]", "x.ic"));
 }
 
 #[test]
