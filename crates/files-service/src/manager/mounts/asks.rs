@@ -138,11 +138,11 @@ impl Manager {
         let id = self.ask_id();
         let n = choices.len();
         if n == 2 {
-            let body = format!("y: {} · n: {}", choices[0], choices[1]);
             self.ask(&o.sid, id, Then::Question { op, n }, |id| Ask::Confirm {
                 id,
                 title,
-                body,
+                // The buttons name both choices.
+                body: String::new(),
                 lines,
                 danger: false,
                 icon: "key".into(),

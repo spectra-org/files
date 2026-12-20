@@ -105,7 +105,8 @@ function setUp(name, g) {
             body: "Will overwrite the following file (the old one goes to the trash; u brings it back):",
             lines: [g.root.cwd + "/harbour-morning.jpg"],
             danger: true,
-            icon: "save_as"
+            icon: "save_as",
+            accept: "Save over"
         });
         return size;
     case "FilesPickNarrow":

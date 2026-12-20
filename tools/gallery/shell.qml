@@ -183,9 +183,10 @@ ShellRoot {
                 kind: "confirm",
                 id: 2,
                 title: "Permanently delete 2 selected files?",
-                body: "",
+                body: "Deleted for good: u can't undo it.",
                 lines: ["lighthouse.jpg", "map.pdf"],
-                danger: true
+                danger: true,
+                accept: "Delete"
             });
             return small;
         case "FilesPlaces":
@@ -263,10 +264,12 @@ ShellRoot {
                 kind: "confirm",
                 id: 5,
                 title: "The identity of the remote computer (nas.lan) is unknown.",
-                body: "y: Log In Anyway · n: Cancel Login",
+                body: "",
                 lines: ["This happens when you log in to a computer the first time.", "The identity sent by the remote computer is", "ED25519 SHA256:3fQkU1d0Zr9Lw. If you want to be absolutely sure", "it is safe to continue, contact the system administrator."],
                 danger: false,
-                icon: "key"
+                icon: "key",
+                accept: "Log In Anyway",
+                cancel: "Cancel Login"
             });
             return Qt.size(1200, 720);
         case "FilesRemote":

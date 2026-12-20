@@ -103,7 +103,8 @@ function setUp(name, g) {
             body: "",
             lines: ["beach-sunset.jpg → 2026-08-12 beach.jpg", "harbour-morning.jpg → 2026-08-14 harbour.jpg", "lighthouse.jpg → 2026-08-15 lighthouse.jpg"],
             danger: false,
-            icon: "edit"
+            icon: "edit",
+            accept: "Rename"
         });
         return Qt.size(1000, 560);
     case "FilesChoices":

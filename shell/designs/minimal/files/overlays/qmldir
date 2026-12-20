@@ -13,3 +13,4 @@ FilesInputField FilesInputField.qml
 FilesMenuList FilesMenuList.qml
 FilesNcBox FilesNcBox.qml
 FilesConflictBox FilesConflictBox.qml
+FilesAskButton FilesAskButton.qml

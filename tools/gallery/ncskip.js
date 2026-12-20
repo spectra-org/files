@@ -76,7 +76,8 @@ function setUp(name, g) {
             body: "/Photos/Screenshots stays on the server; changes there no longer come here, and changes here no longer go up.",
             lines: ["The copy here (318 files, 1.3 GB) goes to the trash", "3 files changed or new only here stay, not synced"],
             danger: false,
-            icon: "cloud_off"
+            icon: "cloud_off",
+            accept: "Don't sync"
         });
         return big;
     case "FilesNcSkipped":
