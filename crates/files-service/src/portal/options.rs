@@ -86,6 +86,18 @@ pub fn spec(kind: PickKind, app_id: &str, parent: &str, title: &str, o: &Options
             list.len() - 1
         })
     });
+    // Without a plain `*` filter the app's can hide a file it would take
+    // (a guessed type, an odd extension): `F` always reaches everything.
+    if kind == PickKind::Open
+        && !list.is_empty()
+        && !list.iter().any(|f| f.globs.iter().any(|g| g == "*"))
+    {
+        list.push(Filter {
+            name: "All files".into(),
+            globs: vec!["*".into()],
+            mimes: Vec::new(),
+        });
+    }
     let current_file = o.current_file.as_deref().map(bytes_path);
     let folder = o
         .current_folder
@@ -293,5 +305,51 @@ mod choice_tests {
             results(&r, &plain).1.choices.is_none(),
             "none asked, none sent"
         );
+    }
+}
+
+#[cfg(test)]
+mod all_files_tests {
+    use super::*;
+
+    fn open(filters: Vec<PortalFilter>) -> PickSpec {
+        let o = Options {
+            filters: Some(filters),
+            ..Default::default()
+        };
+        spec(PickKind::Open, "a", "", "", &o)
+    }
+
+    #[test]
+    fn without_a_star_filter_all_files_comes_last() {
+        let ics: PortalFilter = ("Calendar".into(), vec![(0, "*.[iI][cC][sS]".into())]);
+        let s = open(vec![ics.clone()]);
+        assert_eq!(s.filters.len(), 2);
+        assert_eq!(s.filters[1].name, "All files");
+        assert_eq!(s.filters[1].globs, ["*"]);
+        assert_eq!(s.filter, None, "the app's first stays the default");
+        let r = PickResult {
+            paths: vec!["/a.ics".into()],
+            filter: Some(1),
+            ..Default::default()
+        };
+        assert_eq!(
+            results(&r, &s).1.current_filter,
+            Some(("All files".into(), vec![(0, "*".into())])),
+        );
+        let with_star = open(vec![ics, ("All".into(), vec![(0, "*".into())])]);
+        assert_eq!(with_star.filters.len(), 2, "the app's own star is enough");
+        assert!(open(vec![]).filters.is_empty(), "no filters, none added");
+        let save = spec(
+            PickKind::Save,
+            "a",
+            "",
+            "",
+            &Options {
+                filters: Some(vec![("Text".into(), vec![(0, "*.txt".into())])]),
+                ..Default::default()
+            },
+        );
+        assert_eq!(save.filters.len(), 1, "a save's type follows its name");
     }
 }
