@@ -109,6 +109,8 @@ Rectangle {
         anchors.fill: parent
         anchors.topMargin: FilesLook.cardPad
         anchors.bottomMargin: FilesLook.cardPad
+        anchors.leftMargin: FilesLook.cardPad
+        anchors.rightMargin: FilesLook.cardPad
         acceptedButtons: Qt.NoButton
         boundsBehavior: Flickable.StopAtBounds
         model: root.items
@@ -123,8 +125,8 @@ Rectangle {
             required property int index
             readonly property bool isRow: modelData.at !== undefined
             readonly property string key: "places:" + (modelData.at ?? -1)
-            x: FilesLook.cardPad
-            width: list.width - 2 * FilesLook.cardPad
+            // ListView puts a vertical list's delegates at x 0: the list is inset.
+            width: list.width
             height: FilesLook.row
 
             Label {

@@ -26,12 +26,16 @@ Item {
     readonly property string path: row ? M.join(column.dir, row.n) : ""
     readonly property bool banded: column.band !== null && !isLabel && ri >= column.band.a && ri <= column.band.b
 
-    x: FilesLook.cardPad
-    width: ListView.view ? ListView.view.width - 2 * FilesLook.cardPad : 0
+    // ListView puts a vertical list's delegates at x 0, so the slot is
+    // the list's width and its parts are inset (yazi's mark sits in the
+    // inset, inside the list's clip while a group label is pinned).
+    width: ListView.view ? ListView.view.width : 0
     height: FilesLook.row
 
     FilesGroupLabel {
         anchors.fill: parent
+        anchors.leftMargin: FilesLook.cardPad
+        anchors.rightMargin: FilesLook.cardPad
         visible: slot.isLabel
         label: slot.at.label
         n: G.size(slot.column.gs, G.groupOf(slot.column.gs, slot.ri), slot.column.count)
@@ -40,6 +44,8 @@ Item {
     FilesRow {
         id: look
         anchors.fill: parent
+        anchors.leftMargin: FilesLook.cardPad
+        anchors.rightMargin: FilesLook.cardPad
         visible: !slot.isLabel
         row: slot.row
         cursor: !slot.column.current && slot.ri === slot.column.cursor
@@ -60,6 +66,8 @@ Item {
     MouseArea {
         id: area
         anchors.fill: parent
+        anchors.leftMargin: FilesLook.cardPad
+        anchors.rightMargin: FilesLook.cardPad
         enabled: slot.column.role !== "" && slot.row !== null
         hoverEnabled: true
         preventStealing: true
@@ -118,6 +126,8 @@ Item {
     DropArea {
         id: drop
         anchors.fill: parent
+        anchors.leftMargin: FilesLook.cardPad
+        anchors.rightMargin: FilesLook.cardPad
         enabled: slot.column.role !== "" && (slot.row?.d ?? false) && slot.column.dir !== ""
         onDropped: e => {
             const ext = e.source === null;

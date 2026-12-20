@@ -179,6 +179,7 @@ Rectangle {
         }
     }
     FilesGroupLabel {
+        x: FilesLook.cardPad
         y: FilesLook.cardPad
         width: root.width - 2 * FilesLook.cardPad
         visible: root.pin > 0
