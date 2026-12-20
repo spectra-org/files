@@ -61,13 +61,18 @@ pub fn smart_match(pattern: &str, name: &str) -> bool {
 }
 
 /// Whether a file passes a pick's file type filter (folders always do).
-pub fn filter_ok(f: &Filter, e: &Entry, mime: impl Fn() -> String) -> bool {
+/// `mimes` gives every type the file may have; a filter's type is compared
+/// without its parameters (`text/plain; charset=utf-8`), any case.
+pub fn filter_ok(f: &Filter, e: &Entry, mimes: impl Fn() -> Vec<String>) -> bool {
     if e.dir || (f.globs.is_empty() && f.mimes.is_empty()) {
         return true;
     }
     f.globs.iter().any(|g| glob_match(g, &e.name)) || {
-        let m = mime();
-        f.mimes.iter().any(|p| glob_match(p, &m))
+        let have = mimes();
+        f.mimes.iter().any(|p| {
+            let p = p.split(';').next().unwrap_or_default().trim();
+            have.iter().any(|m| glob_match(p, m))
+        })
     }
 }
 

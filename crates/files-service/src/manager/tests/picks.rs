@@ -178,3 +178,32 @@ fn escape_with_nothing_to_escape_cancels_and_counts_the_selection() {
     let p = &m.out.take().picked[0].1;
     assert!(p.cancelled, "then cancels");
 }
+
+#[test]
+fn mime_filters_match_every_type_a_name_may_have() {
+    let (_t, h) = tree();
+    std::fs::write(h.join("Termine.ICS"), "BEGIN:VCALENDAR").unwrap();
+    std::fs::write(h.join("card.vcf"), "BEGIN:VCARD").unwrap();
+    let only = |mime: &str| PickSpec {
+        filters: vec![Filter {
+            name: "x".into(),
+            globs: vec![],
+            mimes: vec![mime.into()],
+        }],
+        ..spec(PickKind::Open)
+    };
+    let mut m = mgr(&h);
+    // An alias of the type mime_guess knows, with parameters, any case.
+    for mime in [
+        "text/calendar",
+        "TEXT/x-vcalendar",
+        "application/ics; charset=utf-8",
+    ] {
+        let sid = m.start_pick(only(mime));
+        assert_eq!(names(&m, &sid), ["docs", "pics", "Termine.ICS"], "{mime}");
+    }
+    for mime in ["text/vcard", "text/x-vcard", "text/directory"] {
+        let sid = m.start_pick(only(mime));
+        assert_eq!(names(&m, &sid), ["docs", "pics", "card.vcf"], "{mime}");
+    }
+}

@@ -79,3 +79,28 @@ pub fn kind_of(e: &Entry) -> &'static str {
         _ => "file",
     }
 }
+
+/// Types that name the same files (an app may ask for either).
+const ALIASES: &[&[&str]] = &[
+    &["text/calendar", "text/x-vcalendar", "application/ics"],
+    &["text/vcard", "text/x-vcard", "text/directory"],
+];
+
+/// Every type a file may have, for a pick's filter: all `mime_guess` knows
+/// for its name (not only the first), what `mime_of` says, and their aliases.
+pub fn mimes_of(path: &Path, e: &Entry) -> Vec<String> {
+    let mut all = vec![mime_of(path, e)];
+    if !e.dir {
+        for m in mime_guess::from_path(path).iter() {
+            all.push(m.essence_str().to_string());
+        }
+    }
+    for group in ALIASES {
+        if all.iter().any(|m| group.contains(&m.as_str())) {
+            all.extend(group.iter().map(|m| m.to_string()));
+        }
+    }
+    all.sort();
+    all.dedup();
+    all
+}

@@ -63,7 +63,7 @@ impl Manager {
         tab.set_items(&entries, |e| {
             filter
                 .as_ref()
-                .is_none_or(|f| filter_ok(f, e, || fs::mime_of(&cwd.join(&e.name), e)))
+                .is_none_or(|f| filter_ok(f, e, || fs::mimes_of(&cwd.join(&e.name), e)))
         });
         fit_offset(tab);
         if let Some(err) = folder.error {

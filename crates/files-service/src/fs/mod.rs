@@ -13,7 +13,7 @@ use std::time::UNIX_EPOCH;
 
 use spectra_files_core::model::Row;
 
-pub use mime::{kind_of, mime_of};
+pub use mime::{kind_of, mime_of, mimes_of};
 pub use owner::{group_name, owner_name, parse_ids};
 pub use sort::{SortOpts, sort, time_of};
 
