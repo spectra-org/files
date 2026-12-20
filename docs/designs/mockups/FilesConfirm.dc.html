@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Files: the confirm box with buttons</title>
+<!-- Static HTML: open it in any browser (the script at the end builds every window).
+     The y/n confirm (trash, delete, save over) as a UI-first box: real buttons, the action's one in
+     error colour when it can't be undone, the default focused; y / n / Enter / Esc still answer.
+     Real scale: the gallery's small window (680 x 440). Catppuccin Macchiato as Spectra's Theme roles.
+     Sizes from Look.qml only (space 4/8/12/16/24/32, controls 32/40/48, icons 16/20/24, radii 12/17/25,
+     type caption 11, label 12, bodySmall 12, body 13, bodyStrong 13 medium, title 15, headline 17;
+     focus ring 2 with a 3 gap). Today: the gallery page FilesConfirm. Made-up files. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400,0..1,0&amp;family=Rubik:wght@300;400;500&amp;family=JetBrains+Mono:wght@400&amp;display=block">
+<style>
+@font-face{font-family:'Material Symbols Rounded';src:local('Material Symbols Rounded'),url('../../../shell/assets/fonts/MaterialSymbolsRounded.ttf')}
+@font-face{font-family:Rubik;src:local('Rubik'),url('../../../shell/assets/fonts/Rubik.ttf')}
+:root{
+  --surface:#181926;--cont:#1e2030;--contHigh:#363a4f;--contHighest:#494d64;
+  --on:#cad3f5;--onVar:#a5adcb;--outline:#6e738d;--outlineVar:#494d64;
+  --pri:#8aadf4;--onPri:#181926;--priCont:#424f72;--onPriCont:#cad3f5;
+  --sec:#494d64;--onSec:#cad3f5;
+  --err:#ed8796;--onErr:#181926;--errCont:#5b3a46;--onErrCont:#f5c2cb;
+}
+*{box-sizing:border-box}
+body{margin:0;background:#24273a;font-family:Rubik,sans-serif;color:var(--on);padding:28px 0 60px}
+.ms{font-family:'Material Symbols Rounded';font-weight:400;font-style:normal;line-height:1;white-space:nowrap;font-feature-settings:'liga';font-variation-settings:'FILL' 1;display:inline-block;font-size:20px;flex:none}
+.board{width:1480px;margin:0 auto;padding:0 28px}
+h1{margin:0 0 8px;font-size:24px;font-weight:500}
+p{margin:0;font-size:14px;line-height:1.5;color:var(--onVar);max-width:1240px}
+b{font-weight:500;color:var(--on)}
+code{font:400 12px 'JetBrains Mono',monospace;background:var(--contHigh);border-radius:6px;padding:1px 5px;color:var(--on)}
+.decide{margin:20px 0 0;border:2px solid #eed49f;border-radius:17px;padding:16px 20px;background:var(--cont);max-width:1400px;display:flex;flex-direction:column;gap:6px}
+.variant{margin-top:44px}
+.variant h2{margin:0 0 6px;font-size:20px;font-weight:500}
+.variant h2 .tag{display:inline-block;background:var(--pri);color:var(--onPri);border-radius:8px;padding:2px 10px;margin-right:10px;font-size:16px}
+.variant h2 .tag.rec{background:#a6da95}
+.variant h2 .tag.now{background:var(--outline)}
+.note{background:var(--cont);border-radius:12px;padding:10px 14px;font-size:13px;line-height:1.45;color:var(--onVar);max-width:1400px;margin:8px 0 14px}
+.row{display:flex;gap:40px;align-items:flex-start}
+.cell{display:flex;flex-direction:column;gap:6px}
+.cap{font-size:12px;color:var(--onVar)}
+
+/* the window behind (the gallery's small one) */
+.w{position:relative;width:680px;height:440px;background:var(--surface);border-radius:17px;overflow:hidden;font-size:13px}
+.w .hd{height:48px;display:flex;align-items:center;gap:20px;padding:0 16px;color:var(--outline)}
+.w .hd .path{color:var(--on);font-weight:500;font-size:15px}
+.w .hd .sp{flex:1}
+.w .list{position:absolute;left:16px;top:48px;width:356px;height:342px;background:var(--cont);border-radius:17px;padding:8px 0}
+.w .r{height:32px;display:flex;align-items:center;gap:8px;padding:0 8px;margin:0 0 0 0;color:var(--on);font-weight:500}
+.w .r .ms{color:var(--pri)}
+.w .r.sel{background:color-mix(in srgb,var(--err) 14%,transparent);border-radius:1000px}
+.w .r.f{font-weight:400}
+.w .r.f .ms{color:var(--outline);font-variation-settings:'FILL' 0}
+.w .pv{position:absolute;left:386px;top:48px;width:268px;height:342px;background:var(--cont);border-radius:17px;padding:8px}
+.w .pv .img{height:168px;border-radius:12px;background:linear-gradient(#c6a0f6 0%,#b7bdf8 45%,#f5a97f 70%,#5b6078 100%)}
+.w .st{position:absolute;left:16px;bottom:10px;right:16px;height:24px;display:flex;align-items:center;gap:8px;font-size:12px;color:var(--onVar)}
+.w .st .mode{background:var(--pri);color:var(--onPri);border-radius:1000px;padding:3px 10px;font-weight:500;font-size:11px}
+.w .st .chip{background:var(--contHigh);border-radius:1000px;padding:3px 10px}
+.scrim{position:absolute;inset:0;background:rgba(24,25,38,.55)}
+
+/* the card (FilesOverlay) */
+.card{position:absolute;background:var(--contHigh);border-radius:17px;box-shadow:0 8px 24px rgba(0,0,0,.35);overflow:hidden}
+.card .t{height:48px;display:flex;align-items:center;gap:8px;padding:0 16px;font-size:15px;font-weight:500}
+.card .body{padding:0 16px 4px;font-size:12px;color:var(--onVar)}
+.card .ln{height:32px;display:flex;align-items:center;padding:0 16px;color:var(--onVar);gap:8px}
+.card .ln .ms{font-size:16px;color:var(--outline);font-variation-settings:'FILL' 0}
+.card .more{height:32px;display:flex;align-items:center;padding:0 16px;color:var(--outline);font-size:12px}
+.card .hair{height:1px;background:var(--outlineVar)}
+.card .foot{height:40px;display:flex;align-items:center;gap:12px;padding:0 16px;font-size:11px;color:var(--outline)}
+.key{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 5px;border-radius:6px;background:var(--contHighest);color:var(--on);font:500 11px Rubik,sans-serif}
+.btns{display:flex;justify-content:flex-end;gap:8px;padding:12px 16px 16px}
+
+/* buttons (the kit's Button: a pill; md 40, sm 32) */
+.b{position:relative;height:40px;padding:0 16px;border-radius:1000px;display:inline-flex;align-items:center;justify-content:center;gap:8px;font:500 13px Rubik,sans-serif;border:none}
+.b.sm{height:32px;padding:0 12px}
+.b .ms{font-size:20px}
+.b.sm .ms{font-size:16px}
+.b.tonal{background:var(--sec);color:var(--onSec)}
+.b.text{background:transparent;color:var(--pri)}
+.b.filled{background:var(--pri);color:var(--onPri)}
+.b.danger{background:var(--err);color:var(--onErr)}
+.b.focus{outline:2px solid var(--pri);outline-offset:3px}
+.b.danger.focus{outline-color:var(--err)}
+.b .k{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 4px;border-radius:6px;font:500 11px Rubik,sans-serif;background:rgba(0,0,0,.18)}
+.b.tonal .k,.b.text .k{background:rgba(255,255,255,.08);color:var(--onVar)}
+.hint{font-size:11px;color:var(--outline);display:flex;gap:12px;align-items:center}
+</style>
+</head>
+<body>
+<div class="board">
+  <h1>Files: the confirm box, with buttons</h1>
+  <p>Today the y/n confirm (yazi's: trash, delete, save over, Empty trash) is a card with the question, the files that go and a footer of key hints (<code>n</code> cancel, <code>y</code> delete), which are click targets but don't look like buttons. Asked: <b>UI-first</b>, real buttons, Cancel and the action, the action in error colour when it can't be undone, the default focused, and still <code>y</code> / <code>n</code> / Enter / Esc. Each variant below: a permanent delete (danger) and a trash (undoable with <code>u</code>). Real scale (the gallery's 680 &times; 440 window). The pick overlay ("Open with:") keeps its list and is not part of this.</p>
+  <div class="decide">
+    <b>To decide</b>
+    <span>1. Which variant (CF1 recommended). 2. Enter on a danger confirm: the action (yazi's, today, drawn so: the action is focused) or Cancel (focus on Cancel, <code>y</code> still deletes)? 3. Tab / Left / Right move the focus between the buttons and Enter presses the focused one (as a desktop dialog)?</span>
+  </div>
+  <div id="variants"></div>
+</div>
+<script>
+const files = ['lighthouse.jpg', 'map.pdf'];
+function bg(dim) {
+  const rows = [['folder','edits'],['folder','raw'],['folder','videos'],['image','beach-sunset.jpg',0,1],['image','cliffs.jpg',0,1],['image','harbour.jpg',0,1],['image','lighthouse.jpg',1],['picture_as_pdf','map.pdf',1],['description','notes.md',0,1],['description','packing-list.txt',0,1]];
+  return `<div class="hd"><span class="ms">arrow_back</span><span class="ms">arrow_forward</span><span class="ms">arrow_upward</span><span class="path">…/ Holiday 2026</span><span class="sp"></span><span class="ms">search</span><span class="ms">create_new_folder</span><span class="ms">more_vert</span></div>
+  <div class="list">${rows.map(([i,n,s,f]) => `<div class="r ${s?'sel':''} ${f?'f':''}"><span class="ms">${i}</span>${n}</div>`).join('')}</div>
+  <div class="pv"><div class="img"></div></div>
+  <div class="st"><span class="mode">NOR</span><span>4.1 MB</span><b>map.pdf</b><span class="chip">2 selected</span></div>${dim?'<div class="scrim"></div>':''}`;
+}
+const btn = (cls, label, key, icon) => `<span class="b ${cls}">${icon?`<span class="ms">${icon}</span>`:''}${label}${key?` <span class="k">${key}</span>`:''}</span>`;
+const lines = (icon) => files.map(f => `<div class="ln"><span class="ms">${icon}</span>${f}</div>`).join('');
+
+// Each: (danger) => html of the overlay inside the window.
+const V = [
+ {tag:'Today', cls:'now', name:'Key hints in the footer (the gallery page FilesConfirm)',
+  note:'The hints are buttons already (a click presses the key) but read as labels; nothing says which one Enter takes, the danger shows only in the icon.',
+  make:d => `<div class="card" style="left:60px;top:140px;width:560px">
+   <div class="t"><span class="ms" style="color:${d?'var(--err)':'var(--pri)'}">${d?'delete_forever':'delete'}</span>${d?'Permanently delete 2 selected files?':'Trash 2 selected files?'}</div>
+   ${lines(d?'description':'description')}<div style="height:8px"></div><div class="hair"></div>
+   <div class="foot"><span class="key">n</span>cancel <span class="key">y</span>${d?'delete':'yes'}</div></div>`},
+ {tag:'CF1', cls:'rec', name:'The card, its footer becomes two buttons (recommended)',
+  note:'<b>The smallest change:</b> the same card (FilesOverlay: title row, the files), the hint footer replaced by Cancel (tonal) and the action, right-aligned as GTK and KDE dialogs. The action is named for what it does ("Delete", "Move to trash", "Save over"), filled error when it can\'t be undone, primary otherwise, and focused (the ring) so Enter takes it as today. Each button shows its key at its end (<code>n</code>, <code>y</code>), small, so the vi keys stay visible; Esc is Cancel. A line under the files says when it can\'t be undone. Buttons are the kit\'s Button md (40). Other overlays with key footers (help, tasks, pick) stay as they are.',
+  make:d => `<div class="card" style="left:60px;top:118px;width:560px">
+   <div class="t"><span class="ms" style="color:${d?'var(--err)':'var(--pri)'}">${d?'delete_forever':'delete'}</span>${d?'Permanently delete 2 selected files?':'Move 2 selected files to the trash?'}</div>
+   ${lines('description')}
+   <div class="body" style="padding-top:4px">${d?'This can\'t be undone.':'<span class="key">u</span> brings them back.'}</div>
+   <div class="btns">${btn('tonal','Cancel','n')}${d?btn('danger focus','Delete','y'):btn('filled focus','Move to trash','y')}</div></div>`},
+ {tag:'CF2', cls:'', name:'A centred dialog (Material 3)',
+  note:'A narrower dialog (360) centred over a scrim: the icon on top, the question as a headline, the files in an inset well, two equal buttons across the bottom. Clearly modal and the most "desktop app" look, but the farthest from the other Files overlays (all cards at the list\'s width) and the scrim hides the selection it asks about. Keys only as a caption under the buttons.',
+  make:d => `<div class="card" style="left:160px;top:72px;width:360px;border-radius:25px;background:var(--contHigh)">
+   <div style="display:flex;flex-direction:column;align-items:center;gap:12px;padding:24px 24px 16px">
+     <span class="ms" style="font-size:24px;color:${d?'var(--err)':'var(--pri)'}">${d?'delete_forever':'delete'}</span>
+     <div style="font-size:17px;font-weight:500;text-align:center">${d?'Permanently delete 2 files?':'Move 2 files to the trash?'}</div>
+     <div style="width:100%;background:var(--cont);border-radius:12px;padding:4px 0">${lines('description').replaceAll('padding:0 16px','')}</div>
+     <div style="font-size:12px;color:var(--onVar)">${d?'This can\'t be undone.':'u brings them back.'}</div>
+   </div>
+   <div style="display:flex;gap:8px;padding:0 24px 12px">${btn('tonal','Cancel','').replace('class="b','style="flex:1" class="b')}${(d?btn('danger focus','Delete',''):btn('filled focus','Move to trash','')).replace('class="b','style="flex:1" class="b')}</div>
+   <div class="hint" style="justify-content:center;padding:0 0 16px"><span><span class="key">y</span> / <span class="key">Enter</span> ${d?'delete':'trash'}</span><span><span class="key">n</span> / <span class="key">Esc</span> cancel</span></div></div>`, dim:true},
+ {tag:'CF3', cls:'', name:'A danger header',
+  note:'Like CF1, but a permanent delete is told by the whole title row in error container (the icon, the question), not only the button; a trash keeps the plain card. Buttons sm (32) on the footer\'s row, the "can\'t be undone" note at its left. Louder: worth it if a delete should stop you; a lot of red for Empty trash, which asks often.',
+  make:d => `<div class="card" style="left:60px;top:126px;width:560px">
+   <div class="t" style="${d?'background:var(--errCont);color:var(--onErrCont)':''}"><span class="ms" style="color:${d?'var(--onErrCont)':'var(--pri)'}">${d?'warning':'delete'}</span>${d?'Permanently delete 2 selected files?':'Move 2 selected files to the trash?'}</div>
+   <div style="height:4px"></div>${lines('description')}<div style="height:8px"></div><div class="hair"></div>
+   <div style="height:48px;display:flex;align-items:center;gap:8px;padding:0 8px 0 16px"><span style="flex:1;font-size:12px;color:${d?'var(--err)':'var(--onVar)'}">${d?'This can\'t be undone.':'u brings them back.'}</span>
+   ${btn('text sm','Cancel','n')}${d?btn('danger sm focus','Delete','y'):btn('filled sm focus','Move to trash','y')}</div></div>`},
+ {tag:'CF4', cls:'', name:'A bar over the status line',
+  note:'No box in the middle: a bar docked at the window\'s foot (where yazi asks), over the status line: the question, the files as one line ("lighthouse.jpg, map.pdf"; "and 12 more"), the buttons at its right. The list and the selection stay in view. Least modal; easy to miss on a large window, and a long list of files can\'t be scrolled here (the selection in the list is the list).',
+  make:d => `<div class="card" style="left:16px;right:16px;bottom:8px;border-radius:17px;${d?'box-shadow:0 0 0 2px var(--err),0 8px 24px rgba(0,0,0,.35)':''}">
+   <div style="display:flex;align-items:center;gap:12px;padding:12px 12px 12px 16px">
+     <span class="ms" style="color:${d?'var(--err)':'var(--pri)'}">${d?'delete_forever':'delete'}</span>
+     <div style="flex:1;min-width:0"><div style="font-size:13px;font-weight:500">${d?'Permanently delete 2 files?':'Move 2 files to the trash?'}</div>
+       <div style="font-size:12px;color:var(--onVar);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${files.join(', ')}${d?' · can\'t be undone':''}</div></div>
+     ${btn('tonal sm','Cancel','n')}${d?btn('danger sm focus','Delete','y'):btn('filled sm focus','Trash','y')}</div></div>`},
+];
+document.getElementById('variants').innerHTML = V.map(v => `<div class="variant">
+  <h2><span class="tag ${v.cls}">${v.tag}</span>${v.name}</h2><div class="note">${v.note}</div>
+  <div class="row">${[true,false].map(d => `<div class="cell"><div class="cap">${d?'Permanently delete (D, Shift+Delete)':'Trash (d, Delete)'}</div><div class="w">${bg(v.dim)}${v.make(d)}</div></div>`).join('')}</div></div>`).join('');
+</script>
+</body>
+</html>

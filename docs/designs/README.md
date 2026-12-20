@@ -1,0 +1,7 @@
+# Designs
+
+Files' own mockups (the earlier Files boards, FilesApp to NextcloudSkip, are in [the shell's `docs/designs`](https://github.com/spectra-org/shell/tree/master/docs/designs)). `mockups/*.dc.html` are static HTML at real scale (open one in any browser), `mockups/canvas.json` their index (boards, order, pages), as in the shell.
+
+| Page | Boards | What | Decision |
+| --- | --- | --- | --- |
+| Files | FilesConfirm | The y/n confirm (trash, delete, save over) UI-first: real buttons, the action in error colour when it can't be undone, the default focused, y / n / Enter / Esc still answer; today (key hints), CF1 the card with Cancel and the action (recommended), CF2 a centred dialog, CF3 a danger header, CF4 a bar over the status line; **not picked yet** | none yet |
