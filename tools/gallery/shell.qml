@@ -24,7 +24,7 @@ ShellRoot {
     readonly property string style: Quickshell.env("GALLERY_STYLE") || "filled"
     readonly property string tmp: Quickshell.env("GALLERY_TMP") || "/tmp"
     readonly property string cwd: tmp + "/Pictures/Holiday 2026"
-    readonly property var all: ["FilesWindow", "FilesVisual", "FilesTasks", "FilesRename", "FilesHelp", "FilesImage", "FilesWhich", "FilesConfirm", "FilesPlaces", "FilesConnect", "FilesPassword", "FilesHostKey", "FilesRemote", "FilesPins", "FilesRoot", "FilesSudo", "FilesShare", "FilesIcons", "FilesHover", "FilesMenu", "FilesDrag"].concat(Toolbar.pages, Phase2.pages, Search.pages, Groups.pages, ["FilesPicker"], Pick.pages, Archives.pages, Phone.pages, Nextcloud.pages, NcSkip.pages)
+    readonly property var all: ["FilesWindow", "FilesVisual", "FilesTasks", "FilesRename", "FilesHelp", "FilesImage", "FilesWhich", "FilesConfirm", "FilesMarks", "FilesPlaces", "FilesConnect", "FilesPassword", "FilesHostKey", "FilesRemote", "FilesPins", "FilesRoot", "FilesSudo", "FilesShare", "FilesIcons", "FilesHover", "FilesMenu", "FilesDrag"].concat(Toolbar.pages, Phase2.pages, Search.pages, Groups.pages, ["FilesPicker"], Pick.pages, Archives.pages, Phone.pages, Nextcloud.pages, NcSkip.pages)
     readonly property var pages: {
         const want = (Quickshell.env("GALLERY_PAGES") || "").split(",").filter(p => p !== "");
         // FilesStates: every state page.
@@ -172,6 +172,19 @@ ShellRoot {
         case "FilesWhich":
             reset(one);
             FilesKeys.pending = ["g"];
+            return small;
+        case "FilesMarks":
+            // F2 (YM1): cut rows with the cursor on one (5), one selected
+            // (6, the selection wins) and one under the pointer (4).
+            reset(Object.assign({}, one, {
+                cursor: 5,
+                selected: [6],
+                selected_count: 1,
+                yanked: [4, 5, 6, 7],
+                yanked_count: 4,
+                cut: true
+            }));
+            FilesMouse.hot = "current:4";
             return small;
         case "FilesConfirm":
             reset(Object.assign({}, one, {

@@ -10,7 +10,8 @@ import "../files.js" as F
 // the name (folders medium), the linemode at the end; the cursor in
 // primaryContainer, the parent column's current folder in
 // surfaceContainerHigh, selected rows in tertiaryContainer with a check;
-// yazi's mark at the left edge: mauve selected, green yanked, red cut.
+// yazi's mark at the left edge: mauve selected, green yanked, red cut;
+// a yanked or cut row also a wash of that colour and a copy / cut icon.
 // Under the pointer a state layer (Look.stateLayer, pressed deeper); a
 // folder a drag is over gets a primary ring.
 // In Places (155): a pin (filled: in the config), a red "root" chip, and
@@ -43,11 +44,15 @@ Item {
 
     // A skipped Nextcloud folder (180, NS1): grey, "not synced" at the end.
     readonly property bool skipped: (root.row?.sec ?? "") === "" && root.row?.nc === "skipped"
+    // Yanked or cut (F2, YM1): a wash of the mark's colour and its icon at
+    // the end; a selection, the cursor and a save row's chip win.
+    readonly property color markColor: cut ? Theme.red : Theme.green
+    readonly property bool marked: yanked && !selected && !(row?.sv ?? false)
 
     signal outClicked
 
     implicitHeight: FilesLook.row
-    readonly property real extras: (pin.visible ? pin.width + Look.space.sm : 0) + (saveChip.visible ? saveChip.width + Look.space.sm : 0) + (rootChip.visible ? rootChip.width + Look.space.sm : 0) + (hid.visible ? hid.width + Look.space.sm : 0) + (out.visible ? out.width + Look.space.sm : 0) + (ncTail.visible ? ncTail.width + Look.space.sm : 0) + (ncSkip.visible ? ncSkip.width + Look.space.sm : 0)
+    readonly property real extras: (pin.visible ? pin.width + Look.space.sm : 0) + (saveChip.visible ? saveChip.width + Look.space.sm : 0) + (rootChip.visible ? rootChip.width + Look.space.sm : 0) + (hid.visible ? hid.width + Look.space.sm : 0) + (out.visible ? out.width + Look.space.sm : 0) + (ncTail.visible ? ncTail.width + Look.space.sm : 0) + (ncSkip.visible ? ncSkip.width + Look.space.sm : 0) + (badge.visible ? badge.width + Look.space.sm : 0)
 
     Rectangle {
         anchors.fill: parent
@@ -56,6 +61,12 @@ Item {
         color: root.cursor ? Theme.primaryContainer : root.selected ? Theme.tertiaryContainer : Theme.surfaceContainerHigh
         border.width: root.cursor && root.selected ? Look.stroke.ring : 0
         border.color: Theme.tertiary
+    }
+    Rectangle {
+        anchors.fill: parent
+        radius: Look.radiusFull
+        visible: root.marked && !root.cursor && !root.current
+        color: Qt.alpha(root.markColor, Look.stateLayer.press)
     }
     Rectangle {
         anchors.fill: parent
@@ -152,6 +163,14 @@ Item {
             size: Look.icon.sm
             filled: true
             color: Theme.tertiary
+        }
+        Icon {
+            id: badge
+            anchors.verticalCenter: parent.verticalCenter
+            visible: root.marked
+            name: root.cut ? "content_cut" : "content_copy"
+            size: Look.icon.sm
+            color: root.markColor
         }
         Icon {
             id: pin
