@@ -126,6 +126,8 @@ pub(super) fn overwrite(id: u64, path: &Path) -> Ask {
         lines: vec![path.to_string_lossy().into_owned()],
         danger: true,
         icon: String::new(),
+        accept: "Overwrite".into(),
+        cancel: String::new(),
     }
 }
 

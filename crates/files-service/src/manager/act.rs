@@ -120,6 +120,13 @@ impl Manager {
                         lines,
                         danger: permanently,
                         icon: String::new(),
+                        accept: if permanently {
+                            "Delete"
+                        } else {
+                            "Move to trash"
+                        }
+                        .into(),
+                        cancel: String::new(),
                     }
                 });
             }

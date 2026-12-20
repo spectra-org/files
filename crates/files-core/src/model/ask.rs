@@ -68,6 +68,12 @@ pub enum Ask {
         /// `danger` (delete).
         #[serde(default, skip_serializing_if = "String::is_empty")]
         icon: String,
+        /// The buttons: what yes does ("Delete", "Move to trash") and what
+        /// no says; "": the window's "Yes" and "Cancel".
+        #[serde(default, skip_serializing_if = "String::is_empty")]
+        accept: String,
+        #[serde(default, skip_serializing_if = "String::is_empty")]
+        cancel: String,
     },
     /// One of several (`O`: "Open with:").
     Pick {

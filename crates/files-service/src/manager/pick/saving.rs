@@ -313,8 +313,9 @@ impl Manager {
                         .collect()
                 },
                 danger,
-                // The window labels `y` "save over" by it.
                 icon: "save_as".into(),
+                accept: "Save over".into(),
+                cancel: String::new(),
             },
             other => other,
         };

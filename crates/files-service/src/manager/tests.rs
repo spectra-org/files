@@ -173,9 +173,14 @@ fn yank_paste_link_and_remove_become_tasks() {
     run(&mut m, MAIN, &["toggle", "arrow 1", "toggle", "remove"]);
     match last_ask(&mut m) {
         Ask::Confirm {
-            id, title, lines, ..
+            id,
+            title,
+            lines,
+            accept,
+            ..
         } => {
             assert_eq!(title, "Trash 2 selected files?");
+            assert_eq!(accept, "Move to trash", "the button says what it does");
             assert_eq!(lines, ["a.txt", "b.md"]);
             m.answer(id, true, "");
         }
@@ -184,9 +189,15 @@ fn yank_paste_link_and_remove_become_tasks() {
     assert!(matches!(&m.out.take().jobs[0], Job::Trash { paths } if paths.len() == 2));
     run(&mut m, MAIN, &["remove --permanently"]);
     match last_ask(&mut m) {
-        Ask::Confirm { title, danger, .. } => {
+        Ask::Confirm {
+            title,
+            danger,
+            accept,
+            ..
+        } => {
             assert_eq!(title, "Permanently delete 1 selected file?");
             assert!(danger);
+            assert_eq!(accept, "Delete");
         }
         a => panic!("{a:?}"),
     }

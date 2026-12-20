@@ -152,6 +152,8 @@ impl Manager {
             lines: Vec::new(),
             danger: true,
             icon: "delete_forever".into(),
+            accept: "Empty trash".into(),
+            cancel: String::new(),
         });
     }
 
@@ -197,6 +199,8 @@ impl Manager {
                 lines,
                 danger: true,
                 icon: String::new(),
+                accept: "Delete".into(),
+                cancel: String::new(),
             },
         );
     }

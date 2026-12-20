@@ -233,6 +233,8 @@ impl Manager {
                 "cloud_off"
             }
             .into(),
+            accept: if unskip { "Sync again" } else { "Don't sync" }.into(),
+            cancel: String::new(),
         });
     }
 

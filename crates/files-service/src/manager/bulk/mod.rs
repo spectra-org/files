@@ -192,6 +192,8 @@ impl Manager {
                         lines,
                         danger: false,
                         icon: "edit".into(),
+                        accept: "Rename".into(),
+                        cancel: String::new(),
                     }
                 });
             }
@@ -218,6 +220,8 @@ impl Manager {
                         lines,
                         danger: false,
                         icon: "note_add".into(),
+                        accept: "Create".into(),
+                        cancel: String::new(),
                     }
                 });
             }

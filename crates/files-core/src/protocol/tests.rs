@@ -22,6 +22,8 @@ fn messages_have_their_wire_shape() {
         lines: vec!["a".into()],
         danger: false,
         icon: String::new(),
+        accept: String::new(),
+        cancel: String::new(),
     }));
     assert!(l.contains("\"type\":\"ask\",\"kind\":\"confirm\""), "{l}");
 }

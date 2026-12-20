@@ -146,6 +146,8 @@ impl Manager {
                 lines,
                 danger: false,
                 icon: "key".into(),
+                accept: choices[0].clone(),
+                cancel: choices[1].clone(),
             });
         } else {
             self.ask(&o.sid, id, Then::Question { op, n }, |id| Ask::Pick {

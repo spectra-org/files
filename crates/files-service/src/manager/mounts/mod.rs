@@ -224,6 +224,8 @@ impl Manager {
                         lines,
                         danger: true,
                         icon: "eject".into(),
+                        accept: if name == "eject" { "Eject" } else { "Unmount" }.into(),
+                        cancel: String::new(),
                     });
                     return;
                 }
