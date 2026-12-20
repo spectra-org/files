@@ -88,6 +88,13 @@ fn own() -> Vec<KeyEntry> {
             "toggle_all",
             "Invert selection of all files (yazi's Ctrl+r, which is redo here)",
         ),
+        // A desktop's Delete and Shift+Delete, as `d` and `D` (Places: hide).
+        entry(&["<Delete>"], "remove", "Trash selected files"),
+        entry(
+            &["<S-Delete>"],
+            "remove --permanently",
+            "Permanently delete selected files",
+        ),
         entry(&["M"], "mount", "Mount the hovered device"),
         entry(
             &["U"],

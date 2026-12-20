@@ -2360,6 +2360,24 @@
         ]
       },
       {
+        "desc": "Trash selected files",
+        "on": [
+          "<Delete>"
+        ],
+        "run": [
+          "remove"
+        ]
+      },
+      {
+        "desc": "Permanently delete selected files",
+        "on": [
+          "<S-Delete>"
+        ],
+        "run": [
+          "remove --permanently"
+        ]
+      },
+      {
         "desc": "Mount the hovered device",
         "on": [
           "M"

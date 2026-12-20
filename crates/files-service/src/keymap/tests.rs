@@ -121,3 +121,25 @@ fn u_and_ctrl_r_undo_and_redo_and_invert_moves_to_alt_r() {
     assert_eq!(run_of(&yazi, "<C-r>").as_deref(), Some("toggle_all"));
     assert_eq!(run_of(&yazi, "U").as_deref(), Some("redo"));
 }
+
+/// Delete trashes and Shift+Delete deletes, as `d` and `D`, in the file
+/// list only: an input line's Delete still deletes the character.
+#[test]
+fn delete_removes_in_the_list_and_deletes_a_character_in_input() {
+    let t = merged(&parse("").keymap);
+    let run_of = |layer: &str, on: &str| {
+        t[layer]
+            .iter()
+            .find(|b| b.on == [on])
+            .map(|b| b.run[0].clone())
+    };
+    assert_eq!(run_of("mgr", "<Delete>").as_deref(), Some("remove"));
+    assert_eq!(
+        run_of("mgr", "<S-Delete>").as_deref(),
+        Some("remove --permanently")
+    );
+    assert_eq!(
+        run_of("input", "<Delete>").as_deref(),
+        Some("backspace --under")
+    );
+}
