@@ -1,7 +1,7 @@
 {inputs, ...}: {
     imports = [inputs.treefmt-nix.flakeModule];
-    # The settings live in the repo's own config (.editorconfig, alejandra.toml,
-    # rustfmt.toml, .prettierignore), so an editor's format-on-save agrees.
+    # Every formatter setting lives here, none in per-tool files; an editor
+    # formats through `nix fmt` / treefmt.
     perSystem = {
         treefmt = {
             flakeCheck = true;
@@ -42,8 +42,14 @@
                 "qml/modules/windows/keymap.js"
             ];
             programs = {
-                rustfmt.enable = true;
-                alejandra.enable = true;
+                rustfmt = {
+                    enable = true;
+                    edition = "2024";
+                };
+                alejandra = {
+                    enable = true;
+                    settings.indentation = "FourSpaces";
+                };
                 # Also the `.pragma library` JS, which prettier and biome can't parse.
                 qmlformat = {
                     enable = true;
@@ -53,7 +59,8 @@
                 };
                 shfmt = {
                     enable = true;
-                    # No flags: shfmt reads .editorconfig (upstream's useEditorConfig recurses).
+                    indent_size = 4;
+                    simplify = true;
                     includes = [
                         "*.sh"
                         "tools/dev"
@@ -68,6 +75,7 @@
                 taplo.enable = true;
                 prettier = {
                     enable = true;
+                    settings.tabWidth = 4;
                     includes = ["*.json" "*.yml" "*.yaml" "browser/**/*.js" "browser/**/*.mjs" "electron/*.js" "tools/electron-theming-test/*.cjs" "tools/zen-theming-test/vimium.js" "tools/zen-theming-test/audit.js" "tools/zen-theming-test/marionette.js" "tools/zen-theming-test/scheme-ext/**" "tools/zen-theming-test/site-scheme.js" "tools/zen-theming-test/mm-probe/**"];
                 };
             };
