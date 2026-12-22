@@ -24,6 +24,7 @@ The brief for this repo; the project-wide rules follow at the end. Tier: experim
 - Quickshell's `Item` has `top` and `layer`: a QML property named so fails with "Cannot override FINAL property".
 - qmlformat rounds hex object keys (`0x01000000:`): `keys.js` keeps Qt key codes in pairs.
 - The picker window floats on the focused monitor; Quickshell 0.3.2 cannot set an xdg-foreign parent, so it is not truly modal to the asking app.
+- The editor's qmlls runs outside the dev shell and takes its import paths (Qt, Quickshell) from `.qmlls.ini` (git-ignored), which the dev shell writes on entry: enter it (or `direnv reload`) after a `flake.lock` change, then restart qmlls.
 
 ## Live test
 1. `nix develop -c cargo test --workspace` and `nix develop -c tools/files-keys-test/run.sh`.
