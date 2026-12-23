@@ -12,6 +12,13 @@ impl Core {
     /// Sends what changed.
     pub(super) fn flush(&mut self) {
         let out = self.m.out.take();
+        if let Some((sid, paths, cut)) = &out.clip_set
+            && let Some(c) = &self.clipboard
+            && let Err(e) = c.write(crate::clipboard::offer(paths, *cut))
+        {
+            self.m
+                .notice(sid, "warn", format!("Can't copy to the clipboard: {e}"));
+        }
         for (sid, text) in &out.clipboard {
             for c in self.of(sid) {
                 self.send(c, &ServerMsg::Clipboard { text: text.clone() });

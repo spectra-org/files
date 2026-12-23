@@ -4,6 +4,7 @@
 
 use std::path::{Path, PathBuf};
 
+use crate::clipboard::Clipboard;
 use crate::open::{Spawn, Spawner};
 use crate::ops::{self, Ctl};
 use crate::roots::Roots;
@@ -21,6 +22,13 @@ pub enum Job {
         dir: PathBuf,
         cut: bool,
         force: bool,
+    },
+    /// Ctrl+V (and `p` with nothing yanked here): the system clipboard's files, picture or text into `dir`; `fallback`: what Files itself yanked, used when the clipboard holds nothing (`token`: the manager's, which hovers the result).
+    PasteClip {
+        dir: PathBuf,
+        force: bool,
+        fallback: Option<(Vec<PathBuf>, bool)>,
+        token: u64,
     },
     /// `-` and `_`: symlinks to the yanked files.
     Link {
@@ -76,13 +84,13 @@ pub enum Job {
     },
 }
 
-fn name(p: &Path) -> String {
+pub(super) fn name(p: &Path) -> String {
     p.file_name()
         .map(|n| n.to_string_lossy().into_owned())
         .unwrap_or_default()
 }
 
-fn what(ps: &[PathBuf]) -> String {
+pub(super) fn what(ps: &[PathBuf]) -> String {
     match ps {
         [one] => name(one),
         _ => format!("{} files", ps.len()),
@@ -94,6 +102,7 @@ impl Job {
         match self {
             Job::Paste { cut: false, .. } => "copy",
             Job::Paste { cut: true, .. } => "move",
+            Job::PasteClip { .. } => "paste",
             Job::Link { .. } => "link",
             Job::Hardlink { .. } => "hardlink",
             Job::Trash { .. } => "trash",
@@ -114,6 +123,7 @@ impl Job {
                 what(srcs),
                 name(dir)
             ),
+            Job::PasteClip { dir, .. } => format!("Paste from the clipboard → {}", name(dir)),
             Job::Link { srcs, dir, .. } => format!("Link {} → {}", what(srcs), name(dir)),
             Job::Hardlink { srcs, dir } => format!("Hardlink {} → {}", what(srcs), name(dir)),
             Job::Trash { paths } => format!("Trash {}", what(paths)),
@@ -137,6 +147,7 @@ impl Job {
                 (0, srcs.len() as u64)
             }
             Job::Trash { paths } | Job::PhoneSend { paths, .. } => (0, paths.len() as u64),
+            Job::PasteClip { .. } => (0, 0),
             Job::Process { .. } => (0, 0),
             Job::Undo { entry, .. } => (0, entry.recs.len() as u64),
             Job::Extract { archive, .. } => (std::fs::metadata(archive).map_or(0, |m| m.len()), 1),
@@ -152,6 +163,7 @@ impl Job {
                 let (verb, rest) = t.split_once(' ')?;
                 Some(format!("{} of {rest}", verb.to_lowercase()))
             }
+            Job::PasteClip { dir, .. } => Some(format!("paste from the clipboard → {}", name(dir))),
             Job::Extract { archive, .. } => Some(format!("extraction of {}", name(archive))),
             _ => None,
         }
@@ -162,6 +174,7 @@ impl Job {
         match self {
             Job::Process { token, .. } => *token,
             Job::Undo { token, .. } => Some(*token),
+            Job::PasteClip { token, .. } => Some(*token),
             Job::Extract { token, .. } => Some(*token),
             _ => None,
         }
@@ -190,6 +203,8 @@ impl Job {
             Job::Delete { paths } => paths.iter().map(|p| ("delete", p.clone())).collect(),
             Job::Extract { to, .. } => vec![("extract to", to.clone())],
             // An undo guards each step itself (`undo::apply`).
+            // What a clipboard paste writes is known once it read the clipboard.
+            Job::PasteClip { .. } => Vec::new(),
             Job::Process { .. } | Job::Undo { .. } | Job::PhoneSend { .. } => Vec::new(),
         }
     }
@@ -201,6 +216,7 @@ impl Job {
         ctl: &Ctl,
         trash: Option<&Trash>,
         spawner: Option<&dyn Spawner>,
+        clip: Option<&dyn Clipboard>,
         roots: &Roots,
     ) -> Result<(), String> {
         let err = |p: &Path, e: std::io::Error| format!("{}: {e}", p.display());
@@ -214,32 +230,13 @@ impl Job {
                 dir,
                 cut,
                 force,
-            } => {
-                for s in &srcs {
-                    let mut dst = dir.join(name(s));
-                    if cut && dst == *s {
-                        continue;
-                    }
-                    if dst.symlink_metadata().is_ok() {
-                        if force && dst != *s {
-                            replace(&dst, ctl, trash, roots).map_err(|e| err(&dst, e))?;
-                        } else {
-                            dst = ops::unique(&dst);
-                        }
-                    }
-                    let r = if cut {
-                        ops::move_to(s, &dst, ctl)
-                    } else {
-                        ops::copy(s, &dst, ctl)
-                    };
-                    r.map_err(|e| err(s, e))?;
-                    ctl.record(if cut {
-                        Rec::moved(s, &dst)
-                    } else {
-                        Rec::made(&dst)
-                    });
-                }
-            }
+            } => paste(&srcs, &dir, cut, force, ctl, trash, roots)?,
+            Job::PasteClip {
+                dir,
+                force,
+                fallback,
+                ..
+            } => super::clip::run(&dir, force, fallback, ctl, clip, trash, roots)?,
             Job::Link {
                 srcs,
                 dir,
@@ -331,7 +328,51 @@ impl Job {
 /// `P` onto an existing file: the old one goes to the trash first (an undo
 /// brings it back); where there is none (a server) it is deleted, and the
 /// paste can't be undone.
-fn replace(dst: &Path, ctl: &Ctl, trash: Option<&Trash>, roots: &Roots) -> std::io::Result<()> {
+/// Copies or moves `srcs` into `dir`; a name taken gets a new one (`force`: the
+/// old file goes to the trash).
+pub(super) fn paste(
+    srcs: &[PathBuf],
+    dir: &Path,
+    cut: bool,
+    force: bool,
+    ctl: &Ctl,
+    trash: Option<&Trash>,
+    roots: &Roots,
+) -> Result<(), String> {
+    let err = |p: &Path, e: std::io::Error| format!("{}: {e}", p.display());
+    for s in srcs {
+        let mut dst = dir.join(name(s));
+        if cut && dst == *s {
+            continue;
+        }
+        if dst.symlink_metadata().is_ok() {
+            if force && dst != *s {
+                replace(&dst, ctl, trash, roots).map_err(|e| err(&dst, e))?;
+            } else {
+                dst = ops::unique(&dst);
+            }
+        }
+        let r = if cut {
+            ops::move_to(s, &dst, ctl)
+        } else {
+            ops::copy(s, &dst, ctl)
+        };
+        r.map_err(|e| err(s, e))?;
+        ctl.record(if cut {
+            Rec::moved(s, &dst)
+        } else {
+            Rec::made(&dst)
+        });
+    }
+    Ok(())
+}
+
+pub(super) fn replace(
+    dst: &Path,
+    ctl: &Ctl,
+    trash: Option<&Trash>,
+    roots: &Roots,
+) -> std::io::Result<()> {
     if let Some(t) = trash
         && !crate::trash::on_fuse(dst)
         && let Ok(file) = t.put(dst, roots)

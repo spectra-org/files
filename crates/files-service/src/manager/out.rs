@@ -15,6 +15,8 @@ pub struct Out {
     pub ask_done: Vec<(String, u64)>,
     pub notices: Vec<(String, Notice)>,
     pub clipboard: Vec<(String, String)>,
+    /// Files to put on the system clipboard (Ctrl+C, Ctrl+X): the session, the files, cut or copy.
+    pub clip_set: Option<(String, Vec<std::path::PathBuf>, bool)>,
     /// Sessions that asked for the Places popup's rows (`places --list`).
     pub places: Vec<String>,
     /// Sessions that asked for the settings page (`settings`).

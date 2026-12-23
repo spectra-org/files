@@ -14,7 +14,7 @@ use std::io::Write;
 use std::os::unix::fs::{MetadataExt, OpenOptionsExt, PermissionsExt};
 use std::path::{Path, PathBuf};
 
-pub use info::{encode_path, info_text};
+pub use info::{decode_path, encode_path, info_text};
 
 use crate::roots::Roots;
 

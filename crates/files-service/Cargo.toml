@@ -47,6 +47,7 @@ zbus = { version = "6.1.0", default-features = false, features = [
   "p2p",
   "proxy",
 ] }
+wl-clipboard-rs = "0.9.5"
 
 [dev-dependencies]
 spectra-kdeconnect = { git = "https://github.com/spectra-org/connect", branch = "master", features = [

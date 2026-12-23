@@ -60,6 +60,7 @@ fn task_word(kind: &str) -> &str {
         "trash" => "Moving to the trash",
         "delete" => "Delete",
         "link" | "hardlink" => "Linking",
+        "paste" => "Paste",
         "restore" => "Restore",
         _ => "Task",
     }

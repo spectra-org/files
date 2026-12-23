@@ -43,6 +43,10 @@ impl Manager {
     }
 
     pub(super) fn act(&mut self, sid: &str, name: &str, c: &Cmd) {
+        // `p`, Ctrl+V: what Files yanked with `y` or `x`; else the system clipboard.
+        if name == "paste" && self.yank.as_ref().is_none_or(|y| y.clip) {
+            return self.paste_clip(sid, c);
+        }
         let t = self.tab_mut(sid).unwrap();
         let cwd = t.cwd.clone();
         match name {
@@ -51,10 +55,11 @@ impl Manager {
                 let paths = t.targets();
                 if !paths.is_empty() {
                     t.selected.clear();
-                    self.yank = Some(Yank {
-                        cut: c.flag("cut"),
-                        paths,
-                    });
+                    let (cut, clip) = (c.flag("cut"), c.flag("clipboard"));
+                    if clip {
+                        self.out.clip_set = Some((sid.to_string(), paths.clone(), cut));
+                    }
+                    self.yank = Some(Yank { cut, paths, clip });
                     self.out.dirty.extend(self.sessions.keys().cloned());
                 }
             }

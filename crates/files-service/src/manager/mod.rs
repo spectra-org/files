@@ -10,6 +10,7 @@ mod act;
 mod answer;
 mod bulk;
 mod choices;
+mod clip;
 pub mod cmd;
 mod drop;
 mod edit;
@@ -51,6 +52,9 @@ pub use session::Session;
 pub struct Yank {
     pub cut: bool,
     pub paths: Vec<PathBuf>,
+    /// Also put on the system clipboard (Ctrl+C, Ctrl+X): a paste reads that
+    /// one, which may have changed since.
+    pub clip: bool,
 }
 
 pub struct Manager {
@@ -108,6 +112,8 @@ pub struct Manager {
     pub edits: HashMap<u64, (String, bulk::Edit)>,
     /// Archives being extracted, by token.
     pub extracts: HashMap<u64, extract::Extracting>,
+    /// Clipboard pastes running, by token: the session that pasted.
+    pub clips: HashMap<u64, String>,
     /// Where it may look and write (live checks limit it).
     pub roots: crate::roots::Roots,
     /// What `u` and Ctrl+r undo and redo.
@@ -286,6 +292,7 @@ impl Manager {
             tmp: std::env::temp_dir().join(format!("spectra-files-{}", crate::trash::rustix_uid())),
             edits: HashMap::new(),
             extracts: HashMap::new(),
+            clips: HashMap::new(),
             runs: HashMap::new(),
             next_run: 0,
             roots: crate::roots::Roots::all(),

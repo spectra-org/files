@@ -3,6 +3,7 @@
 //! is free. The service polls progress (`tick`) and hears the end through
 //! `on_done`.
 
+mod clip;
 mod job;
 
 use std::sync::Arc;
@@ -45,6 +46,8 @@ pub struct Tasks {
     trash: Arc<Option<Trash>>,
     /// Starts a process task's program (shell commands, editors).
     spawner: Option<Arc<dyn crate::open::Spawner>>,
+    /// The system clipboard (a clipboard paste reads it).
+    clipboard: Option<Arc<dyn crate::clipboard::Clipboard>>,
     /// Where jobs may write (live checks limit it).
     roots: Arc<Roots>,
     on_done: Arc<dyn Fn(u64, Result<(), String>) + Send + Sync>,
@@ -62,6 +65,7 @@ impl Tasks {
             workers: workers.max(1),
             trash: Arc::new(trash),
             spawner: None,
+            clipboard: None,
             roots: Arc::new(Roots::all()),
             on_done,
         }
@@ -76,6 +80,12 @@ impl Tasks {
     /// What process tasks start their programs with.
     pub fn with_spawner(mut self, s: Arc<dyn crate::open::Spawner>) -> Tasks {
         self.spawner = Some(s);
+        self
+    }
+
+    /// What clipboard pastes read.
+    pub fn with_clipboard(mut self, c: Arc<dyn crate::clipboard::Clipboard>) -> Tasks {
+        self.clipboard = Some(c);
         self
     }
 
@@ -126,16 +136,23 @@ impl Tasks {
             e.info.state = TaskState::Running;
             e.started = Some(std::time::Instant::now());
             running += 1;
-            let (id, ctl, trash, done, spawner, roots) = (
+            let (id, ctl, trash, done, spawner, clipboard, roots) = (
                 e.info.id,
                 e.ctl.clone(),
                 self.trash.clone(),
                 self.on_done.clone(),
                 self.spawner.clone(),
+                self.clipboard.clone(),
                 self.roots.clone(),
             );
             std::thread::spawn(move || {
-                let r = job.run(&ctl, trash.as_ref().as_ref(), spawner.as_deref(), &roots);
+                let r = job.run(
+                    &ctl,
+                    trash.as_ref().as_ref(),
+                    spawner.as_deref(),
+                    clipboard.as_deref(),
+                    &roots,
+                );
                 done(id, r);
             });
         }
@@ -259,5 +276,7 @@ impl Tasks {
     }
 }
 
+#[cfg(test)]
+mod clip_tests;
 #[cfg(test)]
 mod tests;

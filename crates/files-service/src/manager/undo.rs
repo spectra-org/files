@@ -68,6 +68,7 @@ impl Manager {
     /// the journal.
     pub fn task_ended(&mut self, token: Option<u64>, end: Ended, error: Option<String>) {
         if let Some(t) = token {
+            self.clip_ended(t, &end, error.as_deref());
             self.extract_ended(t, &end.recs, error.is_none());
         }
         if let Some(t) = token

@@ -57,6 +57,8 @@ pub struct Opts {
     pub places_env: Option<crate::manager::places::PlacesEnv>,
     /// Desktop notifications (`[notify]`; tests: a fake or none).
     pub notifier: Option<Arc<dyn crate::notify::Notifier>>,
+    /// The system clipboard (Ctrl+C, Ctrl+X write it, Ctrl+V reads it; tests: a fake or none).
+    pub clipboard: Option<Arc<dyn crate::clipboard::Clipboard>>,
     /// A server's user and group names (None: over ssh).
     pub lookup: Option<Arc<dyn crate::places::owners::Lookup>>,
     /// The Nextcloud sync service's socket and the shared accounts file
@@ -102,6 +104,7 @@ pub async fn serve(mut o: Opts) -> anyhow::Result<()> {
     crate::fs::icons::set_overrides(&cfg.icons, &o.home);
     let (tx, mut rx) = mpsc::unbounded_channel::<In>();
     let done = tx.clone();
+    let clipboard = o.clipboard.take();
     let tasks = Tasks::new(
         cfg.tasks.file_workers as usize,
         o.trash.clone(),
@@ -110,6 +113,10 @@ pub async fn serve(mut o: Opts) -> anyhow::Result<()> {
         }),
     )
     .with_spawner(o.spawner.clone());
+    let tasks = match &clipboard {
+        Some(c) => tasks.with_clipboard(c.clone()),
+        None => tasks,
+    };
     let watch: Box<dyn Watch> = if o.watch {
         let w = tx.clone();
         Box::new(NotifyWatch::new(move |d| {
@@ -155,6 +162,7 @@ pub async fn serve(mut o: Opts) -> anyhow::Result<()> {
         core = core.with_lookup(l);
     }
     core.notifier = o.notifier.take();
+    core.clipboard = clipboard;
     let mut core = core.with_nextcloud(o.nextcloud.take(), o.accounts.take(), o.nc_runtime.take());
     let me = spectra_files_core::launch::Build::running();
     let hello = line(&ServerMsg::Hello {

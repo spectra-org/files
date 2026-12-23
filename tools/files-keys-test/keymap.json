@@ -1235,6 +1235,24 @@
         ]
       },
       {
+        "desc": "Copy the files, also to the system clipboard (yazi: close the tab)",
+        "on": [
+          "<C-c>"
+        ],
+        "run": [
+          "yank --clipboard"
+        ]
+      },
+      {
+        "desc": "Cut the files, also to the system clipboard",
+        "on": [
+          "<C-x>"
+        ],
+        "run": [
+          "yank --cut --clipboard"
+        ]
+      },
+      {
         "desc": "Exit visual mode, clear selection, or exit view",
         "on": [
           "<Esc>"
@@ -1268,15 +1286,6 @@
         ],
         "run": [
           "quit --no-cwd-file"
-        ]
-      },
-      {
-        "desc": "Close the current tab, or quit if it's last",
-        "on": [
-          "<C-c>"
-        ],
-        "run": [
-          "close"
         ]
       },
       {
@@ -2309,6 +2318,15 @@
         ],
         "run": [
           "help"
+        ]
+      },
+      {
+        "desc": "Paste the files, picture or text of the system clipboard (or what y or x took)",
+        "on": [
+          "<C-v>"
+        ],
+        "run": [
+          "paste"
         ]
       },
       {

@@ -55,10 +55,23 @@ fn entry(on: &[&str], run: &str, desc: &str) -> KeyEntry {
 /// yazi's mgr layer) and Ctrl+r, which yazi uses for "invert selection";
 /// that moves to Alt+r (`own`). A config gets yazi's back with
 /// `[keymap.mgr] prepend_keymap = [{ on = "<C-r>", run = "toggle_all" }]`.
+/// Ctrl+C is yazi's `close` (Ctrl+C and Ctrl+X copy and cut to the system clipboard, F3).
 fn first() -> Vec<KeyEntry> {
     vec![
         entry(&["u"], "undo", "Undo the last file operation"),
         entry(&["<C-r>"], "redo", "Redo the last undone file operation"),
+        // A desktop's clipboard keys (Ctrl+V is in `own`): other apps paste what Ctrl+C or
+        // Ctrl+X took. Not in an input line: the `input` layer's keys edit its text.
+        entry(
+            &["<C-c>"],
+            "yank --clipboard",
+            "Copy the files, also to the system clipboard (yazi: close the tab)",
+        ),
+        entry(
+            &["<C-x>"],
+            "yank --cut --clipboard",
+            "Cut the files, also to the system clipboard",
+        ),
     ]
 }
 
@@ -66,6 +79,12 @@ fn first() -> Vec<KeyEntry> {
 /// another app), and places and servers.
 fn own() -> Vec<KeyEntry> {
     vec![
+        // Ctrl+V beside yazi's `p` (the menus show the first key): the system clipboard's files, picture or text.
+        entry(
+            &["<C-v>"],
+            "paste",
+            "Paste the files, picture or text of the system clipboard (or what y or x took)",
+        ),
         entry(
             &["g", "p"],
             "places",

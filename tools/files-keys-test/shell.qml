@@ -798,9 +798,9 @@ ShellRoot {
         Files.run(["escape --search"]);
         eq("Ctrl+s leaves a search, the selection stays", [Files.isSelected(1), Files.seq], [true, seqEsc + 1]);
         Files.selected = {};
-        eq("New: paste waits for a copy", T.news({
+        eq("New: paste is always on (the clipboard may hold something)", T.news({
             yanked: 0
-        }).map(x => x.off ?? ""), ["", "", "", "nothing copied"]);
+        }).map(x => x.off ?? ""), ["", "", "", ""]);
         const pp = T.places([
             {
                 n: "Home",

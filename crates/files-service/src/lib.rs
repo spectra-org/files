@@ -4,6 +4,7 @@
 
 pub mod archive;
 pub mod cli;
+pub mod clipboard;
 pub mod fs;
 pub mod keymap;
 pub mod manager;

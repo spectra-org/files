@@ -68,6 +68,7 @@ async fn serve() -> anyhow::Result<()> {
         nc_runtime: std::env::var_os("XDG_RUNTIME_DIR")
             .filter(|v| !v.is_empty())
             .map(PathBuf::from),
+        clipboard: Some(Arc::new(spectra_files::clipboard::WlClipboard)),
     })
     .await
 }

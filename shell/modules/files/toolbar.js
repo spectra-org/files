@@ -24,15 +24,13 @@ function binding(bindings, run) {
 }
 
 // New: a folder, a file, paste here.
-//   c: {yanked}
+//   c: {}
 function news(c) {
     const out = Mn.news();
     out[0].gap = false;
-    out.push(item("paste", "Paste here", "content_paste", ["paste"], c.yanked > 0 ? {
+    // Always on: the system clipboard may hold files, a picture or text.
+    out.push(item("paste", "Paste here", "content_paste", ["paste"], {
         gap: true
-    } : {
-        gap: true,
-        off: "nothing copied"
     }));
     return out;
 }

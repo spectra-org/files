@@ -132,8 +132,7 @@ function empty(c) {
             }), item("invert", "Invert selection", "flip", ["toggle_all"])];
     const out = news();
     out[0].gap = false;
-    if (c.yanked > 0)
-        out.push(item("paste", "Paste", "content_paste", ["paste"]));
+    out.push(item("paste", "Paste", "content_paste", ["paste"]));
     // This folder on Nextcloud (174): synced now, or synced from here on.
     if (c.nc?.server && c.nc.remote !== "/")
         out.push(item("ncadd", "Sync this folder…", "sync", ["nc_add_folder"], {

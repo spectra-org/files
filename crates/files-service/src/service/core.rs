@@ -74,6 +74,8 @@ pub struct Core {
     io: PlacesIo,
     /// Desktop notifications (none in tests unless given).
     pub notifier: Option<Arc<dyn crate::notify::Notifier>>,
+    /// The system clipboard (Ctrl+C and Ctrl+X write it; none in tests unless given).
+    pub clipboard: Option<Arc<dyn crate::clipboard::Clipboard>>,
     /// Window clients shown and focused.
     focused: std::collections::HashSet<u64>,
     /// Tasks whose end the manager waits for (a bulk edit's editor): its token.
@@ -109,6 +111,7 @@ impl Core {
             retire: false,
             io: PlacesIo::none(),
             notifier: None,
+            clipboard: None,
             focused: Default::default(),
             edits: HashMap::new(),
             runs: Default::default(),
