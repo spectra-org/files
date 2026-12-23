@@ -68,7 +68,7 @@ stdenvNoCC.mkDerivation {
         ${spectra-qml-kit.linkIn} shell
         cp -rL shell $out/share/spectra-files/shell
         chmod -R u+w $out/share/spectra-files/shell
-        install -Dm644 nix/spectra-files.svg $out/share/icons/hicolor/scalable/apps/spectra-files.svg
+        ${spectra-qml-kit.installIcon} nix/icon-template.svg spectra-files $out
         # The portal backend, started by D-Bus when xdg-desktop-portal asks
         # (only once portals.conf names it: the NixOS module).
         install -Dm644 nix/spectra-files.portal $out/share/xdg-desktop-portal/portals/spectra-files.portal

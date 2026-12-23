@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <!-- Spectra Files: a folder on a rounded tile; its colours are slots (installIcon). -->
+  <rect x="8" y="8" width="112" height="112" rx="28" fill="{{icon-tile}}"/>
+  <rect x="8" y="8" width="112" height="112" rx="28" fill="none" stroke="{{icon-rim}}" stroke-width="2"/>
+  <g transform="translate(64 64) scale(0.64) translate(-64 -64)">
+    <rect x="16" y="16" width="50" height="24" rx="12" fill="{{icon-accent}}"/>
+    <rect x="16" y="46" width="96" height="68" rx="16" fill="{{icon-ink}}"/>
+  </g>
+</svg>
