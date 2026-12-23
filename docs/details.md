@@ -28,6 +28,15 @@ For contributors and for setups beyond the README: how it works now, the CLI, an
 
 Spot (`Tab`) shows a file's details; help (`~`) lists what does not work (only `Ctrl+z`) and why.
 
+## On another desktop
+
+Files needs nothing of Spectra's shell. On KDE Plasma (or GNOME) with home-manager, `programs.spectra.files.enable = true;` is all: with the official Nextcloud desktop client running, Files shows its sync states on the icons and its menu under "Nextcloud ▸" (the actions open the client's own windows), as Dolphin and Nautilus do. A branded client: `nextcloud.client = "<its name>"`. With KDE Connect running (Plasma starts kdeconnectd), Files lists the phones in reach in Places (their storage opens there) and sends files to them ("Send to <phone>", `g s`). Spectra's own sync service ([nextcloud](https://github.com/spectra-org/nextcloud)) and [Connect](https://github.com/spectra-org/connect) are optional extras; while one runs, Files uses it instead (Connect adds SMS and its own window).
+
+The window there is the desktop's to place (the kit's AppWindow without Hyprland): it opens where the desktop puts new windows, at the size it was left at, maximized if it was closed maximized (`$XDG_STATE_HOME/spectra/files/window.json`, `"desktop"`); opening it again while it is open brings it to the current virtual desktop. `[window] window` (float, tile, rules) is for Hyprland only.
+
+Its title bar (WC1): on KDE, GNOME and other floating desktops the window asks for none and has its own minimize, maximize and close at the header's right end (close red on hover); the header's empty space moves the window (a double click maximizes), the edges resize, and the path stops at 560 px so that space stays. On Hyprland, sway, niri and river nothing changes. `[window] decorations = "auto" | "app" | "system" | "none"`: auto (default) as said, app always the window's own buttons, system the desktop's title bar, none neither. Without the title bar KWin's window menu is still Alt+F3.
+
+
 ## How it works now
 
 - One service per session, `spectra-files serve`: socket `$XDG_RUNTIME_DIR/spectra-files.sock` (or `<SPECTRA_SOCKET>-files`), log `files/service.log` in the state dir. It keeps every session's tabs, runs file operations as tasks (3 at once, `[tasks] file_workers`), watches the folders on screen (inotify) and stops 30 s after its last client when no task runs.
