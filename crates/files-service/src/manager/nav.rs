@@ -10,6 +10,9 @@ use super::tab::{Tab, Visual, filter_ok, smart_match};
 use super::{Manager, Then};
 use crate::fs;
 
+mod select;
+mod tabs;
+
 /// Rows per window sent to a client, and how near its edge the cursor may
 /// come before a new window goes out.
 pub const WINDOW: usize = 1000;
@@ -253,135 +256,6 @@ impl Manager {
             t.cursor = i;
             t.remember();
             fit_offset(t);
-        }
-    }
-
-    pub(super) fn select(&mut self, sid: &str, name: &str, c: &Cmd) {
-        let t = self.tab_mut(sid).unwrap();
-        match name {
-            "toggle" => {
-                if let Some(p) = t.hovered_path() {
-                    let on = match c.opt("state") {
-                        Some("on") => true,
-                        Some("off") => false,
-                        _ => !t.selected.contains(&p),
-                    };
-                    if on {
-                        t.selected.insert(p);
-                    } else {
-                        t.selected.remove(&p);
-                    }
-                }
-            }
-            "toggle_all" => {
-                let all: Vec<PathBuf> = t.items.iter().map(|e| t.path_of(e)).collect();
-                for p in all {
-                    let on = match c.opt("state") {
-                        Some("on") => true,
-                        Some("off") => false,
-                        _ => !t.selected.contains(&p),
-                    };
-                    if on {
-                        t.selected.insert(p);
-                    } else {
-                        t.selected.remove(&p);
-                    }
-                }
-            }
-            "visual_mode" => {
-                if t.visual.is_some() {
-                    t.commit_visual();
-                } else if !t.items.is_empty() {
-                    t.visual = Some(Visual {
-                        anchor: t.cursor,
-                        unset: c.flag("unset"),
-                    });
-                }
-            }
-            _ if c.flag("search") => self.search_exit(sid),
-            _ => {
-                // escape: visual, then find, then filter, then the
-                // selection, then the search.
-                if t.visual.is_some() {
-                    t.commit_visual();
-                } else if !t.find.is_empty() {
-                    t.find.clear();
-                } else if !t.filter.is_empty() {
-                    t.filter.clear();
-                    self.refresh_session(sid);
-                } else if !t.selected.is_empty() {
-                    t.selected.clear();
-                } else if t.search.is_some() {
-                    self.search_exit(sid);
-                } else if !self.saving_escape(sid) && self.sessions[sid].pick.is_some() {
-                    // A pick with nothing left to escape: cancelled.
-                    self.end_pick(sid, Vec::new());
-                }
-            }
-        }
-    }
-
-    pub(super) fn tabs(&mut self, sid: &str, name: &str, c: &Cmd) {
-        let home = self.home.clone();
-        let mgr = self.cfg.mgr.clone();
-        let s = self.sessions.get_mut(sid).unwrap();
-        let n = c.arg(0).and_then(|a| a.parse::<i64>().ok());
-        match name {
-            "tab_create" => {
-                let dir = match c.arg(0) {
-                    Some(p) => fs::expand(p, &home, &s.tab().cwd),
-                    None if c.flag("current") => s.tab().cwd.clone(),
-                    None => home,
-                };
-                let mut t = Tab::new(dir, &mgr);
-                t.show_hidden = s.tab().show_hidden;
-                t.sort = s.tab().sort;
-                s.tabs.insert(s.tab + 1, t);
-                s.tab += 1;
-                self.refresh_session(sid);
-            }
-            "tab_switch" => {
-                let len = s.tabs.len() as i64;
-                let to = if c.flag("relative") {
-                    (s.tab as i64 + n.unwrap_or(0)).rem_euclid(len)
-                } else {
-                    n.unwrap_or(0)
-                };
-                if (0..len).contains(&to) {
-                    s.tab = to as usize;
-                    self.refresh_session(sid);
-                }
-            }
-            "tab_swap" => {
-                let to = s.tab as i64 + n.unwrap_or(0);
-                if (0..s.tabs.len() as i64).contains(&to) {
-                    s.tabs.swap(s.tab, to as usize);
-                    s.tab = to as usize;
-                }
-            }
-            "tab_rename" => {
-                let value = s.tab().title();
-                let id = self.ask_id();
-                self.ask(sid, id, Then::TabRename, |id| {
-                    let n = value.chars().count();
-                    Ask::input(id, "Rename tab:", value, n, "top", false)
-                });
-            }
-            "tab_close" | "close" => {
-                let i = if name == "tab_close" {
-                    n.map_or(s.tab, |n| n as usize)
-                } else {
-                    s.tab
-                };
-                if s.tabs.len() > 1 && i < s.tabs.len() {
-                    s.tabs.remove(i);
-                    s.tab = s.tab.min(s.tabs.len() - 1);
-                    self.refresh_session(sid);
-                } else if s.tabs.len() == 1 {
-                    self.quit(sid);
-                }
-            }
-            _ => self.quit(sid),
         }
     }
 
