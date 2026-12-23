@@ -8,7 +8,7 @@
     gi = p.lib.makeSearchPath "lib/girepository-1.0" (with p; [gtk4 gtk3 atk glib.out gobject-introspection pango.out gdk-pixbuf harfbuzz graphene cairo]);
 in
     p.writeShellScriptBin "dnd-env" ''
-        export PATH=${p.lib.makeBinPath (with p; [labwc wlr-randr grim py dbus])}:$PATH
+        export PATH=${p.lib.makeBinPath (with p; [labwc wlr-randr grim py dbus wl-clipboard])}:$PATH
         export GI_TYPELIB_PATH=${gi}
         export DND_VPTR_XML=${p.wlr-protocols}/share/wlr-protocols/unstable/wlr-virtual-pointer-unstable-v1.xml
         export DND_XDP=${p.xdg-desktop-portal}/libexec
