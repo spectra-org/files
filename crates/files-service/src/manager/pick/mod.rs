@@ -107,7 +107,7 @@ impl Manager {
     pub(super) fn pick_cmd(&mut self, sid: &str, name: &str, c: &Cmd) {
         let Some(spec) = self.spec(sid) else { return };
         if name == "pick_filter" {
-            // A save's type follows its name (158): no filter to switch.
+            // A save's type follows its name: no filter to switch.
             let n = spec.filters.len();
             if spec.kind != PickKind::Open || n == 0 {
                 return;

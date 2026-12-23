@@ -1,4 +1,4 @@
-//! The Nextcloud part (174) against a fake sync service on a temp socket:
+//! The Nextcloud part against a fake sync service on a temp socket:
 //! emblems on the rows of a synced folder, the menu's commands and their
 //! answers, Places' NEXTCLOUD section, the account's WebDAV connected with
 //! the shared account's app password (a FakeStore, never kept), and

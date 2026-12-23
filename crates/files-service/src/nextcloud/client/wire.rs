@@ -1,4 +1,4 @@
-//! The official Nextcloud desktop client's socket lines (179), as its
+//! The official Nextcloud desktop client's socket lines, as its
 //! Dolphin and Nautilus plugins speak them (`src/gui/socketapi/socketapi.cpp`,
 //! `src/common/syncfilestatus.cpp`): one command per line, `VERB:argument`;
 //! several paths in one argument are split by `\x1e`.

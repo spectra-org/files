@@ -114,7 +114,7 @@ pub enum Then {
         task: u64,
         token: u64,
     },
-    /// An input of the Nextcloud menu (174).
+    /// An input of the Nextcloud menu.
     Nextcloud(super::nextcloud::Asked),
 }
 

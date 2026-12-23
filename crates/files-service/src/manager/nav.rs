@@ -314,7 +314,7 @@ impl Manager {
                 } else if t.search.is_some() {
                     self.search_exit(sid);
                 } else if !self.saving_escape(sid) && self.sessions[sid].pick.is_some() {
-                    // A pick with nothing left to escape: cancelled (158).
+                    // A pick with nothing left to escape: cancelled.
                     self.end_pick(sid, Vec::new());
                 }
             }

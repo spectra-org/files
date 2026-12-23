@@ -1,4 +1,4 @@
-//! A sort changed with `,` stays with its folder across a restart (157).
+//! A sort changed with `,` stays with its folder across a restart.
 
 use super::*;
 

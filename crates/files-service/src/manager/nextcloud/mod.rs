@@ -118,7 +118,7 @@ impl Manager {
         }
     }
 
-    /// The view's part (174): the folder's pair and state, or the server.
+    /// The view's part: the folder's pair and state, or the server.
     pub fn nc_view(&self, dir: &Path) -> Option<NcView> {
         if !self.nc.up {
             return None;

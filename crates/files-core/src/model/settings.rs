@@ -1,6 +1,6 @@
 use serde::{Deserialize, Serialize};
 
-/// The settings page (156): every setting's value and where it comes from.
+/// The settings page: every setting's value and where it comes from.
 /// Read only: the file may be Nix's, so the window never edits it.
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 pub struct Settings {

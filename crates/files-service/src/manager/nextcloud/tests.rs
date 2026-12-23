@@ -1,4 +1,4 @@
-//! The Nextcloud menu in the manager (174), the service's news fed as
+//! The Nextcloud menu in the manager, the service's news fed as
 //! events: commands and their targets, the panels, a conflict resolved and
 //! the next one shown, "Sync this folder…" on the account's WebDAV, the
 //! NEXTCLOUD section switched off, and nothing at all without the service.

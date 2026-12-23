@@ -1,4 +1,4 @@
-//! A save pick's file is a row (158): listed first, renamed with `r`,
+//! A save pick's file is a row: listed first, renamed with `r`,
 //! moved with `x` and `p` or a drop, saved where it is; nothing on disk
 //! until the app saves.
 

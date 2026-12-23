@@ -1,4 +1,4 @@
-//! Mounting from the manager (155): `M` / `U` / `E`, entering a device or
+//! Mounting from the manager: `M` / `U` / `E`, entering a device or
 //! server in Places, Connect to server (`g n`), and what comes back from
 //! the `Mounts` port: the device list, a mount's questions (a password, a
 //! LUKS passphrase, an unknown host key) and its end. A server that goes
@@ -159,7 +159,7 @@ impl Manager {
     pub(crate) fn mount_cmd(&mut self, sid: &str, name: &str, c: &super::cmd::Cmd) {
         let cwd = self.tab(sid).unwrap().cwd.clone();
         match name {
-            // The header's Places popup (156): the list, a row by its name.
+            // The header's Places popup: the list, a row by its name.
             "places" if c.flag("list") => self.out.places.push(sid.to_string()),
             "places" => match c.arg(0) {
                 Some(n) => match self.place_named(n) {

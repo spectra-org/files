@@ -1,4 +1,4 @@
-//! The official Nextcloud desktop client as Files sees it (179): the second
+//! The official Nextcloud desktop client as Files sees it: the second
 //! adapter of the sync port, used while Spectra's own service does not
 //! answer. Its socket (`link`) speaks the line protocol of the client's
 //! Dolphin and Nautilus plugins (`wire`); this keeps what it said: the

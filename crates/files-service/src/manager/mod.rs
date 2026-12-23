@@ -66,10 +66,10 @@ pub struct Manager {
     pub share_known: bool,
     next_ask: u64,
     next_pick: u64,
-    /// Where pickers open: the last folder per app (158).
+    /// Where pickers open: the last folder per app.
     pub picks: pick::PickDirs,
     pub out: Out,
-    /// Where Places reads its files (155).
+    /// Where Places reads its files.
     pub env: places::PlacesEnv,
     /// Drives, volumes and mounts (the `Mounts` port's last list).
     pub devices: Vec<crate::places::Device>,
@@ -114,17 +114,17 @@ pub struct Manager {
     pub journal: crate::undo::Journal,
     /// Where a file a rename or create replaces goes first (the tasks' trash).
     pub trash: Option<crate::trash::Trash>,
-    /// Sorts changed with `,`, per folder (157).
+    /// Sorts changed with `,`, per folder.
     pub sorts: sorting::kept::KeptSorts,
     /// Phones files can be sent to (the phone adapter's last list).
     pub phones: Vec<spectra_files_core::model::Phone>,
     /// The connect app's socket (`phone_send`'s tasks connect to it).
     pub connect_socket: Option<PathBuf>,
-    /// Where `phone_send`'s tasks look for kdeconnectd without the app (179).
+    /// Where `phone_send`'s tasks look for kdeconnectd without the app.
     pub kde_bus: crate::places::connect::kde::Bus,
-    /// The Nextcloud sync service as last heard (174).
+    /// The Nextcloud sync service as last heard.
     pub nc: crate::nextcloud::Nc,
-    /// The official Nextcloud desktop client as last heard (179).
+    /// The official Nextcloud desktop client as last heard.
     pub ncc: crate::nextcloud::client::Client,
     /// A Nextcloud overlay open, per session.
     pub nc_panels: HashMap<String, nextcloud::PanelCtx>,
@@ -188,7 +188,7 @@ pub const COMMANDS: &[&str] = &[
     // `spectra-files open <path>` (the shell's Nextcloud popout, 174): a
     // folder opened, a file hovered in its folder, a conflict's overlay.
     "show",
-    // The header's toolbar (156): "Move to…" and "Copy to…", a terminal
+    // The header's toolbar: "Move to…" and "Copy to…", a terminal
     // here, the settings page.
     "move_to",
     "copy_to",
@@ -204,7 +204,7 @@ pub const COMMANDS: &[&str] = &[
     "trash_restore",
     "trash_empty",
     "pick_choice",
-    // The picker window names the asking app's window class (158).
+    // The picker window names the asking app's window class.
     "pick_app",
     // Search and jumps (153 phase 2): `plugin fd|rg|fzf|zoxide` as yazi's
     // keys run them, `search` and `search_do` as yazi's commands.
@@ -217,7 +217,7 @@ pub const COMMANDS: &[&str] = &[
     "goto",
     // "Send to <phone>" (shell decision 170, PF1).
     "phone_send",
-    // The Nextcloud menu (174): no default keys, a keymap may bind them.
+    // The Nextcloud menu: no default keys, a keymap may bind them.
     "nc_share",
     "nc_share_options",
     "nc_internal_link",

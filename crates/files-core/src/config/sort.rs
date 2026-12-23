@@ -1,4 +1,4 @@
-//! `[sort]` (157): a sort per folder, Downloads' built in, and where a
+//! `[sort]`: a sort per folder, Downloads' built in, and where a
 //! sort changed with `,` is kept.
 
 use serde::{Deserialize, Serialize};

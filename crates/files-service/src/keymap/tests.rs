@@ -6,7 +6,7 @@ fn parse(t: &str) -> spectra_files_core::Config {
 
 use super::*;
 
-/// The parity test (153): every command of yazi's default keymap is run by
+/// The parity test: every command of yazi's default keymap is run by
 /// the service or the window, or is on the short "not supported" list. A
 /// yazi update that adds a command fails here until it is decided.
 #[test]

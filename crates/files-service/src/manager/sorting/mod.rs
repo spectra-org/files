@@ -1,4 +1,4 @@
-//! Sorts per folder (157): a folder takes the sort you changed there with
+//! Sorts per folder: a folder takes the sort you changed there with
 //! `,` (kept), else its `[[sort.folder]]` rule, else `[mgr]`'s; date
 //! groups while sorted by a time.
 

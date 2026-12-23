@@ -273,7 +273,7 @@ impl Manager {
             .and_then(|e| e.place.clone())
     }
 
-    /// The Places popup's rows (156): every shown row of Places.
+    /// The Places popup's rows: every shown row of Places.
     pub fn places_rows(&self) -> Vec<Row> {
         self.places_entries()
             .iter()

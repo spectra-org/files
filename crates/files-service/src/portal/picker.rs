@@ -61,7 +61,7 @@ impl Picker for ServicePicker {
                 session: None,
             })
             .await?;
-            // The window keeps its size per kind (158) and needs it at start.
+            // The window keeps its size per kind and needs it at start.
             let kind = match spec.kind {
                 spectra_files_core::model::PickKind::Open => "open",
                 _ => "save",

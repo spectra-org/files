@@ -1,4 +1,4 @@
-//! Sorts changed with `,` per folder (157): Files' own state
+//! Sorts changed with `,` per folder: Files' own state
 //! (`<state>/sort.json` with `[sort] remember = "state"`), never the
 //! config file.
 

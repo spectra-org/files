@@ -73,7 +73,7 @@ impl Shown {
 }
 
 /// The connect app while it answers; else kdeconnectd on `bus` while it
-/// runs (179); else no phone, and both are looked for again every `retry`.
+/// runs; else no phone, and both are looked for again every `retry`.
 pub async fn run(
     socket: PathBuf,
     bus: kde::Bus,

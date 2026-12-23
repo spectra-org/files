@@ -20,7 +20,7 @@ pub struct Session {
     pub carry: Option<super::drop::Carry>,
     /// The app's extra options with their values now (a pick).
     pub choices: Vec<spectra_files_core::model::Choice>,
-    /// A save pick's files to save (158): rows with no file behind them.
+    /// A save pick's files to save: rows with no file behind them.
     pub saving: Option<super::pick::saving::Saving>,
     /// Whose folder a pick remembers (the app id, else its window class).
     pub app_key: String,

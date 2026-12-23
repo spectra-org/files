@@ -1,5 +1,5 @@
-//! The service must be the build of the window and the portal that use it
-//! (108): `nix run` or a switch starts a new window while a service of the
+//! The service must be the build of the window and the portal that use it:
+//! `nix run` or a switch starts a new window while a service of the
 //! old store path still answers, and the window then lacks what the new
 //! service sends (previews, colours, the group). Before `app` and each
 //! pick, a client compares the service's `hello` (`exe`, `build`) with the

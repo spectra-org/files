@@ -37,7 +37,7 @@ impl Manager {
 
     pub(super) fn network_places(&self, out: &mut Vec<Place>, gtk: Vec<(String, String)>) {
         let mut connected: Vec<String> = Vec::new();
-        // The Nextcloud account's mount is its NEXTCLOUD row's (174).
+        // The Nextcloud account's mount is its NEXTCLOUD row's.
         let nc = self.cfg.places.nextcloud && self.nc.signed_in();
         for d in self
             .devices

@@ -51,7 +51,7 @@ pub enum Cmd {
         cmds: Vec<String>,
         rows: bool,
     },
-    /// The window at a folder, or at a file in its folder (174).
+    /// The window at a folder, or at a file in its folder.
     Open {
         path: String,
     },
@@ -126,7 +126,7 @@ pub async fn run(cmd: Cmd) -> anyhow::Result<()> {
         }
         Cmd::Serve | Cmd::Portal => bail!("runs in main"),
         Cmd::App(args) => {
-            // The window must not meet a service of another build (108).
+            // The window must not meet a service of another build.
             if matches!(
                 args.verb,
                 spectra_qsapp::Verb::Open | spectra_qsapp::Verb::Toggle

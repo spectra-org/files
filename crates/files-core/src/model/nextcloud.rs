@@ -1,4 +1,4 @@
-//! What the window shows of the Nextcloud sync service (174): the folder's
+//! What the window shows of the Nextcloud sync service: the folder's
 //! state in the view (`NcView`), a row's emblem (`Row::nc`, `Row::nc_shared`)
 //! and the overlays its menu opens (`NcPanel`: share options, versions,
 //! activity, a conflict). Files never sees the app password; these are only
@@ -41,7 +41,7 @@ pub struct NcView {
     /// its local folder (`/Documents` → `~/Documents`).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub synced: Vec<(String, String)>,
-    /// The official desktop client syncs this folder (179), not Spectra's
+    /// The official desktop client syncs this folder, not Spectra's
     /// service: no chip and no overlays; its own menu (`menu`).
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub client: bool,
@@ -51,11 +51,11 @@ pub struct NcView {
     /// The hovered row's name `menu` is for (empty: none yet).
     #[serde(default, skip_serializing_if = "String::is_empty")]
     pub menu_for: String,
-    /// Folders listed here that the config's `skip` leaves out (180): their
+    /// Folders listed here that the config's `skip` leaves out: their
     /// "Sync this folder again…" is off ("Set in nextcloud.toml").
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub config_skips: Vec<String>,
-    /// The tab's folder is a skipped one (180) or inside one: its files
+    /// The tab's folder is a skipped one or inside one: its files
     /// are not synced.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub skipped: bool,

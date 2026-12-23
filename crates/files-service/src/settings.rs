@@ -1,4 +1,4 @@
-//! The settings page (156): every setting's value and whether the config
+//! The settings page: every setting's value and whether the config
 //! file sets it or it is the default. Read only: the owner's file is often
 //! Nix's (home-manager), so nothing here writes or opens an editor on it.
 

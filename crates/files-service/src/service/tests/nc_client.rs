@@ -1,4 +1,4 @@
-//! The official Nextcloud desktop client (179) against a fake one on a
+//! The official Nextcloud desktop client against a fake one on a
 //! temp runtime dir, speaking its socket's lines: the roots it registers,
 //! statuses on the rows (asked and pushed), the view in client mode, its
 //! menu verbatim and an item's command sent back. Pins the wire format.

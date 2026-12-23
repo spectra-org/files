@@ -1,7 +1,7 @@
 //! A drop from the window's mouse: files dragged onto a folder (from
 //! Files or another app). A task like a paste, the yank left alone.
 //!   drop <dir> [--copy | --link] -- <path>…
-//! "Move to…" and "Copy to…" (156) carry the selection (or the hovered
+//! "Move to…" and "Copy to…" carry the selection (or the hovered
 //! file) until a folder is chosen, then drop it there:
 //!   move_to | copy_to            start carrying
 //!   move_to <dir> | copy_to <dir>   drop what is carried (else the targets)

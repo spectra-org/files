@@ -36,7 +36,7 @@ pub struct Tab {
     pub sort: SortOpts,
     pub linemode: Linemode,
     pub show_hidden: bool,
-    /// Date groups as this folder has them (157), and the groups shown.
+    /// Date groups as this folder has them, and the groups shown.
     pub groups: Groups,
     pub group_list: Vec<Group>,
     /// The folder whose sort the tab took (another means: take it again).
@@ -130,7 +130,7 @@ impl Tab {
             .hovered()
             .map(|e| e.name.clone())
             .or_else(|| self.hovered_in.get(&self.cwd).cloned());
-        // A save pick's rows to save (158) come first, always shown.
+        // A save pick's rows to save come first, always shown.
         let saving: Vec<Arc<Entry>> = all.iter().filter(|e| e.save).cloned().collect();
         let mut items: Vec<Arc<Entry>> = all
             .iter()

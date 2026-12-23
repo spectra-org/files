@@ -67,10 +67,10 @@ pub struct Row {
     /// A content search's first matching line in the file, `12: text`.
     #[serde(rename = "h", default, skip_serializing_if = "String::is_empty")]
     pub hit: String,
-    /// A save pick's file to save (158): a row with no file behind it yet.
+    /// A save pick's file to save: a row with no file behind it yet.
     #[serde(rename = "sv", default, skip_serializing_if = "is_false")]
     pub save: bool,
-    /// Inside a synced Nextcloud folder (174): `synced`, `pending`,
+    /// Inside a synced Nextcloud folder: `synced`, `pending`,
     /// `syncing`, `error`, `conflict` (a folder: the worst inside it), or
     /// `paused` (a synced folder itself), or `ignored` (left out by the
     /// official client, 179), or `skipped` (a subfolder that doesn't sync,
@@ -96,12 +96,12 @@ pub struct Rows {
     pub offset: usize,
     pub count: usize,
     pub rows: Vec<Row>,
-    /// Date groups over the whole listing (157), empty when off.
+    /// Date groups over the whole listing, empty when off.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub groups: Vec<Group>,
 }
 
-/// A date group (157): its label row stands before row `start`.
+/// A date group: its label row stands before row `start`.
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 pub struct Group {
     #[serde(rename = "s")]

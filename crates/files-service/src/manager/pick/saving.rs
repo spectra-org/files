@@ -1,4 +1,4 @@
-//! A save pick's files to save (158): rows with no file behind them, the
+//! A save pick's files to save: rows with no file behind them, the
 //! way yazi saves with termfilechooser but without its placeholder file,
 //! so nothing is written until the app saves and a cancel leaves nothing.
 //! They start in the folder the pick opens in, first in its list; `r`

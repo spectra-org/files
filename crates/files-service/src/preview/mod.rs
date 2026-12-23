@@ -1,4 +1,4 @@
-//! The preview of a file (153): text and code (highlighted), images (Qt
+//! The preview of a file: text and code (highlighted), images (Qt
 //! reads them; EXIF basics here), SVG, HEIC, AVIF, JXL and TIFF as PNG,
 //! a video's frame with its length and size, a PDF's first page, an
 //! archive's listing, a font (the window draws a sample), audio facts, and

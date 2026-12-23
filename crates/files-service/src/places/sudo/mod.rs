@@ -1,4 +1,4 @@
-//! Root connections (155): a `Mounts` adapter for `sftp+sudo://user@host/`
+//! Root connections: a `Mounts` adapter for `sftp+sudo://user@host/`
 //! and `sudo:///` (this computer). GVfs cannot run its sftp backend's
 //! server side with sudo, so Files does what `sshfs -o sftp_server="sudo
 //! …"` and WinSCP's "SFTP server" setting do: `ssh` (your keys, agent,

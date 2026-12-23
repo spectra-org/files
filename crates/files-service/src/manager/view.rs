@@ -110,7 +110,7 @@ impl Manager {
                     i.saving = v.names.clone();
                     i.save_dir = v.dir.to_string_lossy().into_owned();
                     i.save_cut = v.cut;
-                    // The type its name matches (158).
+                    // The type its name matches.
                     i.filter = v
                         .names
                         .first()

@@ -63,7 +63,7 @@ fn first() -> Vec<KeyEntry> {
 }
 
 /// Files' own keys (free in yazi's defaults): a pick's (a file dialog for
-/// another app), and places and servers (155).
+/// another app), and places and servers.
 fn own() -> Vec<KeyEntry> {
     vec![
         entry(
@@ -131,7 +131,7 @@ fn own() -> Vec<KeyEntry> {
     ]
 }
 
-/// Files' input keys that win over yazi's (164): Ctrl+A selects all
+/// Files' input keys that win over yazi's: Ctrl+A selects all
 /// (yazi: the line's start, which Home and `0` still are), Ctrl+C copies a
 /// selection (without one it cancels, as yazi's).
 fn input_first() -> Vec<KeyEntry> {

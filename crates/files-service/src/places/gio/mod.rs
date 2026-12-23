@@ -1,4 +1,4 @@
-//! The `Mounts` adapter on GIO (155): GIO's volume monitor (GVfs' udisks2,
+//! The `Mounts` adapter on GIO: GIO's volume monitor (GVfs' udisks2,
 //! MTP and gphoto monitors underneath where they run, as Nautilus) for
 //! drives, volumes and mounts; GVfs for servers (`mount_enclosing_volume`).
 //! A mount operation's questions go out as events and come back as
@@ -169,7 +169,7 @@ fn run(cmd: MountCmd) {
                     }
                     mo.set_anonymous(anonymous);
                     mo.set_password(Some(&password.0));
-                    // Files keeps passwords itself (155): GVfs never does.
+                    // Files keeps passwords itself: GVfs never does.
                     mo.set_password_save(gio::PasswordSave::Never);
                     mo.reply(gio::MountOperationResult::Handled);
                 }

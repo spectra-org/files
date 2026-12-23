@@ -1,4 +1,4 @@
-//! Phones straight from kdeconnectd (179): the connect repo's fake
+//! Phones straight from kdeconnectd: the connect repo's fake
 //! kdeconnectd on a private bus (no service dirs), never the session bus.
 
 use std::path::PathBuf;

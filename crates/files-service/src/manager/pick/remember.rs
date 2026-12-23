@@ -1,4 +1,4 @@
-//! Where pickers open (158): the folder you last picked in, per app (its
+//! Where pickers open: the folder you last picked in, per app (its
 //! portal app id, else the window class the picker window reports) and
 //! for all apps (""). Files' state, `<state>/picks.json`; never the config.
 

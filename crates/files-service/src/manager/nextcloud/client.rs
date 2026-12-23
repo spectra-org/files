@@ -1,4 +1,4 @@
-//! The official desktop client in the manager (179): used only while
+//! The official desktop client in the manager: used only while
 //! Spectra's sync service does not answer. Rows get its statuses through
 //! the sync port, the view says `client` (no chip, no overlays, no
 //! NEXTCLOUD section), and the "Nextcloud ▸" submenu is the client's own

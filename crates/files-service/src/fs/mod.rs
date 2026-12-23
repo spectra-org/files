@@ -38,7 +38,7 @@ pub struct Entry {
     pub trashed: Option<Arc<crate::trash::list::Trashed>>,
     /// A caption at the row's end (a trashed file's origin and date).
     pub sub: String,
-    /// A save pick's file to save (158): no file behind it yet.
+    /// A save pick's file to save: no file behind it yet.
     pub save: bool,
 }
 

@@ -1,4 +1,4 @@
-//! `~/.ssh/config`'s hosts for Connect to server (155): `Host` names
+//! `~/.ssh/config`'s hosts for Connect to server: `Host` names
 //! without wildcards, `Include` followed (relative to `~/.ssh`, globs with
 //! `*`). Read when asked, never written; nothing else of the file is kept.
 //! And how Files runs `ssh` itself (root connections, a server's names).

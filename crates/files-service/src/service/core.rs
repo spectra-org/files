@@ -77,9 +77,9 @@ pub enum In {
     },
     /// Keeping a password in the keyring failed (said in the main window).
     Kept(String),
-    /// The Nextcloud sync service's link (174).
+    /// The Nextcloud sync service's link.
     Nc(crate::nextcloud::Event),
-    /// The official Nextcloud desktop client's link (179).
+    /// The official Nextcloud desktop client's link.
     NcClient(crate::nextcloud::client::Event),
     /// The shared Nextcloud account's user and app password for a mount's
     /// ask (`None`: none here).
@@ -140,7 +140,7 @@ pub struct Core {
     edits: HashMap<u64, u64>,
     /// Searches and fuzzy lists running.
     runs: runs::Runs,
-    /// The Nextcloud sync service (174).
+    /// The Nextcloud sync service.
     nc: NcIo,
 }
 

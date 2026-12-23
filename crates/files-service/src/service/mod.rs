@@ -43,7 +43,7 @@ pub struct Opts {
     pub watch: bool,
     /// Watch for screen shares (`share`; tests: off).
     pub share: Option<crate::share::Env>,
-    /// Devices and servers (155): the GIO adapter, `NoMounts`, or tests' fake.
+    /// Devices and servers: the GIO adapter, `NoMounts`, or tests' fake.
     pub mounts: Option<crate::places::MountsFactory>,
     /// The connect app's socket ("Send to <phone>" tasks; None: no phones).
     pub phone: Option<PathBuf>,

@@ -1,4 +1,4 @@
-//! Date groups (157): Today, Yesterday, This week, Last week, This month,
+//! Date groups: Today, Yesterday, This week, Last week, This month,
 //! the month's name for the rest of this year, then the year. A group is
 //! a label row in the window, never a row: the cursor, counts, visual
 //! ranges and the mouse only ever see files.

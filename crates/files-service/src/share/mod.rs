@@ -1,4 +1,4 @@
-//! Whether the screen is shared, without Spectra's shell (153): Hyprland's
+//! Whether the screen is shared, without Spectra's shell: Hyprland's
 //! screencast events (`hypr`) and, because Hyprland says "stopped" for a
 //! share that sent no frame for 500 ms, xdg-desktop-portal-hyprland's
 //! PipeWire streams (`pw_dump`), as the shell's `crates/sharing` does. A

@@ -1,4 +1,4 @@
-//! Sorts per folder and date groups (157).
+//! Sorts per folder and date groups.
 
 use spectra_files_core::config::{Groups, Linemode, Remember, SortBy};
 

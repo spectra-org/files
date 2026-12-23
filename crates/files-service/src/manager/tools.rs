@@ -1,4 +1,4 @@
-//! The header's toolbar commands of their own (156): a terminal in this
+//! The header's toolbar commands of their own: a terminal in this
 //! folder. ("Move to…" is `drop.rs`, the Places popup `mounts`, the
 //! settings page the service's `settings`.)
 

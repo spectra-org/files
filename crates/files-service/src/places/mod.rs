@@ -1,4 +1,4 @@
-//! Places, devices and servers (155): the `Mounts` port (drives, volumes
+//! Places, devices and servers: the `Mounts` port (drives, volumes
 //! and mounts; mount, unmount, eject, connect to a server; the questions a
 //! mount asks) with its adapters: `gio` (GIO's volume monitor and GVfs, on
 //! its own thread; the `gio` feature), `NoMounts` (without GIO),

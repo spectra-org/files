@@ -1,5 +1,5 @@
 //! `[places]` and `[remote]`: what the Places folder lists besides the
-//! user dirs, devices and connected servers (155), and how a remote folder
+//! user dirs, devices and connected servers, and how a remote folder
 //! (a GVfs mount) is read. Logins never go here (111): passwords are asked
 //! when GVfs needs one and kept in the keyring if you say so. What you hide
 //! or pin in the app (`d`, `b` in Places) is Files' state, not config.
@@ -61,7 +61,7 @@ pub struct Places {
     /// How many recent servers Network lists (`g n` suggests them all).
     #[schemars(range(max = 50))]
     pub recent_max: u32,
-    /// The NEXTCLOUD section (174): the shared Nextcloud account to browse
+    /// The NEXTCLOUD section: the shared Nextcloud account to browse
     /// over WebDAV and the synced folders, while the Nextcloud sync service
     /// runs.
     pub nextcloud: bool,

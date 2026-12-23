@@ -1,4 +1,4 @@
-//! `spectra-files` (153): see `cli::USAGE`.
+//! `spectra-files`: see `cli::USAGE`.
 
 use std::path::PathBuf;
 use std::sync::Arc;

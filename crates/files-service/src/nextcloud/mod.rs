@@ -1,8 +1,8 @@
-//! Nextcloud sync as Files sees it. Spectra's sync service (174): its
+//! Nextcloud sync as Files sees it. Spectra's sync service: its
 //! socket (`link`, the adapter), what it last said (`Nc`: the folder pairs,
 //! the per-path states of the folders on screen, the account), and the
 //! shared account's app password for GVfs (`secret`). The official desktop
-//! client (179) is the second adapter (`client`); `port` is what both
+//! client is the second adapter (`client`); `port` is what both
 //! answer. Pure and sync except the links and `secret`. Nothing at all
 //! while neither answers.
 
@@ -75,7 +75,7 @@ pub enum Want {
     AddFolder,
     /// The account's WebDAV address (Places' account row).
     Browse,
-    /// What skipping a folder does here, for its confirmation (180).
+    /// What skipping a folder does here, for its confirmation.
     SkipPreview {
         folder: String,
         path: String,
@@ -211,7 +211,7 @@ impl Nc {
         })
     }
 
-    /// The skipped folder (180) `p` is or is inside, with whether it is
+    /// The skipped folder `p` is or is inside, with whether it is
     /// `p` itself.
     pub fn skipped_at<'a>(&self, p: &Place<'a>) -> Option<(&'a SkippedFolder, bool)> {
         p.folder.skipped_folders.iter().find_map(|s| {

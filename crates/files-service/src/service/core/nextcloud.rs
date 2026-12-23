@@ -1,4 +1,4 @@
-//! The core's side of the Nextcloud sync service (174): the link's events
+//! The core's side of the Nextcloud sync service: the link's events
 //! into the manager, its commands out, the folders on screen followed, the
 //! menu's overlays and browser addresses to the windows, and the shared
 //! account's app password handed to GVfs for Places' account row.
@@ -15,7 +15,7 @@ use crate::places::{MountCmd, PasswordAsk, Reply, Secret};
 pub struct NcIo {
     pub link: Link,
     pub accounts: Option<PathBuf>,
-    /// The official desktop client (179).
+    /// The official desktop client.
     pub client: crate::nextcloud::client::link::Link,
 }
 

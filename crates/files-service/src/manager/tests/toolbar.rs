@@ -1,4 +1,4 @@
-//! The header's toolbar (156): the Places popup, "Move to…" and "Copy
+//! The header's toolbar: the Places popup, "Move to…" and "Copy
 //! to…", a terminal here, the settings page.
 
 use std::path::Path;

@@ -22,7 +22,7 @@ impl Core {
             view.cwd.clone(),
             view.rev,
             self.m.tab(sid).map_or(0, |t| t.offset),
-            // A row's Nextcloud state (174, 179) changes without the listing.
+            // A row's Nextcloud state changes without the listing.
             self.m.nc.rev.wrapping_add(self.m.ncc.rev << 32),
         );
         let hovered = self

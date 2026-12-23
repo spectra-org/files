@@ -1,4 +1,4 @@
-//! The sync port (179): what a row and a synced folder's own row show,
+//! The sync port: what a row and a synced folder's own row show,
 //! whichever provider answers. Adapters: Spectra's sync service (`Nc`,
 //! 174) and the official desktop client (`client::Client`). The manager
 //! picks one at a time (`Manager::sync`): Spectra's service if it answers,

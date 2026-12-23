@@ -1,4 +1,4 @@
-//! The header's toolbar (156): the Places popup's rows and the settings
+//! The header's toolbar: the Places popup's rows and the settings
 //! page come only to the window that asked.
 
 use super::*;

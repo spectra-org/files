@@ -1,4 +1,4 @@
-//! The adapter to the sync service's socket (174): connects when it is
+//! The adapter to the sync service's socket: connects when it is
 //! there (never starts it: no service, no Nextcloud in Files), reads its
 //! lines into `Event`s and writes the core's commands. Tries again every
 //! `RETRY` while it is away.

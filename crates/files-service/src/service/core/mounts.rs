@@ -1,4 +1,4 @@
-//! The core's side of places and servers (155): the `Mounts` port's events
+//! The core's side of places and servers: the `Mounts` port's events
 //! into the manager, a kept password tried before the window asks
 //! (`auth`), the recent servers saved, remote folders polled and lost
 //! servers connected again on the tick.

@@ -20,7 +20,7 @@ pub fn url(p: &Path) -> String {
 }
 
 /// Sends `paths` to phone `device` through the connect app, else straight
-/// to kdeconnectd on `bus` (179); counts each one kdeconnectd took.
+/// to kdeconnectd on `bus`; counts each one kdeconnectd took.
 pub fn run(
     socket: &Path,
     bus: &kde::Bus,

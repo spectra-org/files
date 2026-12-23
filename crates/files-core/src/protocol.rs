@@ -152,7 +152,7 @@ pub enum ServerMsg {
     Settings(Box<Settings>),
     /// The hovered file's facts (`spot`, yazi's Tab).
     Spot(Box<Spot>),
-    /// An overlay of the Nextcloud menu (174), or its next state.
+    /// An overlay of the Nextcloud menu, or its next state.
     Nextcloud(Box<crate::model::NcPanel>),
     /// An address to open in the browser (Open in browser, 174): only ever
     /// the answer to a command the user ran in this window.

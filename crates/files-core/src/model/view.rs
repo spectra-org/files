@@ -29,10 +29,10 @@ pub struct ViewConf {
     /// `[modes] sharing`: blur | shown.
     pub sharing: String,
     /// `[nextcloud] emblems` (all | problems | off) for every column's rows,
-    /// a synced folder's own row in its parent too (174).
+    /// a synced folder's own row in its parent too.
     #[serde(default)]
     pub nc_emblems: String,
-    /// `[window] decorations`: auto | app | system | none (179).
+    /// `[window] decorations`: auto | app | system | none.
     #[serde(default)]
     pub decorations: String,
 }
@@ -123,10 +123,10 @@ pub struct View {
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub phones: Vec<super::Phone>,
     /// The folder is in a synced Nextcloud folder or on the account's
-    /// WebDAV (174), while the sync service answers.
+    /// WebDAV, while the sync service answers.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub nextcloud: Option<super::NcView>,
-    /// The synced folders listed here by their own row (174): their menu.
+    /// The synced folders listed here by their own row: their menu.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub nc_roots: Vec<super::NcRoot>,
 }

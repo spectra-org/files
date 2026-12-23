@@ -1,4 +1,4 @@
-//! Places, devices and servers (155) on the fake `Mounts` port.
+//! Places, devices and servers on the fake `Mounts` port.
 
 use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};

@@ -84,7 +84,7 @@ str_enum!(
     Decorations { Auto => "auto", App => "app", System => "system", None => "none" } default Auto
 );
 str_enum!(
-    /// Date groups (157): a label row before each day, week, month or
+    /// Date groups: a label row before each day, week, month or
     /// year while the list is sorted by a time.
     Groups { Off => "off", Date => "date" } default Off
 );
@@ -95,7 +95,7 @@ str_enum!(
 );
 
 str_enum!(
-    /// Where a picker opens next time (158): the folder you last picked in
+    /// Where a picker opens next time: the folder you last picked in
     /// from the same app, from any app, or never remembered (the app's
     /// folder, else home).
     PickRemember { App => "app", Shared => "shared", Off => "off" } default App

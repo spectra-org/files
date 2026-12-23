@@ -1,4 +1,4 @@
-//! The core's side of the official Nextcloud desktop client (179): its
+//! The core's side of the official Nextcloud desktop client: its
 //! link's events into the manager; after every input the folders on screen
 //! and the hovered rows' menus asked, its lines out.
 

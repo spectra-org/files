@@ -1,6 +1,6 @@
 //! `[nextcloud]`: what Files shows of Nextcloud sync in its synced folders:
-//! Spectra's sync service (174) when it answers, else the official desktop
-//! client (179). Nothing at all while neither answers; the login is the
+//! Spectra's sync service when it answers, else the official desktop
+//! client. Nothing at all while neither answers; the login is the
 //! service's shared account (or the client's), never here.
 
 use serde::{Deserialize, Serialize};

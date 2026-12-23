@@ -12,7 +12,7 @@ pub enum PickKind {
     #[default]
     Open,
     /// SaveFile: one new or existing path; the file is a row you rename
-    /// and move (158).
+    /// and move.
     Save,
     /// SaveFiles: several such rows (`files`), saved in one folder.
     SaveFiles,
@@ -127,7 +127,7 @@ pub struct PickInfo {
     /// The app's extra options with their values now.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub choices: Vec<Choice>,
-    /// A save pick's rows to save (158): their names, the folder they are
+    /// A save pick's rows to save: their names, the folder they are
     /// in, and whether `x` cut them (`p` puts them where you are).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub saving: Vec<String>,
